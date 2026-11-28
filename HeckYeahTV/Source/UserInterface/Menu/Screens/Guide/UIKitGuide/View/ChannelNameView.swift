@@ -237,7 +237,7 @@ class ChannelNameView: UIView {
         titleLabel.text = channel?.title ?? nonBreakingSpace  // the nbsp is to maintain label height for layout when title is nil.
         
         // 2nd line - Channel Number
-        if channel?.deviceId != IPTVImporter.iptvDeviceId, let channelNumber = channel?.number {
+        if channel?.isIPTV == false, let channelNumber = channel?.number {
             numberLabel.text = channelNumber
             subTextStackView.insertArrangedSubview(numberLabel, at: 0)
         } else {

@@ -10,12 +10,12 @@ extension HomeRunDevice {
     
     var homeRunDiscovery: HDHomeRunDiscovery? {
         
-        guard let ip = self.baseURL.host() else { return nil }
+        guard let baseURL = self.provider?.sourceURL, let ip = baseURL.host() else { return nil }
         
         let discoveryType = HDHomeRunDiscovery(deviceId: self.deviceId,
                                                localIP: ip,
-                                               baseURL: self.baseURL,
-                                               discoverURL: self.baseURL.appendingPathComponent("discover.json"),
+                                               baseURL: baseURL,
+                                               discoverURL: baseURL.appendingPathComponent("discover.json"),
                                                lineupURL: self.lineupURL)
         
         return discoveryType

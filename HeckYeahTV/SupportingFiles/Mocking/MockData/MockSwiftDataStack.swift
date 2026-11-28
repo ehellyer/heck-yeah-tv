@@ -73,9 +73,16 @@ final class MockSwiftDataStack: SwiftDataStackProvider {
             mockCountries.forEach(viewContext.insert)
             logDebug("\(mockCountries.count) countries loaded")
             
-            let mockTuners: [HomeRunDevice] = try loadMockDataFromFile(fileName: "MockTunerDevices", ext: "json")
+            // The IPTV provider is created in code (id 1).  The tuner providers in the mock file use ids 2 and up.
+            let iptvProvider = try ChannelProvider.iptvOrgProvider(in: viewContext)
+            
+            let mockTuners: [ChannelProvider] = try loadMockDataFromFile(fileName: "MockTunerDevices", ext: "json")
             mockTuners.forEach(viewContext.insert)
             logDebug("\(mockTuners.count) tuners loaded")
+            
+            let providersById: [ChannelProviderId: ChannelProvider] = ([iptvProvider] + mockTuners).reduce(into: [:]) { result, provider in
+                result[provider.id] = provider
+            }
             
             //Dev Note: Channel & ProgramCategory M:M relationships are setup in the MockChannels.json file.
             let mockCategories: [ProgramCategory] = try loadMockDataFromFile(fileName: "MockCategories", ext: "json")
@@ -88,6 +95,9 @@ final class MockSwiftDataStack: SwiftDataStackProvider {
             
             let mockChannels: [Channel] = try loadMockDataFromFile(fileName: "MockChannels", ext: "json")
             mockChannels.forEach(viewContext.insert)
+            
+            // Link each channel to its provider.  (The mock file only holds the providerId)
+            mockChannels.forEach { $0.provider = providersById[$0.providerId] }
             logDebug("\(mockChannels.count) channels loaded")
 
             let mockChannelPrograms: [ChannelProgram] = try loadMockDataFromFile(fileName: "MockChannelPrograms", ext: "json")
@@ -101,6 +111,12 @@ final class MockSwiftDataStack: SwiftDataStackProvider {
                                        "6d01fee6b9c711b98dca6b59682eeda75e67e4f428abed6aa28b890d993fe82c",
                                        "7a9b1eebc340e54fd8e0383b3952863ba491fcb655c7bbdefa6ab2afd2e57dfd"]
             let channelBundle: ChannelBundle = mockChannelBundles.first!
+            
+            // Associate the bundle with the IPTV provider and the enabled tuners so their channels are shown.  (Channels of unassociated providers are hidden)
+            viewContext.insert(ChannelBundleProvider(bundle: channelBundle, provider: iptvProvider))
+            mockTuners.filter { $0.isEnabled }.forEach { tuner in
+                viewContext.insert(ChannelBundleProvider(bundle: channelBundle, provider: tuner))
+            }
             mockChannels[0...20].forEach { channel in
                 let channelId: ChannelId = channel.id
                 

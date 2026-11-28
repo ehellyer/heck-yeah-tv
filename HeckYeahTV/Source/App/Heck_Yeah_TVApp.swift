@@ -103,6 +103,11 @@ struct Heck_Yeah_TVApp: App {
             .onChange(of: scenePhase) { _, phase in
                 if phase != .active {
                     bootTask?.cancel()
+                } else if isBootComplete {
+                    // Back in the foreground.  Apps get resumed for days (looking at you, tvOS), so top up the tuner guide if it's running low.
+                    Task {
+                        await refreshHomeRunGuideIfNeeded()
+                    }
                 }
             }
             .alert("Scan for HDHomeRun Tuners?", isPresented: $isTunerPromptPresented) {
@@ -115,6 +120,17 @@ struct Heck_Yeah_TVApp: App {
             } message: {
                 Text("Heck Yeah TV can scan your local network for HDHomeRun tuner devices and include their live TV channels in your guide.\n\nIf you don't know what an HDHomeRun is, or you're sure you don't have one, tap No Thanks - you can always enable this later in Settings.")
             }
+            // On iOS the app menu is a fullScreenCover, and covers hog the spotlight, so the cover shows this prompt itself while it's up.  (See MainAppContentView)
+            .newTunerPrompt(isActive: isBootComplete && not(isAppMenuCoverPresented))
+    }
+    
+    /// True when the iOS app menu's fullScreenCover is up, sitting on this view's alerts like a cat on a keyboard.
+    private var isAppMenuCoverPresented: Bool {
+#if os(iOS)
+        return appState.showAppMenu
+#else
+        return false
+#endif
     }
     
     private func performBootSequence() async {
@@ -240,24 +256,12 @@ struct Heck_Yeah_TVApp: App {
         if scanForTuners && UserDefaults.lastLANAuthorizationStatus == .granted {
             logDebug("Import HDHomeRun: Starting HDHomeRun tuner scan and import.")
             
-            let lastGuideFetchDate: Date? = appState.dateLastHomeRunChannelProgramFetch
-            
-            let shouldFetchGuideData: Bool = {
-                guard let lastFetchDate = lastGuideFetchDate else {
-                    // Never fetched before, should fetch now
-                    return true
-                }
-                
-                // Random interval between 3 and 6 hours
-                let refreshIntervalHours = Double.random(in: 3...6)
-                let intervalSinceLastFetch = Date().timeIntervalSince(lastFetchDate)
-                let hoursElapsed = intervalSinceLastFetch / 3600 // Convert seconds to hours
-                
-                return hoursElapsed >= refreshIntervalHours
-            }()
-            
             let container = InjectedValues[\.swiftDataController].container
             let homeRunImporter = HomeRunImporter(modelContainer: container)
+            
+            // Fetch the guide when what's stored is running low (or missing), not on a timer.  A timestamp can't tell that a new tuner has no programs yet.
+            let shouldFetchGuideData = await homeRunImporter.needsGuideRefresh()
+            
             let _ = try? await homeRunImporter.load(targetDevice: nil, shouldFetchGuideData: shouldFetchGuideData)
             
             // After tuner imports or removals, run the channel cleanup.
@@ -267,10 +271,20 @@ struct Heck_Yeah_TVApp: App {
         }
     }
 
+    /// Re-runs the tuner import (probe, lineup and guide) when the stored guide is running low.  Called when the app returns to the foreground.
+    private func refreshHomeRunGuideIfNeeded() async {
+        let container = InjectedValues[\.swiftDataController].container
+        let homeRunImporter = HomeRunImporter(modelContainer: container)
+        guard await homeRunImporter.needsGuideRefresh() else { return }
+        logDebug("Tuner guide is running low after returning to the foreground.  Refreshing.")
+        await importHDHomeRun()
+    }
+
     private func runPreImportBootTasks() async {
         logDebug("Pre Import Task: Starting pre import boot tasks")
         let container = InjectedValues[\.swiftDataController].container
         let bootTasks = SwiftDataBootTasks(container: container)
+        try? await bootTasks.createIPTVProviderIfNeeded()
         let didCreateDefaultBundle = (try? await bootTasks.createDefaultChannelBundleIfNeeded()) ?? false
         self.needsDefaultChannels = didCreateDefaultBundle
         logDebug("Needs default channels?  \(self.needsDefaultChannels ? "Yes" : "No")")
@@ -323,6 +337,101 @@ struct Heck_Yeah_TVApp: App {
     }
 }
 
+//MARK: - New tuner prompt
+
+/// The one-time "Add its channels to your bundles?" prompt for tuners we've never met before.
+///
+/// HomeRunImporter saves a first-time tuner with isEnabled = false and drops it in
+/// `AppStateProvider.newTunerPromptProviderIds`.  One alert per tuner, single file please:
+/// - Add: enables the tuner and invites its whole lineup to every channel bundle.
+/// - Not Now: the tuner stays disabled and we never ask again.  No means no.  The user can still enable it in Device Detail and
+///   link it in a bundle's provider selection.
+struct NewTunerPromptModifier: ViewModifier {
+    
+    /// False while the hosting view is covered (or the app is still booting), so only one view gets to pop the question.
+    let isActive: Bool
+    
+    @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
+    @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
+    
+    /// The tuner the alert is showing right now.  Its own state (not "is anything queued?"), because SwiftUI only presents
+    /// an alert when its binding flips to true.  A binding that stays true from one tuner to the next never shows the second alert.
+    @State private var presentedProviderId: ChannelProviderId?
+    
+    func body(content: Content) -> some View {
+        content
+            .alert("New Tuner Found", isPresented: isPresented, presenting: presentedProvider) { provider in
+                Button("Add to Bundles") {
+                    swiftDataController.addNewTunerToBundles(provider: provider)
+                    dequeue(provider.id)
+                }
+                Button("Not Now", role: .cancel) {
+                    dequeue(provider.id)
+                }
+            } message: { provider in
+                Text("Found \(provider.displayName). Add its channels to your channel bundles?\n\nIf you choose Not Now, the tuner is marked Not Used. You can activate it later in Settings.")
+            }
+            // Re-runs whenever the queue, the active state, or the shown alert changes, and queues up the next tuner.
+            .task(id: PromptTrigger(isActive: isActive,
+                                    queuedIds: appState.newTunerPromptProviderIds,
+                                    presentedProviderId: presentedProviderId)) {
+                await presentNextTunerIfNeeded()
+            }
+    }
+    
+    private struct PromptTrigger: Equatable {
+        let isActive: Bool
+        let queuedIds: [ChannelProviderId]
+        let presentedProviderId: ChannelProviderId?
+    }
+    
+    private var presentedProvider: ChannelProvider? {
+        guard let presentedProviderId else { return nil }
+        return swiftDataController.channelProviders(providerType: .hdHomeRun).first(where: { $0.id == presentedProviderId })
+    }
+    
+    private var isPresented: Binding<Bool> {
+        Binding(
+            get: { presentedProviderId != nil },
+            set: { isShown in
+                if not(isShown) { presentedProviderId = nil }   // Dismissed.  The task above takes it from here.
+            }
+        )
+    }
+    
+    /// Shows the first queued tuner that still exists.  (It may have been deleted before we got to ask.  Rude, but it happens.)
+    private func presentNextTunerIfNeeded() async {
+        guard isActive, presentedProviderId == nil else { return }
+        let queuedIds = appState.newTunerPromptProviderIds
+        guard not(queuedIds.isEmpty) else { return }
+        
+        let tuners = swiftDataController.channelProviders(providerType: .hdHomeRun)
+        let knownIds = Set(tuners.map(\.id))
+        let staleIds = queuedIds.filter { not(knownIds.contains($0)) }
+        if not(staleIds.isEmpty) {
+            appState.newTunerPromptProviderIds.removeAll(where: { staleIds.contains($0) })
+        }
+        guard let nextId = queuedIds.first(where: { knownIds.contains($0) }) else { return }
+        
+        // Give the previous alert a moment to finish leaving, or the next one won't make its entrance.
+        try? await Task.sleep(for: .milliseconds(400))
+        guard not(Task.isCancelled) else { return }
+        presentedProviderId = nextId
+    }
+    
+    private func dequeue(_ providerId: ChannelProviderId) {
+        appState.newTunerPromptProviderIds.removeAll(where: { $0 == providerId })
+    }
+}
+
+extension View {
+    
+    /// Pops the one-time new tuner prompt while `isActive` is true.  (See `NewTunerPromptModifier`)
+    func newTunerPrompt(isActive: Bool) -> some View {
+        modifier(NewTunerPromptModifier(isActive: isActive))
+    }
+}
+
 /// Reference-type box for a `CheckedContinuation`, allowing it to be held in a SwiftUI `@State`
 /// property and mutated from within an immutable struct. Only ever accessed on the main actor.
 @MainActor
@@ -339,10 +448,10 @@ extension Heck_Yeah_TVApp {
         let programsDescriptor: FetchDescriptor<ChannelProgram> = ChannelProgramPredicate().fetchDescriptor(sortBy: [SortDescriptor(\.channelId),
                                                                                                                      SortDescriptor(\.startTime)])
         
-        let deviceId = IPTVImporter.iptvDeviceId
-        let channelsDescriptor = ChannelPredicate(deviceIds: [deviceId]).fetchDescriptorDefaultSort()
-        
         let viewContext = InjectedValues[\.swiftDataController].viewContext
+        
+        let iptvProviderIds = (try? ChannelProvider.providerIds(of: .iptv, in: viewContext)) ?? []
+        let channelsDescriptor = ChannelPredicate(providerIds: iptvProviderIds).fetchDescriptorDefaultSort()
         
         let fetchedChannels: [Channel]? = try? viewContext.fetch(channelsDescriptor)
         let fetchedPrograms: [ChannelProgram]? = try? viewContext.fetch(programsDescriptor)
@@ -363,7 +472,7 @@ extension Heck_Yeah_TVApp {
         //Note to future Ed: Assumes only one ChannelBundle of BundleEntries.
         let fetchDescriptor: FetchDescriptor<BundleEntry> = BundleEntryPredicate(hasChannel: true).fetchDescriptorDefaultSort()
         let bundleEntries: [BundleEntry] = try! viewContext.fetch(fetchDescriptor)
-        let channelIds = bundleEntries.filter({ $0.channel?.deviceId == IPTVImporter.iptvDeviceId }).map { $0.channel!.id }
+        let channelIds = bundleEntries.filter({ $0.channel?.provider?.providerType == .iptv }).map { $0.channel!.id }
         let jsonData = try! JSONEncoder().encode(channelIds)
         
         let rootURL = AppKeys.Application.appFileStoreRootURL

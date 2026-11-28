@@ -14,20 +14,14 @@ import Foundation
 /// Non-nil filter criteria are AND-ed together; all must match.
 struct HomeRunDevicePredicate {
 
-    /// Sets up optional filter criteria. Narrow down by connectivity, enabled state, or specific device IDs.
+    /// Sets up optional filter criteria. Connectivity and enabled state live on `ChannelProvider` now (see `ChannelProviderPredicate`).
     /// - Parameters:
-    ///   - isOffline: `true` for MIA devices, `false` for the ones actually doing their job.
-    ///   - isEnabled: `true` for enabled, `false` for benched. `nil` to skip this filter.
     ///   - deviceIds: Only these specific devices. Like calling roll.
-    init(isOffline: Bool? = nil,
-         isEnabled: Bool? = nil,
-         deviceIds: [HDHomeRunDeviceId]? = nil) {
-        self.isOffline = isOffline
-        self.isEnabled = isEnabled
+    init(deviceIds: [HDHomeRunDeviceId]? = nil) {
         self.deviceIds = deviceIds
     }
 
-    /// Returns a fetch descriptor sorted by `friendlyName` ascending — the polite way to list devices.
+    /// Returns a fetch descriptor sorted by the provider's `name` (the HDHomeRun friendly name) ascending — the polite way to list devices.
     func fetchDescriptorDefaultSort() -> FetchDescriptor<HomeRunDevice> {
         var descriptor = FetchDescriptor<HomeRunDevice>()
         descriptor.predicate = predicate()
@@ -44,23 +38,15 @@ struct HomeRunDevicePredicate {
         return descriptor
     }
 
-    /// Default sort: `friendlyName` ascending. Names before numbers, always.
+    /// Default sort: friendly name ascending.  The name moved to `ChannelProvider.name`, so the sort takes a detour through `provider`.
     func sortDescriptor() -> [SortDescriptor<HomeRunDevice>] {
-        return [SortDescriptor<HomeRunDevice>(\.friendlyName, order: .forward)]
+        return [SortDescriptor<HomeRunDevice>(\.provider?.name, order: .forward)]
     }
 
     /// AND-s all non-nil criteria into one predicate. No filters? Every device on the network shows up.
     func predicate() -> Predicate<HomeRunDevice> {
 
         var conditions: [Predicate<HomeRunDevice>] = []
-
-        if let isOffline {
-            conditions.append(#Predicate<HomeRunDevice> { $0.isOffline == isOffline })
-        }
-
-        if let isEnabled {
-            conditions.append(#Predicate<HomeRunDevice> { $0.isEnabled == isEnabled })
-        }
 
         if let deviceIds, not(deviceIds.isEmpty) {
             if deviceIds.count == 1, let deviceId = deviceIds.first {
@@ -87,8 +73,6 @@ struct HomeRunDevicePredicate {
 
     //MARK: - Private API
 
-    private var isOffline: Bool?
-    private var isEnabled: Bool?
     private var deviceIds: [HDHomeRunDeviceId]?
 
 }

@@ -17,6 +17,5 @@ extension IPStream: Channelable {
     var urlHint: URL { url }
     var qualityHint: StreamQuality { StreamQuality.convertToStreamQuality(quality) }
     var hasDRMHint: Bool { false }
-    var deviceIdHint: HDHomeRunDeviceId { IPTVImporter.iptvDeviceId }
     var logoURLHint: URL? { logoURL }
 }

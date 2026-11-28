@@ -245,6 +245,9 @@ final class SwiftVLCPlaybackController {
         stopMonitoring()
         isStreamUnplayable = true
         isSwitchingStreams = false
+#if DEBUG
+        publishDebugInfo()
+#endif
     }
 
     //MARK: - Player events
@@ -260,6 +263,15 @@ final class SwiftVLCPlaybackController {
     }
 
     private func handle(_ event: PlayerEvent) {
+#if DEBUG
+        // State, track and error events only.  (Position events fire many times per second, way too chatty.  The watchdog covers once per second.)
+        defer {
+            switch event {
+                case .stateChanged, .tracksChanged, .encounteredError: publishDebugInfo()
+                default: break
+            }
+        }
+#endif
         switch event {
             case .stateChanged(let state):
                 switch state {
@@ -383,6 +395,9 @@ final class SwiftVLCPlaybackController {
 
     /// Watchdog patrol, once per second. Returns false to stop monitoring.
     private func checkPlayback() -> Bool {
+#if DEBUG
+        defer { publishDebugInfo() }
+#endif
         guard hasActiveMedia else { return false }
 
         // Paused by the user - nothing to check.
@@ -418,6 +433,61 @@ final class SwiftVLCPlaybackController {
         markUnplayable()
         return false
     }
+
+    //MARK: - DEBUG panel publishing
+
+#if DEBUG
+    /// Publishes the watchdog state and stream information to `PlayerDebugInfo` for `PlayerDebugPanel`.
+    private func publishDebugInfo() {
+        var lines: [DebugLine] = []
+        
+        // Watchdog state (see the "VLC playback watchdog" Dev Note at the top of this file).
+        lines.append(DebugLine("State", player.state.description, isWarning: player.state == .error || player.state == .buffering))
+        lines.append(DebugLine("Current time", player.currentTime.formatted(.time(pattern: .hourMinuteSecond))))
+        lines.append(DebugLine("Active media / paused", "\(hasActiveMedia) / \(shouldPause)"))
+        lines.append(DebugLine("Reached playing", "\(hasReachedPlaying)"))
+        lines.append(DebugLine("Switching / unplayable", "\(isSwitchingStreams) / \(isStreamUnplayable)", isWarning: isStreamUnplayable))
+        
+        let isStartup = lastPlaybackTime == nil
+        let threshold = isStartup ? startupStallThreshold : midStreamStallThreshold
+        let timeSinceProgress = Date().timeIntervalSince(lastProgressDate)
+        lines.append(DebugLine("No progress for", "\(DebugFormat.seconds(timeSinceProgress))s of \(Int(threshold))s (\(isStartup ? "startup" : "mid-stream") threshold)",
+                               isWarning: hasActiveMedia && not(shouldPause) && timeSinceProgress > 1.5))
+        let lastRecovery = lastStallRecoveryDate.map { " (last \(Int(Date().timeIntervalSince($0)))s ago, resets after \(Int(stallRecoveryResetInterval))s)" } ?? ""
+        lines.append(DebugLine("Stall reloads", "\(stallRecoveryCount) of \(maxStallRecoveries)\(lastRecovery)", isWarning: stallRecoveryCount > 0))
+        lines.append(DebugLine("Error retries", "\(errorRetryCount) of \(maxErrorRetries)", isWarning: errorRetryCount > 0))
+        
+        // Stream information.
+        if let video = player.videoTracks.first(where: \.isSelected) ?? player.videoTracks.first {
+            let size = (video.width.map(String.init) ?? "?") + "x" + (video.height.map(String.init) ?? "?")
+            let fps = video.frameRate.map { String(format: "%.2f fps", $0) } ?? "- fps"
+            lines.append(DebugLine("Video", "\(video.codecString ?? "\(video.codec)") \(size) \(fps)"))
+        } else {
+            lines.append(DebugLine("Video", "no video track", isWarning: player.state.isPlaying))
+        }
+        if let audio = player.audioTracks.first(where: \.isSelected) ?? player.audioTracks.first {
+            let channels = audio.channels.map { "\($0) ch" } ?? "- ch"
+            let rate = audio.sampleRate.map { "\($0) Hz" } ?? "- Hz"
+            lines.append(DebugLine("Audio", "\(audio.codecString ?? "\(audio.codec)") \(channels) \(rate) \(audio.language ?? "")"))
+        }
+        lines.append(DebugLine("Tracks (v/a/s)", "\(player.videoTracks.count) / \(player.audioTracks.count) / \(player.subtitleTracks.count)"))
+        if let stats = player.statistics {
+            lines.append(DebugLine("Input bitrate", DebugFormat.bitrate(kilobitsPerSecond: stats.inputBitrate)))
+            lines.append(DebugLine("Demux bitrate", DebugFormat.bitrate(kilobitsPerSecond: stats.demuxBitrate)))
+            lines.append(DebugLine("Read", DebugFormat.megabytes(stats.readBytes)))
+            lines.append(DebugLine("Decoded (v/a)", "\(stats.decodedVideo) / \(stats.decodedAudio)"))
+            lines.append(DebugLine("Pictures shown", "\(stats.displayedPictures), late \(stats.latePictures), lost \(stats.lostPictures)",
+                                   isWarning: stats.lostPictures > 0))
+            lines.append(DebugLine("Demux corrupt / disc.", "\(stats.demuxCorrupted) / \(stats.demuxDiscontinuity)",
+                                   isWarning: stats.demuxCorrupted > 0))
+            lines.append(DebugLine("Lost audio buffers", "\(stats.lostAudioBuffers)", isWarning: stats.lostAudioBuffers > 0))
+        }
+        
+        let debugInfo = PlayerDebugInfo.shared
+        debugInfo.vlcLines = lines
+        debugInfo.vlcUpdatedAt = Date()
+    }
+#endif
 
     //MARK: - libVLC logging
 

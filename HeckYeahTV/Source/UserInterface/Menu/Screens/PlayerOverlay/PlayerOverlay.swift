@@ -15,6 +15,9 @@ struct PlayerOverlay: View {
     @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
     @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
     @Injected(\.analytics) private var analytics
+#if DEBUG
+    @AppStorage(PlayerDebugInfo.panelVisibleKey) private var isDebugPanelVisible = false
+#endif
 
     // MARK: - Body
     
@@ -135,6 +138,24 @@ struct PlayerOverlay: View {
             .padding(.bottom, 30)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+#if DEBUG
+        // DEBUG only: shows/hides the player debug panel (PlayerDebugPanel, drawn by MainAppContentView).
+        // Parked alone in the top-trailing corner, clear of the bottom controls and the panel.
+        .overlay(alignment: .topTrailing) {
+            Button(action: {
+                isDebugPanelVisible.toggle()
+            }) {
+                Image(systemName: isDebugPanelVisible ? "ladybug.fill" : "ladybug")
+                    .font(.system(size: 24))
+                    .foregroundStyle(isDebugPanelVisible ? .yellow : .white)
+                    .frame(width: 50, height: 50)
+                    .glassEffect()
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 20)
+            .padding(.trailing, 30)
+        }
+#endif
         .toastContainer()
     }
     

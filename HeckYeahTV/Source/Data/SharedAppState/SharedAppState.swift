@@ -122,6 +122,7 @@ final class SharedAppState: AppStateProvider {
     var preMutedVolume: Int32? = nil
     var isReloadingIPTV: Bool = false
     var isReloadingHomeRun: Bool = false
+    var newTunerPromptProviderIds: [ChannelProviderId] = []
     
     var isFirstLaunch: Bool {
         get {

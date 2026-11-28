@@ -30,6 +30,9 @@ class GuideRowCell: UITableViewCell {
     override func prepareForReuse() {
         super.prepareForReuse()
         channelId = nil
+        // Cleared too, so configure(with:) always reloads after a reuse.  Keeping it meant a cell reused for the same channel
+        // skipped the reload, and came back with no programs.
+        channel = nil
         programs = nil
         programsCollectionView.reloadData()
         channelNameView.configure(with: nil, isPlaying: isPlaying)

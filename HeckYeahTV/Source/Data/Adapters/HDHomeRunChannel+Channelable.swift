@@ -17,6 +17,5 @@ extension HDHomeRunChannel: Channelable {
     var urlHint: URL { url }
     var qualityHint: StreamQuality { (isHD ? .fhd : .sd) }
     var hasDRMHint: Bool { hasDRM }
-    var deviceIdHint: HDHomeRunDeviceId { deviceId }
     var logoURLHint: URL? { logoURL }
 }

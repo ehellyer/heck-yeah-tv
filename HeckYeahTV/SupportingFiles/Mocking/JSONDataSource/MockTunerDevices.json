@@ -1,29 +1,36 @@
-
 [
     {
-        "deviceId": "10A81C77",
-        "friendlyName": "HDHomeRun FLEX 4K",
-        "modelNumber": "HDFX-4K",
-        "firmwareName": "hdhomerun_dvr_atsc3",
-        "firmwareVersion": "20250815",
-        "deviceAuth": "oMciye9QTfoJJ0w",
-        "baseURL": "http://192.168.1.100",
-        "lineupURL": "http://192.168.1.100/lineup.json",
-        "tunerCount": 4,
+        "id": 2,
+        "providerType": "hdHomeRun",
+        "name": "HDHomeRun FLEX 4K",
+        "sourceURL": "http://192.168.1.100",
         "isEnabled": true,
-        "isOffline": false
+        "isOffline": false,
+        "homeRunDevice": {
+            "deviceId": "10A81C77",
+            "modelNumber": "HDFX-4K",
+            "firmwareName": "hdhomerun_dvr_atsc3",
+            "firmwareVersion": "20250815",
+            "deviceAuth": "oMciye9QTfoJJ0w",
+            "lineupURL": "http://192.168.1.100/lineup.json",
+            "tunerCount": 4
+        }
     },
     {
-        "deviceId": "20425D9B",
-        "friendlyName": "Bedroom HDHomeRun",
-        "modelNumber": "HDHR4-2US",
-        "firmwareName": "hdhomerun_atsc",
-        "firmwareVersion": "20230815",
-        "deviceAuth": "Yx8Wm4nP7sV",
-        "baseURL": "http://192.168.1.101",
-        "lineupURL": "http://192.168.1.101/lineup.json",
-        "tunerCount": 2,
+        "id": 3,
+        "providerType": "hdHomeRun",
+        "name": "Bedroom HDHomeRun",
+        "sourceURL": "http://192.168.1.101",
         "isEnabled": false,
-        "isOffline": true
+        "isOffline": true,
+        "homeRunDevice": {
+            "deviceId": "20425D9B",
+            "modelNumber": "HDHR4-2US",
+            "firmwareName": "hdhomerun_atsc",
+            "firmwareVersion": "20230815",
+            "deviceAuth": "Yx8Wm4nP7sV",
+            "lineupURL": "http://192.168.1.101/lineup.json",
+            "tunerCount": 2
+        }
     }
 ]

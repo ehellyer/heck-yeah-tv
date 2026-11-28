@@ -20,15 +20,20 @@ struct SettingsView: View {
     @Query(sort: \ChannelBundle.name)
     private var channelBundles: [ChannelBundle]
     
-    @Query(sort: \HomeRunDevice.friendlyName)
-    private var homeRunDevices: [HomeRunDevice]
+    @Query(sort: \ChannelProvider.name)
+    private var channelProviders: [ChannelProvider]
     
-    // This query triggers view updates when device associations change
+    // This query triggers view updates when provider associations change
     @Query
-    private var deviceAssociations: [ChannelBundleDevice]
+    private var providerAssociations: [ChannelBundleProvider]
     
-    private func channelCount(for deviceId: HDHomeRunDeviceId) -> Int {
-        let count = swiftDataController.channelCountFor(deviceId: deviceId)
+    /// The HDHomeRun tuner providers.
+    private var homeRunProviders: [ChannelProvider] {
+        channelProviders.filter { $0.providerType == .hdHomeRun }
+    }
+    
+    private func channelCount(for providerId: ChannelProviderId) -> Int {
+        let count = swiftDataController.channelCountFor(providerId: providerId)
         return count
     }
     
@@ -160,23 +165,23 @@ struct SettingsView: View {
            
             
             
-            // MARK: - HDHomeRun Devices Section
+            // MARK: - Network Tuners Section
             Section {
-                if homeRunDevices.isEmpty {
+                if homeRunProviders.isEmpty {
                     HStack(spacing: 20) {
                         Image(systemName: "antenna.radiowaves.left.and.right.slash")
                             .foregroundStyle(.blue)
-                        Text("No devices discovered")
+                        Text("No tuners found")
                         Spacer()
                     }
                     .foregroundStyle(.secondary)
                 } else {
-                    ForEach(homeRunDevices) { device in
+                    ForEach(homeRunProviders) { provider in
                         NavigationLink {
-                            DeviceDetailView(device: device)
+                            DeviceDetailView(provider: provider)
                         } label: {
                             HStack(spacing: 20) {
-                                if device.isOffline {
+                                if provider.isOffline {
                                     Image(systemName: "antenna.radiowaves.left.and.right.slash")
                                         .foregroundStyle(.red)
                                 } else {
@@ -185,11 +190,11 @@ struct SettingsView: View {
                                 }
                                 
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(device.friendlyName)
+                                    Text(provider.displayName)
                                         .font(.body)
                                     
                                     HStack(spacing: 8) {
-                                        Text("\(channelCount(for: device.deviceId)) channels")
+                                        Text("\(channelCount(for: provider.id)) channels")
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                         
@@ -197,9 +202,20 @@ struct SettingsView: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                         
-                                        Text(device.isOffline ? "Offline" : "Online")
+                                        Text(provider.isOffline ? "Offline" : "Online")
                                             .font(.caption)
-                                            .foregroundStyle(device.isOffline ? .red : .green)
+                                            .foregroundStyle(provider.isOffline ? .red : .green)
+                                        
+                                        // Deactivated by the user (or 'Not Now' on the new tuner prompt).  Gray, because red is Offline's color.
+                                        if not(provider.isEnabled) {
+                                            Text("•")
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                            
+                                            Text("Not Used")
+                                                .font(.caption)
+                                                .foregroundStyle(.gray)
+                                        }
                                     }
                                 }
                             }
@@ -220,7 +236,7 @@ struct SettingsView: View {
                             Image(systemName: "arrow.clockwise")
                                 .foregroundStyle(.blue)
                         }
-                        Text("Refresh Devices")
+                        Text("Refresh Tuners")
                             .font(.body)
                     }
                 }
@@ -228,12 +244,12 @@ struct SettingsView: View {
                 .foregroundStyle(.primary)
                 .disabled(appState.isReloadingHomeRun)
             } header: {
-                Text("HDHomeRun Devices")
+                Text("Network Tuners")
                     .fontWeight(.bold)
                     .foregroundStyle(.white)
             } footer: {
                 if appState.isReloadingHomeRun {
-                    Text("Probing network for tuner devices...")
+                    Text("Searching your network for tuners...")
                         .foregroundStyle(.white)
                 }
             }
@@ -273,7 +289,7 @@ struct SettingsView: View {
     // MARK: - Private View API
 
     private func subtext(for bundle: ChannelBundle) -> String {
-        let hasTunerEnabled = bundle.deviceAssociations.count > 0
+        let hasTunerEnabled = bundle.hasVisibleTunerChannels
         var subtext = "\(bundle.bundleChannelCount) channels in bundle"
         subtext = subtext + ((hasTunerEnabled) ? ", (inc. Tuner Channels)." : ".")
         return subtext
@@ -324,11 +340,11 @@ struct SettingsView: View {
                 await MainActor.run {
                     swiftDataController.invalidateTunerLineUp()
                     swiftDataController.invalidateChannelBundleMap()
-                    analytics.log(.homeRunRefreshRequested(deviceCount: homeRunDevices.count, success: true))
+                    analytics.log(.homeRunRefreshRequested(deviceCount: homeRunProviders.count, success: true))
                 }
                 
             } catch {
-                logError("Reload tuner devices failed.  Error: \(error)")
+                logError("Reload network tuners failed.  Error: \(error)")
                 await MainActor.run {
                     analytics.log(.homeRunRefreshRequested(deviceCount: 0, success: false))
                 }

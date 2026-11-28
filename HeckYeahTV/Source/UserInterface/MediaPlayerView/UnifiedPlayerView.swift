@@ -10,11 +10,11 @@ import SwiftUI
 
 
 /// Unified player view that automatically switches between VLC and AVPlayer based on channel type.
-/// - IPTV channels (deviceId == IPTVImporter.iptvDeviceId) try AVPlayer first; it handles HLS ad-insertion
+/// - IPTV channels (provider type .iptv) try AVPlayer first; it handles HLS ad-insertion
 ///   discontinuities natively (e.g. PlutoTV).
 /// - If AVPlayer cannot play an IPTV stream (fails, never starts, or stalls), that stream falls back to VLC
 ///   for the rest of the session.
-/// - HDHomeRun channels (deviceId != IPTVImporter.iptvDeviceId) always use VLC for MPEG-TS streams.
+/// - HDHomeRun channels (provider type .hdHomeRun) always use VLC for MPEG-TS streams.
 ///
 /// Dev Note: - Why two players
 /// - HDHomeRun tuners serve raw MPEG-TS over HTTP. AVPlayer cannot play that (it only plays HLS/progressive
@@ -39,15 +39,54 @@ struct UnifiedPlayerView: View {
     @State private var avPlayerFailedURLs: Set<URL> = []
 
     var body: some View {
-        if let channel = swiftDataController.selectedChannel,
-           channel.deviceId == IPTVImporter.iptvDeviceId,
-           not(avPlayerFailedURLs.contains(channel.url)) {
-            AVPlayerView(channel: channel) { failedURL in
-                avPlayerFailedURLs.insert(failedURL)
+        Group {
+            if let channel = swiftDataController.selectedChannel,
+               usesAVPlayer(for: channel) {
+                AVPlayerView(channel: channel) { failedURL in
+                    avPlayerFailedURLs.insert(failedURL)
+                }
+            } else {
+                // HDHomeRun channels, IPTV fallback, and no channel selected (VLC handles a nil channel).
+                VLCPlayerView()
             }
-        } else {
-            // HDHomeRun channels, IPTV fallback, and no channel selected (VLC handles a nil channel).
-            VLCPlayerView()
         }
+#if DEBUG
+        // Dev note: PlayerDebugPanel is drawn by MainAppContentView, not here.  This view ignores the safe area, so the panel would hide under the Dynamic Island.
+        .onChange(of: debugSelection, initial: true) { _, selection in
+            let debugInfo = PlayerDebugInfo.shared
+            debugInfo.activePlayer = selection.player
+            debugInfo.selectionReason = selection.reason
+            debugInfo.avPlayerFailedURLCount = avPlayerFailedURLs.count
+        }
+#endif
     }
+    
+    /// IPTV channels play in AVPlayer unless AVPlayer already failed their stream this session.
+    private func usesAVPlayer(for channel: Channel) -> Bool {
+        return channel.isIPTV && not(avPlayerFailedURLs.contains(channel.url))
+    }
+    
+#if DEBUG
+    private struct DebugSelection: Equatable {
+        let player: PlayerDebugInfo.ActivePlayer
+        let reason: String
+        let failedURLCount: Int
+    }
+    
+    /// The player choice above, with the reason it was made, for `PlayerDebugPanel`.
+    private var debugSelection: DebugSelection {
+        let failedCount = avPlayerFailedURLs.count
+        guard let channel = swiftDataController.selectedChannel else {
+            return DebugSelection(player: .vlc, reason: "No channel selected (VLC handles a nil channel)", failedURLCount: failedCount)
+        }
+        if usesAVPlayer(for: channel) {
+            return DebugSelection(player: .avPlayer, reason: "IPTV channel - AVPlayer first (HLS)", failedURLCount: failedCount)
+        }
+        if channel.isIPTV {
+            return DebugSelection(player: .vlc, reason: "IPTV channel, but AVPlayer failed this URL this session - VLC fallback", failedURLCount: failedCount)
+        }
+        let providerType = channel.provider?.providerType.rawValue ?? "unknown (no provider)"
+        return DebugSelection(player: .vlc, reason: "Provider type \(providerType) - VLC only (MPEG-TS)", failedURLCount: failedCount)
+    }
+#endif
 }

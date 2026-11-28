@@ -45,6 +45,16 @@ struct MainAppContentView: View {
                 .allowsHitTesting(false)
                 .focusable(false)
 
+#if DEBUG
+            // DEBUG only: player debug panel (toggled by the ladybug button in PlayerOverlay).
+            // A separate layer from UnifiedPlayerView, which ignores the safe area, so the panel stays clear of the status bar and Dynamic Island.
+            PlayerDebugPanel()
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .zIndex(1)
+                .accessibilityHidden(true)
+                .allowsHitTesting(false)
+                .focusable(false)
+#endif
             
 #if os(macOS)
             if appState.showAppMenu {
@@ -101,6 +111,8 @@ struct MainAppContentView: View {
                 .presentationBackground(.clear)
                 .zIndex(5)
                 .background(Color.guideTransparency)
+                // The cover hogs the spotlight, so alerts from the views beneath it can't show.  It presents the new tuner prompt itself (e.g. after Settings > Refresh Devices).
+                .newTunerPrompt(isActive: appState.showAppMenu)
         }
         
 #endif

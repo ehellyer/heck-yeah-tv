@@ -20,6 +20,9 @@ actor HomeRunImporter {
     
     private var batchCount: Int = 0
     private let batchSize: Int = 500
+    
+    /// Tuner providers this load created (first discovery), in the order we found them.  Next in line for the new tuner prompt.
+    private var newlyCreatedProviderIds: [ChannelProviderId] = []
 
     private func fetchChannel(id: ChannelId) async throws -> Channel? {
         let chDescriptor = ChannelPredicate(fetchLimit: 1, channelId: id).fetchDescriptor()
@@ -27,18 +30,26 @@ actor HomeRunImporter {
         return model
     }
     
-    private func importHDHRChannels(_ tunerChannels: [Channelable]) async throws {
+    private func importHDHRChannels(_ tunerChannels: [HDHomeRunChannel]) async throws {
                       
         guard !tunerChannels.isEmpty else {
             logWarning("No HDHomeRun channels to import.")
             return
         }
         
-        let deviceIds = Array(Set(tunerChannels.map { $0.deviceIdHint }))
+        let deviceIds = Array(Set(tunerChannels.map { $0.deviceId }))
+        
+        // Map each device to its provider.  (`importTunerDevices` already ran, so everyone has one.)
+        let providers: [HDHomeRunDeviceId: ChannelProvider] = try modelContext
+            .fetch(HomeRunDevicePredicate(deviceIds: deviceIds).fetchDescriptor())
+            .reduce(into: [:]) { result, device in
+                result[device.deviceId] = device.provider
+            }
+        let providerIds = providers.values.map(\.id)
         
         let existingChannels: [Channel] = {
             do {
-                var descriptor = ChannelPredicate(deviceIds: deviceIds).fetchDescriptorDefaultSort()
+                var descriptor = ChannelPredicate(providerIds: providerIds).fetchDescriptorDefaultSort()
                 descriptor.propertiesToFetch = [\.id, \.logoURL]
                 return try modelContext.fetch(descriptor)
             } catch {
@@ -67,6 +78,11 @@ actor HomeRunImporter {
         logDebug("HomeRun channel insert process starting:  (incoming: \(tunerChannels.count))... 🇺🇸")
         for src in tunerChannels {
             
+            guard let provider = providers[src.deviceId] else {
+                logWarning("No ChannelProvider found for HDHomeRun device \(src.deviceId).  Skipping channel \(src.titleHint).")
+                continue
+            }
+            
             // Preserve existing logoURL if the new one is nil
             let logoURL: URL? = src.logoURLHint ?? existingLogoURLs[src.idHint] ?? nil
             
@@ -83,7 +99,7 @@ actor HomeRunImporter {
                 logoURL: logoURL,
                 quality: src.qualityHint,
                 hasDRM: src.hasDRMHint,
-                deviceId: src.deviceIdHint
+                provider: provider
             )
             modelContext.insert(newChannel)
             
@@ -98,6 +114,13 @@ actor HomeRunImporter {
         if modelContext.hasChanges {
             try modelContext.save()
             await Task.yield()
+        }
+        
+        let refreshDate = Date()
+        providers.values.forEach { $0.lastRefreshed = refreshDate }
+        
+        if modelContext.hasChanges {
+            try modelContext.save()
         }
         
         logDebug("HomeRun channel insert process completed:  Total inserted: \(tunerChannels.count)... 🏁")
@@ -130,24 +153,45 @@ actor HomeRunImporter {
 
         // Mark devices as offline if they exist in the database but were not discovered on the network.
         for device in offlineDevices {
-            device.isOffline = true
+            device.provider?.isOffline = true
         }
         
-        // DiscoveredDevices collection insert/update. (aka Upsert done by SwiftData on DeviceId)
+        // Insert/update discovered devices.  Known devices are matched on DeviceId and updated in place, so they keep their ChannelProvider (and its id).  No identity crises.
         for src in homeRunDiscovery.devices {
-            modelContext.insert(
-                HomeRunDevice(deviceId: src.deviceId,
-                              friendlyName: src.friendlyName,
-                              modelNumber: src.modelNumber,
-                              firmwareName: src.firmwareName,
-                              firmwareVersion: src.firmwareVersion,
-                              deviceAuth: src.deviceAuth,
-                              baseURL: src.baseURL,
-                              lineupURL: src.lineupURL,
-                              tunerCount: src.tunerCount,
-                              isEnabled: true,
-                              isOffline: false)  // <-- An upsert will flip an isOffline == true to isOffline == false.
-            )
+            let existingDevice = try modelContext.fetch(HomeRunDevicePredicate(deviceIds: [src.deviceId]).fetchDescriptor()).first
+            if let device = existingDevice, let provider = device.provider {
+                provider.name = src.friendlyName
+                provider.sourceURL = src.baseURL
+                provider.isOffline = false  // <-- Welcome back!  Flips isOffline back to false.
+                // Dev note: isEnabled is the user's call (like BundleEntry.isFavorite).  Discovery doesn't get a vote.
+                device.modelNumber = src.modelNumber
+                device.firmwareName = src.firmwareName
+                device.firmwareVersion = src.firmwareVersion
+                device.deviceAuth = src.deviceAuth
+                device.lineupURL = src.lineupURL
+                device.tunerCount = src.tunerCount
+            } else {
+                let provider = ChannelProvider(id: try ChannelProvider.nextProviderId(in: modelContext),
+                                               providerType: .hdHomeRun,
+                                               name: src.friendlyName,
+                                               sourceURL: src.baseURL,
+                                               isEnabled: false,   // <-- Benched until the user taps Add on the new tuner prompt.
+                                               isOffline: false)
+                modelContext.insert(provider)
+                newlyCreatedProviderIds.append(provider.id)
+                modelContext.insert(
+                    HomeRunDevice(deviceId: src.deviceId,
+                                  modelNumber: src.modelNumber,
+                                  firmwareName: src.firmwareName,
+                                  firmwareVersion: src.firmwareVersion,
+                                  deviceAuth: src.deviceAuth,
+                                  lineupURL: src.lineupURL,
+                                  tunerCount: src.tunerCount,
+                                  provider: provider)
+                )
+                // Save now so the next new device gets the next provider id, not a copy of this one.
+                try modelContext.save()
+            }
         }
         
         if modelContext.hasChanges {
@@ -158,24 +202,17 @@ actor HomeRunImporter {
         logDebug("HomeRun Device import process completed. Total imported: \(homeRunDiscovery.devices.count) 🏁")
     }
     
-    private func updateChannelBundleDevice() async {
-        do {
-            let devices: [HomeRunDevice] = try modelContext.fetch(HomeRunDevicePredicate().fetchDescriptor())
-            
-            guard devices.count == 1, let device = devices.first, device.isEnabled == true else { return }
-                
-            let channelBundles = try modelContext.fetch(ChannelBundlePredicate().fetchDescriptor())
-            for bundle in channelBundles {
-                bundle.deviceAssociations.append(ChannelBundleDevice(bundle: bundle, device: device))
-            }
-            
-            if modelContext.hasChanges {
-                try modelContext.save()
-                await Task.yield()
-            }
-        } catch {
-            logError("Unable to update ChannelBundles with discovered `HomeRunDevice`. \(error)")
+    /// Hands this load's new tuners to the app, which asks the user about each one.  Politely.  (See `AppStateProvider.newTunerPromptProviderIds`)
+    private func queueNewTunerPrompts() async {
+        let providerIds = newlyCreatedProviderIds
+        newlyCreatedProviderIds = []
+        guard not(providerIds.isEmpty) else { return }
+        await MainActor.run {
+            var appState: AppStateProvider = InjectedValues[\.sharedAppState]
+            let queued = appState.newTunerPromptProviderIds
+            appState.newTunerPromptProviderIds = queued + providerIds.filter { not(queued.contains($0)) }
         }
+        logDebug("Queued \(providerIds.count) newly discovered tuner(s) for the add-to-bundles prompt: \(providerIds)")
     }
     
     /// Dev note: Cleanup of the channel guides is done by time only.  A separate function will clean up any channel programs with an EndTime older than now.
@@ -240,45 +277,84 @@ actor HomeRunImporter {
     
     //MARK: - Internal API
     
+    /// When a guide fetch was last attempted this session.  (In memory only, so a fresh launch can always fetch.)
+    @MainActor private static var lastGuideFetchAttemptDate: Date?
+    
+    /// Minimum gap between attempts when a tuner has no guide at all.  If the guide service keeps coming back empty, we don't re-probe on every return to the foreground.
+    private static let noGuideRetryInterval: TimeInterval = 15 * 60
+    
+    /// True when the tuner guide needs a top-up: some tuner with channels in the catalog has less than `hoursAhead` of future programs (or none),
+    /// or no tuner has channels yet (first launch, or a new tuner on the way).
+    ///
+    /// Based on what's actually stored, not on when we last fetched.  Offline tuners are skipped, since their channels are out of the catalog
+    /// and there's nobody to fetch a guide from.
+    ///
+    /// A guide that's running low refreshes right away (a good fetch tops it up for 24 hours).  No guide at all waits at least 15 minutes
+    /// between attempts, because "still nothing" can repeat forever.
+    func needsGuideRefresh(hoursAhead: Double = 6) async -> Bool {
+        do {
+            let tuners = try modelContext.fetch(ChannelProviderPredicate(providerType: .hdHomeRun).fetchDescriptor())
+            let threshold = Date().addingTimeInterval(hoursAhead * 3600)
+            var hasTunerChannels = false
+            var hasTunerWithNoGuide = false
+            
+            for tuner in tuners {
+                var channelDescriptor = ChannelPredicate(providerIds: [tuner.id]).fetchDescriptor()
+                channelDescriptor.propertiesToFetch = [\.id]
+                let channelIds = try modelContext.fetch(channelDescriptor).map(\.id)
+                guard not(channelIds.isEmpty) else { continue }
+                hasTunerChannels = true
+                
+                var programDescriptor = FetchDescriptor<ChannelProgram>(predicate: #Predicate { program in
+                    channelIds.contains(program.channelId)
+                }, sortBy: [SortDescriptor(\.endTime, order: .reverse)])
+                programDescriptor.fetchLimit = 1
+                
+                guard let latestEndTime = try modelContext.fetch(programDescriptor).first?.endTime else {
+                    hasTunerWithNoGuide = true   // Decided below, after the retry gap.
+                    continue
+                }
+                if latestEndTime < threshold {
+                    logDebug("Tuner \(tuner.displayName) has guide data until \(latestEndTime).  Time for a guide refresh.")
+                    return true
+                }
+            }
+            
+            // No guide at all (or no tuner channels yet): only retry once the gap has passed.
+            guard hasTunerWithNoGuide || not(hasTunerChannels) else { return false }
+            let lastAttempt = await MainActor.run { Self.lastGuideFetchAttemptDate }
+            if let lastAttempt, Date().timeIntervalSince(lastAttempt) < Self.noGuideRetryInterval {
+                logDebug("No tuner guide yet, but we tried \(Int(Date().timeIntervalSince(lastAttempt) / 60)) min ago.  Waiting out the 15 min gap.")
+                return false
+            }
+            return true
+        } catch {
+            logError("Unable to check tuner guide coverage, refreshing to be safe.  Error: \(error)")
+            return true
+        }
+    }
+    
     // A tuner device might go offline, be removed, or the application host device itself might be on a network that can no longer reach the tuner device.
-    // This function identifies channels not from IPTV source that have no associated HomeRunDevice.  They are orphaned.
-    // Returns the count of orphaned tuner channels got removed.
+    // This removes tuner channels from the catalog while their provider is offline, or once they've lost their provider altogether.  (Bundle entries stay put, so favorites survive the trip.)
     func deleteOrphanedTunerChannels() async {
         do {
             logDebug("Starting cleanup of orphaned tuner channels...")
             
-            // Step 1: Get unique list of deviceIds from Channels (excluding IPTV channels)
-            var channelDescriptor = ChannelPredicate(deviceChannelsOnly: true).fetchDescriptor()
-            channelDescriptor.propertiesToFetch = [\.deviceId]
+            // Step 1: Round up all known providers, and the tuners that are currently MIA.
+            let allProviderIds = try modelContext.fetch(ChannelProviderPredicate().fetchDescriptor()).map(\.id)
+            let offlineTunerProviderIds = try modelContext.fetch(ChannelProviderPredicate(providerType: .hdHomeRun, isOffline: true).fetchDescriptor()).map(\.id)
             
-            let homeRunChannels = try modelContext.fetch(channelDescriptor)
-            let uniqueDeviceIds = Set(homeRunChannels.map { $0.deviceId })
+            logDebug("Found \(allProviderIds.count) providers, \(offlineTunerProviderIds.count) offline tuner provider(s): \(offlineTunerProviderIds)")
             
-            logDebug("Found \(uniqueDeviceIds.count) unique device IDs in channels (excluding IPTV channels).")
-            
-            // Step 2: For each deviceId, check if it exists in HomeRunDevices
-            var orphanedDeviceIds: [HDHomeRunDeviceId] = []
-            
-            for deviceId in uniqueDeviceIds {
-                let deviceDescriptor = HomeRunDevicePredicate(deviceIds: [deviceId]).fetchDescriptor()
-                let device = try modelContext.fetch(deviceDescriptor).first
-                
-                // If the device has been removed or is currently offline, remove its channels from the channel catalog.  (Leave the bundle entries)
-                if device == nil || device?.isOffline == true {
-                    orphanedDeviceIds.append(deviceId)
-                }
+            // Step 2: Delete channels of MIA tuners, and channels whose provider no longer exists.
+            let deleteChannelPredicate = #Predicate<Channel> { channel in
+                offlineTunerProviderIds.contains(channel.providerId) || !allProviderIds.contains(channel.providerId)
             }
             
-            // Step 3: Delete channels with orphaned deviceIds
-            guard !orphanedDeviceIds.isEmpty else {
+            let orphanedChannelCount = try modelContext.fetchCount(FetchDescriptor<Channel>(predicate: deleteChannelPredicate))
+            guard orphanedChannelCount > 0 else {
                 logDebug("No orphaned channels found. ✅")
                 return
-            }
-            
-            logDebug("Found \(orphanedDeviceIds.count) orphaned device IDs: \(orphanedDeviceIds)")
-            
-            let deleteChannelPredicate = #Predicate<Channel> { channel in
-                orphanedDeviceIds.contains(channel.deviceId)
             }
             
             try modelContext.delete(model: Channel.self, where: deleteChannelPredicate)
@@ -287,7 +363,7 @@ actor HomeRunImporter {
                 try modelContext.save()
             }
             
-            logDebug("Successfully deleted orphaned channels. 🤘🏻 🏁")
+            logDebug("Successfully deleted \(orphanedChannelCount) orphaned channels. 🤘🏻 🏁")
         } catch {
             logError("Failed to delete orphaned tuner channels. Error: \(error)")
         }
@@ -318,6 +394,10 @@ actor HomeRunImporter {
 
         var summary = FetchSummary()
         
+        if shouldFetchGuideData {
+            await MainActor.run { Self.lastGuideFetchAttemptDate = Date() }
+        }
+        
         let homeRunController: HomeRunController = HomeRunController()
         let homeRunDiscovery = await homeRunController.fetchAll(targetDevice: targetDevice, includeGuideData: shouldFetchGuideData)
         summary.mergeSummary(homeRunDiscovery.summary)
@@ -329,17 +409,22 @@ actor HomeRunImporter {
         try await self.importTunerDevices(homeRunDiscovery)
         try await self.importHDHRChannels(homeRunDiscovery.channels)
         
-        /// If after the imports there is only one device in the database and it is enabled for use in the app, it is automatically added to all ChannelBundles.
-        await self.updateChannelBundleDevice()
+        // First-time tuners were saved disabled.  Queue them up for the one-time new tuner prompt.
+        // Nothing gets linked to bundles here.  Only the user's Add (or creating a bundle) links a tuner.
+        await self.queueNewTunerPrompts()
 
         if homeRunDiscovery.channelGuides.isEmpty == false {
-            let channelGuideIndex: [GuideNumber : ChannelId] = homeRunDiscovery.channels.reduce(into: [:]) { accumulator, channel in
-                accumulator[channel.guideNumber] = channel.id
-            }
-            
             do {
-                try await self.importChannelGuides(homeRunDiscovery.channelGuides,
-                                                   guideToChannelMap: channelGuideIndex)
+                // Match programs per tuner.  Two tuners on the same antenna share guide numbers ("7.1"), but each has its own channels,
+                // and a single guideNumber -> channel map would hand all the programs to whichever tuner was listed last.
+                for (deviceId, guides) in homeRunDiscovery.channelGuides {
+                    let channelGuideIndex: [GuideNumber : ChannelId] = homeRunDiscovery.channels
+                        .filter { $0.deviceId == deviceId }
+                        .reduce(into: [:]) { accumulator, channel in
+                            accumulator[channel.guideNumber] = channel.id
+                        }
+                    try await self.importChannelGuides(guides, guideToChannelMap: channelGuideIndex)
+                }
                 await self.updateHomeRunChannelProgramFetchDate()
             } catch {
                 logError("Failed to import channel guides: \(error)")

@@ -16,8 +16,6 @@ actor IPTVImporter {
         logDebug("Deallocated")
     }
     
-    static let iptvDeviceId = "IPTV"
-    
     private var batchCount: Int = 0
     private let batchSize: Int = 500
     
@@ -55,10 +53,12 @@ actor IPTVImporter {
         
         logDebug("IP channel import process Starting  (incoming: \(ipStreams.count))... 🇺🇸")
         
+        // Dev note: The pre-import boot task normally creates the provider.  This is just the safety net.
+        let provider = try ChannelProvider.iptvOrgProvider(in: modelContext)
+        
         let existingChannels: [Channel] = {
             do {
-                let deviceId = IPTVImporter.iptvDeviceId
-                var descriptor = ChannelPredicate(deviceIds: [deviceId]).fetchDescriptorDefaultSort()
+                var descriptor = ChannelPredicate(providerIds: [provider.id]).fetchDescriptorDefaultSort()
                 descriptor.propertiesToFetch = [\.id]
                 return try modelContext.fetch(descriptor)
             } catch {
@@ -109,7 +109,7 @@ actor IPTVImporter {
                 logoURL: src.logoURLHint,
                 quality: format,
                 hasDRM: src.hasDRMHint,
-                deviceId: src.deviceIdHint
+                provider: provider
             )
             modelContext.insert(newChannel)
             
@@ -120,6 +120,8 @@ actor IPTVImporter {
                 await Task.yield()
             }
         }
+        
+        provider.lastRefreshed = Date()
         
         if modelContext.hasChanges {
             try modelContext.save()

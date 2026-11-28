@@ -12,7 +12,12 @@ fileprivate let leadingPadding: CGFloat = 8
 
 struct DeviceDetailView: View {
     
-    let device: HomeRunDevice
+    let provider: ChannelProvider
+    
+    /// The HDHomeRun specific attributes of the provider.
+    private var device: HomeRunDevice? {
+        provider.homeRunDevice
+    }
     
     @Environment(\.dismiss) private var dismiss
     @State private var showingDeleteConfirmation = false
@@ -27,14 +32,14 @@ struct DeviceDetailView: View {
                 // MARK: - Settings Section
                 Section {
                     VStack(alignment: .leading, spacing: 8) {
-                        if device.isOffline {
+                        if provider.isOffline {
                             Button(role: .destructive, action: {
                                 showingDeleteConfirmation = true
                             }) {
                                 HStack(spacing: 10) {
                                     Image(systemName: "trash")
                                         .foregroundStyle(.red)
-                                    Text("Delete HomeRun Device")
+                                    Text("Delete Tuner")
                                 }
                                 .foregroundStyle(.primary)
                             }
@@ -42,20 +47,20 @@ struct DeviceDetailView: View {
                         }
                         
                         Button(action: {
-                            device.isEnabled.toggle()
+                            provider.isEnabled.toggle()
                         }) {
                             
-                            if device.isEnabled {
+                            if provider.isEnabled {
                                 HStack(spacing: 10) {
                                     Image(systemName: "power")
                                         .foregroundStyle(.blue)
-                                    Text("Disable")
+                                    Text("Deactivate")
                                 }
                             } else {
                                 HStack(spacing: 10) {
                                     Image(systemName: "power")
                                         .foregroundStyle(.gray)
-                                    Text("Enable")
+                                    Text("Activate")
                                 }
                             }
                             
@@ -67,7 +72,7 @@ struct DeviceDetailView: View {
                 } header: {
                     SectionHeader("Settings")
                 } footer: {
-                    Text("Enabled device channels are available to include in any channel bundle.  Edit channel bundle to include/exclude this tuners channels.")
+                    Text("Activated tuners can have their channels included in any channel bundle.  Edit a channel bundle to include/exclude this tuner's channels.")
                         .font(.caption)
                         .foregroundStyle(.white)
                 }
@@ -75,15 +80,15 @@ struct DeviceDetailView: View {
                 .padding(.leading, leadingPadding)
 #endif
                 
-                // MARK: - Device Info Section
+                // MARK: - Tuner Info Section
                 FocusableSection {
-                    SectionHeader("Device Information")
+                    SectionHeader("Tuner Information")
                 } content: {
-                    DetailRow(label: "Name", value: device.friendlyName)
-                    DetailRow(label: "Model", value: device.modelNumber)
-                    DetailRow(label: "Device ID", value: device.deviceId)
+                    DetailRow(label: "Name", value: provider.displayName)
+                    DetailRow(label: "Model", value: device?.modelNumber ?? "")
+                    DetailRow(label: "Device ID", value: device?.deviceId ?? "")
                     VStack(alignment: .leading, spacing: 20) {
-                        StatusRow(label: "Status", isOffline: device.isOffline)
+                        StatusRow(label: "Status", isOffline: provider.isOffline)
                         
                     }
                 }
@@ -92,23 +97,23 @@ struct DeviceDetailView: View {
                 FocusableSection {
                     SectionHeader("Firmware")
                 } content: {
-                    DetailRow(label: "Firmware Name", value: device.firmwareName)
-                    DetailRow(label: "Version", value: device.firmwareVersion)
+                    DetailRow(label: "Firmware Name", value: device?.firmwareName ?? "")
+                    DetailRow(label: "Version", value: device?.firmwareVersion ?? "")
                 }
                 
                 // MARK: - Network Section
                 FocusableSection {
                     SectionHeader("Network")
                 } content: {
-                    DetailRow(label: "Base URL", value: device.baseURL.absoluteString)
+                    DetailRow(label: "Base URL", value: provider.sourceURL.absoluteString)
                 }
                 
                 // MARK: - Tuners Section
                 FocusableSection {
                     SectionHeader("Tuners")
                 } content: {
-                    DetailRow(label: "Tuner Count", value: "\(device.tunerCount)")
-                    let channelCount = swiftDataController.channelCountFor(deviceId: device.deviceId)
+                    DetailRow(label: "Tuner Count", value: "\(device?.tunerCount ?? 0)")
+                    let channelCount = swiftDataController.channelCountFor(providerId: provider.id)
                     DetailRow(label: "Channel Count", value: "\(channelCount)")
                 }
             }
@@ -145,20 +150,20 @@ struct DeviceDetailView: View {
                 .disabled(appState.isReloadingHomeRun)
             }
         }
-        .onChange(of: device.isEnabled) {
+        .onChange(of: provider.isEnabled) {
             swiftDataController.invalidateTunerLineUp()
         }
         .confirmationDialog(
-            "Delete '\(device.friendlyName)'?",
+            "Delete '\(provider.displayName)'?",
             isPresented: $showingDeleteConfirmation,
             titleVisibility: .visible
         ) {
-            Button("Delete Device", role: .destructive) {
+            Button("Delete Tuner", role: .destructive) {
                 deleteHomeRunDevice()
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This action cannot be undone. All channels from this device will be removed from your channel bundles.  You will lose any favorited channels.")
+            Text("This action cannot be undone. This tuner and its channels will be removed from your channel bundles. If it's found on your network again, it will be treated as a new tuner.")
         }
     }
 
@@ -171,13 +176,14 @@ struct DeviceDetailView: View {
         Task {
             let container = swiftDataController.container
             let importer = HomeRunImporter(modelContainer: container)
-            guard let target = device.homeRunDiscovery else { return }
+            guard let target = device?.homeRunDiscovery else { return }
             let _ = try? await importer.load(targetDevice: target, shouldFetchGuideData: true)
         }
     }
     
     private func deleteHomeRunDevice() {
-        swiftDataController.viewContext.delete(device)
+        // Deleting the provider takes its HomeRunDevice detail, channels, and bundle associations with it.  (Bundle entries stay behind.)
+        swiftDataController.viewContext.delete(provider)
         dismiss()
     }
 }
@@ -296,11 +302,11 @@ fileprivate struct FocusableSection<Header: View, Content: View, Footer: View>: 
     let swiftDataController = MockSwiftDataController()
     InjectedValues[\.swiftDataController] = swiftDataController
     
-    let device = swiftDataController.homeRunDevices()[1]
+    let provider = swiftDataController.channelProviders(providerType: .hdHomeRun)[1]
     
     return TVPreviewView() {
         NavigationStack {
-            DeviceDetailView(device: device)
+            DeviceDetailView(provider: provider)
         }
         .background(.clear)
 #if os(iOS)
@@ -321,11 +327,11 @@ fileprivate struct FocusableSection<Header: View, Content: View, Footer: View>: 
     let swiftDataController = MockSwiftDataController()
     InjectedValues[\.swiftDataController] = swiftDataController
     
-    let device = swiftDataController.homeRunDevices()[0]
+    let provider = swiftDataController.channelProviders(providerType: .hdHomeRun)[0]
     
     return TVPreviewView() {
         NavigationStack {
-            DeviceDetailView(device: device)
+            DeviceDetailView(provider: provider)
         }
         .background(.clear)
 #if os(iOS)

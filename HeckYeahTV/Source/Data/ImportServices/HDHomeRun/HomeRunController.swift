@@ -45,18 +45,21 @@ actor HomeRunController {
     /// - Parameters:
     ///   - channelGuides: Array of channel guide data containing logo URLs
     ///   - channels: Array of channels to update (modified in place)
-    private func updateChannelLogos(channelGuides: [HDHomeRunChannelGuide], channels: inout [HDHomeRunChannel]) {
+    private func updateChannelLogos(channelGuides: [HDHomeRunDeviceId: [HDHomeRunChannelGuide]], channels: inout [HDHomeRunChannel]) {
         guard channelGuides.isEmpty == false, channels.isEmpty == false else {
             logWarning("No channel guide or channel data available to update channel logo.")
             return
         }
         
-        let indexedLogos: [GuideNumber: URL] = channelGuides.reduce(into: [:]) { result, guide in
-            result[guide.guideNumber] = guide.logoURL
+        // Logos are looked up per tuner, the same way programs are matched.
+        let indexedLogos: [HDHomeRunDeviceId: [GuideNumber: URL]] = channelGuides.mapValues { guides in
+            guides.reduce(into: [:]) { result, guide in
+                result[guide.guideNumber] = guide.logoURL
+            }
         }
         
         for i in channels.indices {
-            channels[i].logoURL = indexedLogos[channels[i].guideNumber]
+            channels[i].logoURL = indexedLogos[channels[i].deviceId]?[channels[i].guideNumber]
         }
     }
     
@@ -242,12 +245,14 @@ actor HomeRunController {
             }
         }
 
-        var channelGuides: [HDHomeRunChannelGuide] = []
+        // One guide per tuner, kept per tuner.  (This used to overwrite, so only the last tuner's guide survived.)
+        var channelGuides: [HDHomeRunDeviceId: [HDHomeRunChannelGuide]] = [:]
         if includeGuideData && not(devices.isEmpty) && not(channels.isEmpty) {
             for device in devices {
                 do {
-                    channelGuides = try await channelGuideFetch(deviceAuth: device.deviceAuth, start: nil, duration: 24, channelNumber: nil)
-                    let message = "Found \(channelGuides.count) HDHomeRun channels with programs."
+                    let deviceGuides = try await channelGuideFetch(deviceAuth: device.deviceAuth, start: nil, duration: 24, channelNumber: nil)
+                    channelGuides[device.deviceId] = deviceGuides
+                    let message = "Found \(deviceGuides.count) HDHomeRun channels with programs for deviceId: \(device.deviceId)."
                     summary.addSuccess(forKey: .homeRunGuides, value: message)
                     logDebug(message)
                 } catch {

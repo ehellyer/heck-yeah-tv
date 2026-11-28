@@ -71,8 +71,8 @@ class BaseSwiftDataController: SwiftDataProvider {
     
     var hasIPTVChannelsInStore: Bool {
         do {
-            let iptvDeviceId = IPTVImporter.iptvDeviceId
-            let fetchDescriptor = ChannelPredicate(fetchLimit: 1, deviceIds: [iptvDeviceId]).fetchDescriptor()
+            let iptvProviderIds = try ChannelProvider.providerIds(of: .iptv, in: viewContext)
+            let fetchDescriptor = ChannelPredicate(fetchLimit: 1, providerIds: iptvProviderIds).fetchDescriptor()
             let count: Int = try viewContext.fetchCount(fetchDescriptor)
             return count > 0
         } catch {
@@ -83,8 +83,8 @@ class BaseSwiftDataController: SwiftDataProvider {
     
     func totalIPChannelCatalogCount() -> Int {
         do {
-            let iptvDeviceId = IPTVImporter.iptvDeviceId
-            let fetchDescriptor = ChannelPredicate(deviceIds: [iptvDeviceId]).fetchDescriptor()
+            let iptvProviderIds = try ChannelProvider.providerIds(of: .iptv, in: viewContext)
+            let fetchDescriptor = ChannelPredicate(providerIds: iptvProviderIds).fetchDescriptor()
             let count: Int = try viewContext.fetchCount(fetchDescriptor)
             return count
         } catch {
@@ -95,8 +95,8 @@ class BaseSwiftDataController: SwiftDataProvider {
     
     func channelCountFor(bundleId: ChannelBundleId) -> Int {
         do {
-            let deviceId = IPTVImporter.iptvDeviceId
-            let descriptor = BundleEntryPredicate(channelBundleId: bundleId, deviceId: deviceId).fetchDescriptor()
+            let iptvProviderIds = try ChannelProvider.providerIds(of: .iptv, in: viewContext)
+            let descriptor = BundleEntryPredicate(channelBundleId: bundleId, providerIds: iptvProviderIds).fetchDescriptor()
             let count: Int = try viewContext.fetchCount(descriptor)
             return count
         } catch {
@@ -105,34 +105,34 @@ class BaseSwiftDataController: SwiftDataProvider {
         }
     }
     
-    func channelCountFor(deviceId: HDHomeRunDeviceId) -> Int {
+    func channelCountFor(providerId: ChannelProviderId) -> Int {
         do {
-            let fetchDescriptor = ChannelPredicate(deviceIds: [deviceId]).fetchDescriptor()
+            let fetchDescriptor = ChannelPredicate(providerIds: [providerId]).fetchDescriptor()
             let count: Int = try viewContext.fetchCount(fetchDescriptor)
             return count
         } catch {
-            logError("Unable to determine total channel count for HDHomeRun device. Error: \(error)")
+            logError("Unable to determine total channel count for channel provider \(providerId). Error: \(error)")
             return 0
         }
     }
     
-    func homeRunDevices() -> [HomeRunDevice] {
+    func channelProviders(providerType: ChannelProviderType? = nil) -> [ChannelProvider] {
         do {
-            let fetchDescriptor = HomeRunDevicePredicate().fetchDescriptorDefaultSort()
-            let devices = try viewContext.fetch(fetchDescriptor)
-            return devices
+            let fetchDescriptor = ChannelProviderPredicate(providerType: providerType).fetchDescriptorDefaultSort()
+            let providers = try viewContext.fetch(fetchDescriptor)
+            return providers
         } catch {
-            logError("Unable to fetch HDHomeRunDevice(s). Error: \(error)")
+            logError("Unable to fetch ChannelProvider(s). Error: \(error)")
             return []
         }
     }
     
-    func toggleDeviceChannelLineupInclusion(device: HomeRunDevice) {
+    func toggleProviderChannelLineupInclusion(provider: ChannelProvider) {
         do {
-            device.isEnabled.toggle()
+            provider.isEnabled.toggle()
             try viewContext.saveChangesIfNeeded()
         } catch {
-            logError("Unable to toggle HDHomeRunDevice isEnabled property. Error: \(error)")
+            logError("Unable to toggle ChannelProvider isEnabled property. Error: \(error)")
         }
     }
     
@@ -173,11 +173,12 @@ class BaseSwiftDataController: SwiftDataProvider {
         }
     }
     
-    func channelsForCurrentFilter() -> [Channel] {
+    func channelsForCurrentFilter(providerIds: [ChannelProviderId]? = nil) -> [Channel] {
         do {
             let fetchDescriptor = ChannelPredicate(searchTerm: self.searchTerm,
                                                    countryCode: self.selectedCountry,
-                                                   categoryId: self.selectedCategory).fetchDescriptorDefaultSort()
+                                                   categoryId: self.selectedCategory,
+                                                   providerIds: providerIds).fetchDescriptorDefaultSort()
             
             let _channels = try viewContext.fetch(fetchDescriptor)
             return _channels
@@ -204,6 +205,18 @@ class BaseSwiftDataController: SwiftDataProvider {
                                           name: name,
                                           channels: [])
             viewContext.insert(newBundle)
+            
+            // New bundles get the IPTV providers, so their channels can be picked.  (No IPTV channels sneak in on their own.)
+            for provider in channelProviders(providerType: .iptv) {
+                viewContext.insert(ChannelBundleProvider(bundle: newBundle, provider: provider))
+            }
+            
+            // Every enabled tuner comes along too (offline ones included), lineups and all.
+            // Disabled tuners (including the 'Not Now' crowd) stay home.
+            for tuner in channelProviders(providerType: .hdHomeRun) where tuner.isEnabled {
+                viewContext.insert(ChannelBundleProvider(bundle: newBundle, provider: tuner))
+            }
+            
             try updateChannelBundleWithIncludedChannels()
             try viewContext.saveChangesIfNeeded()
             return newBundle
@@ -272,8 +285,9 @@ class BaseSwiftDataController: SwiftDataProvider {
         scheduleChannelBundleMapRebuild()
     }
     
-    /// An internal function that will add or remove bundle entries from the channel bundles as necessary.
-    /// In order for the `BundleEntry` to be added to a `ChannelBundle` the device that has the Channel that the BundleEntry points to must be enabled.  And the ChannelBundle must be associated with the HomeRunDevice
+    /// Adds bundle entries to the channel bundles as needed.
+    /// A `BundleEntry` gets added when its channel's tuner is enabled and associated with the bundle.
+    /// Entries are never removed here.  A disabled, unlinked, or offline provider only hides its channels (see `ChannelBundle.visibleProviderIds`).
     func invalidateTunerLineUp() {
         do {
             try updateChannelBundleWithIncludedChannels()
@@ -405,36 +419,50 @@ class BaseSwiftDataController: SwiftDataProvider {
         }
     }
     
-    func addDeviceToBundle(device: HomeRunDevice, bundle: ChannelBundle) {
+    func addProviderToBundle(provider: ChannelProvider, bundle: ChannelBundle) {
         do {
             // Check if already associated
-            guard not(bundle.isAssociated(with: device)) else {
-                logDebug("Device \(device.friendlyName) is already associated with bundle \(bundle.name)")
+            guard not(bundle.isAssociated(with: provider)) else {
+                logDebug("Provider \(provider.displayName) is already associated with bundle \(bundle.name)")
                 return
             }
             
             // Create the association
-            let association = ChannelBundleDevice(bundle: bundle, device: device)
+            let association = ChannelBundleProvider(bundle: bundle, provider: provider)
             viewContext.insert(association)
             
             try viewContext.saveChangesIfNeeded()
-            logDebug("Added device \(device.friendlyName) to bundle \(bundle.name)")
+            logDebug("Added provider \(provider.displayName) to bundle \(bundle.name)")
         } catch {
-            logError("Failed to add device to bundle. Error: \(error)")
+            logError("Failed to add provider to bundle. Error: \(error)")
         }
     }
     
-    func removeDeviceFromBundle(device: HomeRunDevice, bundle: ChannelBundle) {
+    func addNewTunerToBundles(provider: ChannelProvider) {
         do {
-            // Remove the association
-            for association in device.bundleAssociations {
+            provider.isEnabled = true
+            for bundle in channelBundles() where not(bundle.isAssociated(with: provider)) {
+                viewContext.insert(ChannelBundleProvider(bundle: bundle, provider: provider))
+            }
+            try viewContext.saveChangesIfNeeded()
+            logDebug("Enabled new tuner \(provider.displayName) and added it to all channel bundles")
+        } catch {
+            logError("Failed to add new tuner \(provider.displayName) to channel bundles. Error: \(error)")
+        }
+        invalidateTunerLineUp()
+    }
+    
+    func removeProviderFromBundle(provider: ChannelProvider, bundle: ChannelBundle) {
+        do {
+            // Remove the association with this bundle only.  The other bundles didn't ask for this.
+            for association in provider.bundleAssociations where association.bundle.id == bundle.id {
                 viewContext.delete(association)
             }
             
             try viewContext.saveChangesIfNeeded()
-            logDebug("Removed device \(device.friendlyName) from bundle \(bundle.name)")
+            logDebug("Removed provider \(provider.displayName) from bundle \(bundle.name)")
         } catch {
-            logError("Failed to remove device from bundle. Error: \(error)")
+            logError("Failed to remove provider from bundle. Error: \(error)")
         }
     }
     
@@ -506,8 +534,8 @@ class BaseSwiftDataController: SwiftDataProvider {
     /// - `Channel`: new channels, deletions, property changes
     /// - `ChannelBundle`: bundle creation, deletion, modification
     /// - `BundleEntry`: channels added/removed, favorite toggles
-    /// - `ChannelBundleDevice`: device-to-bundle associations
-    /// - `HomeRunDevice`: enabled/disabled state changes
+    /// - `ChannelBundleProvider`: provider-to-bundle associations
+    /// - `ChannelProvider`: enabled/disabled and offline state changes
     ///
     /// Changes to these models are ignored:
     /// - `RecentlyViewedChannel`: view history and current playback tracking
@@ -530,8 +558,8 @@ class BaseSwiftDataController: SwiftDataProvider {
             if entityName == String(describing: Channel.self) ||
                entityName == String(describing: ChannelBundle.self) ||
                entityName == String(describing: BundleEntry.self) ||
-               entityName == String(describing: ChannelBundleDevice.self) ||
-               entityName == String(describing: HomeRunDevice.self) {
+               entityName == String(describing: ChannelBundleProvider.self) ||
+               entityName == String(describing: ChannelProvider.self) {
                 return true
             }
         }
@@ -584,107 +612,58 @@ class BaseSwiftDataController: SwiftDataProvider {
         }
     }
     
-    private func offlineDeviceIds() -> [HDHomeRunDeviceId] {
-        do {
-            var descriptor = HomeRunDevicePredicate(isOffline: true).fetchDescriptorDefaultSort()
-            descriptor.propertiesToFetch = [\.deviceId]
-            let devices = try viewContext.fetch(descriptor)
-            let deviceIds = devices.map { $0.deviceId }
-            return deviceIds
-        } catch {
-            logError("Failed to return offline deviceIds from SwiftData.  Error: \(error)")
-            return []
-        }
-    }
-    
-    private func devices(enabledState: Bool) throws -> [HDHomeRunDeviceId] {
-        var descriptor = HomeRunDevicePredicate(isEnabled: enabledState).fetchDescriptorDefaultSort()
-        descriptor.propertiesToFetch = [\.deviceId]
-        let devices = try viewContext.fetch(descriptor)
-        let deviceIds = devices.map { $0.deviceId }
-        return deviceIds
-    }
-    
-    private func channelsFor(deviceIds: [HDHomeRunDeviceId]) throws -> [Channel] {
-        guard not(deviceIds.isEmpty) else { return [] }
-        let fetchDescriptor = ChannelPredicate(deviceIds: deviceIds).fetchDescriptorDefaultSort()
+    private func channelsFor(providerIds: [ChannelProviderId]) throws -> [Channel] {
+        guard not(providerIds.isEmpty) else { return [] }
+        let fetchDescriptor = ChannelPredicate(providerIds: providerIds).fetchDescriptorDefaultSort()
         do {
             let channels = try viewContext.fetch(fetchDescriptor)
             return channels
         } catch {
-            logError("Error fetching channels for deviceId(s) \(deviceIds).  Error: \(error)")
+            logError("Error fetching channels for providerId(s) \(providerIds).  Error: \(error)")
             throw error
         }
     }
     
-    private func deviceChannelBundles() -> [ChannelBundleDevice] {
+    private func providerChannelBundles() -> [ChannelBundleProvider] {
         do {
-            let bundleDeviceDescriptor = FetchDescriptor<ChannelBundleDevice>()
-            let bundleDevices = try viewContext.fetch(bundleDeviceDescriptor)
-            return bundleDevices
+            let bundleProviderDescriptor = FetchDescriptor<ChannelBundleProvider>()
+            let bundleProviders = try viewContext.fetch(bundleProviderDescriptor)
+            return bundleProviders
         } catch {
-            logError("Unable to fetch channel bundle devices. [ChannelBundleDevice].  Error: \(error)")
+            logError("Unable to fetch channel bundle providers. [ChannelBundleProvider].  Error: \(error)")
         }
         return []
     }
     
-    /// Synchronize the `BundleEntry`(s) in the `ChannelBundle`(s) based on the `HomeRunDevice` enabled state and if the device is associated to the channel bundle.
+    /// Synchronize the `BundleEntry`(s) in the `ChannelBundle`(s) with the lineups of the enabled tuner providers associated to each bundle.
+    ///
+    /// Only providers that sync their full lineup (HDHomeRun tuners) add bundle entries here.  IPTV channels are hand picked per bundle.
+    ///
+    /// Entries are only ever added (upserted, `isFavorite` preserved), never removed.  Enabled state and bundle links are the user's calls:
+    /// a disabled, unlinked, or offline provider only hides its channels (see `ChannelBundle.visibleProviderIds` and `rebuildChannelBundleMap`),
+    /// so undoing the change brings the entries (and favorites) right back.
     private func updateChannelBundleWithIncludedChannels() throws {
-        logDebug("Starting sync task for device(s) channel lineup... 🇺🇸")
+        logDebug("Starting sync task for provider(s) channel lineup... 🇺🇸")
         
         // Fetch all channel bundles
         let allBundles = channelBundles()
         
         // Process each bundle individually
         for bundle in allBundles {
-            // Get enabled devices associated with this bundle
-            let enabledChannelBundleDeviceIds = bundle.deviceAssociations
-                .map { $0.device }
-                .filter { $0.isEnabled }
-                .map { $0.deviceId }
+            // Get enabled full lineup providers associated with this bundle
+            let enabledFullLineupProviderIds = bundle.providerAssociations
+                .map { $0.provider }
+                .filter { $0.isEnabled && $0.providerType.syncsFullLineup }
+                .map { $0.id }
             
-            let disabledChannelBundleDevices = bundle.deviceAssociations
-                .filter { $0.device.isEnabled == false }
-            
-            disabledChannelBundleDevices.forEach { channelBundleDevice in
-                self.viewContext.delete(channelBundleDevice)
-            }
-            
-            // Get channels for the enabled devices associated with this bundle
-            let channelsToAdd = try channelsFor(deviceIds: enabledChannelBundleDeviceIds)
-            
-            // Determine which channels should be removed from this bundle
-            // Remove if: device is disabled OR device is enabled but NOT associated with this bundle
-            let channelsToRemove = try channelsToRemoveFrom(bundle: bundle)
-            
-            // Add and remove entries for this specific bundle
+            // Get channels for the enabled providers associated with this bundle, and add them
+            let channelsToAdd = try channelsFor(providerIds: enabledFullLineupProviderIds)
             try addBundleEntries(for: channelsToAdd, to: bundle)
-            try removeBundleEntries(for: channelsToRemove, from: bundle)
         }
         
         try viewContext.saveChangesIfNeeded()
         
-        logDebug("Completed sync task for device(s) channel lineup... 🏁")
-    }
-    
-    /// Returns channels that should be removed from a bundle
-    /// (channels from disabled devices OR channels from enabled devices not associated with the bundle)
-    private func channelsToRemoveFrom(bundle: ChannelBundle) throws -> [Channel] {
-        // Get all HDHomeRun device IDs associated with this bundle (enabled or not)
-        let associatedDeviceIds = Set(bundle.deviceAssociations.map { $0.device.deviceId })
-        
-        // Get all enabled device IDs that are NOT associated with this bundle
-        let allEnabledDeviceIds = try devices(enabledState: true)
-        let enabledButNotAssociated = allEnabledDeviceIds.filter { !associatedDeviceIds.contains($0) }
-        
-        // Get all disabled device IDs
-        let allDisabledDeviceIds = try devices(enabledState: false)
-        
-        // Combine: disabled devices + enabled but not associated devices
-        let deviceIdsToRemove = enabledButNotAssociated + allDisabledDeviceIds
-        
-        // Get channels for these devices
-        return try channelsFor(deviceIds: deviceIdsToRemove)
+        logDebug("Completed sync task for provider(s) channel lineup... 🏁")
     }
     
     private func addBundleEntries(for channels: [Channel], to bundle: ChannelBundle) throws {
@@ -698,25 +677,6 @@ class BaseSwiftDataController: SwiftDataProvider {
                                           channelBundle: bundle,
                                           isFavorite: existingBundleEntry?.isFavorite ?? false)
             viewContext.insert(bundleEntry)
-        }
-    }
-    
-    private func removeBundleEntries(for channels: [Channel], from bundle: ChannelBundle) throws {
-        guard !channels.isEmpty else { return }
-        
-        // Compute all IDs to remove from this bundle
-        var expectedRemoveIds: [BundleEntryId] = []
-        for channel in channels {
-            expectedRemoveIds.append(BundleEntry.newBundleEntryId(channelBundleId: bundle.id, channelId: channel.id))
-        }
-        
-        // Fetch existing entries to delete
-        let removeEntryDescriptor = BundleEntryPredicate(bundleEntryIds: expectedRemoveIds).fetchDescriptorDefaultSort()
-        let entriesToRemove = try viewContext.fetch(removeEntryDescriptor)
-        
-        // Delete them
-        for bundleEntry in entriesToRemove {
-            viewContext.delete(bundleEntry)
         }
     }
     
@@ -734,15 +694,19 @@ class BaseSwiftDataController: SwiftDataProvider {
         let appState: AppStateProvider = InjectedValues[\.sharedAppState]
         let channelBundleId = appState.selectedChannelBundleId
         
-        let offlineDeviceIds = self.offlineDeviceIds()
+        // Channels are shown only when their provider is associated with the bundle, enabled, and online.
+        // (Hidden entries are kept, so favorites survive.)
+        // Fetched directly (not via channelBundle(for:)) so a not-yet-created bundle on first launch is a quiet nil, not an error in the log.
+        let bundleDescriptor = ChannelBundlePredicate(fetchLimit: 1, bundleId: channelBundleId).fetchDescriptor()
+        let visibleProviderIds = try context.fetch(bundleDescriptor).first?.visibleProviderIds ?? []
         
         let channelsDescriptor = BundleEntryPredicate(channelBundleId: channelBundleId,
                                                       hasChannel: true,
                                                       showFavoritesOnly: showFavoritesOnly).fetchDescriptorDefaultSort()
         let bundleEntries: [BundleEntry] = (try context.fetch(channelsDescriptor))
         
-        // BundleEntries that are not part of any offline device.
-        let onlineBundleEntries: [BundleEntry] = bundleEntries.filter({ not(offlineDeviceIds.contains($0.channel!.deviceId)) })
+        // BundleEntries whose provider is visible for this bundle.
+        let onlineBundleEntries: [BundleEntry] = bundleEntries.filter({ visibleProviderIds.contains($0.channel!.providerId) })
         
         let channelIds = onlineBundleEntries.compactMap { $0.channel?.id }
         let map: ChannelMap =  onlineBundleEntries.reduce(into: [:]) { result, bundleEntry in

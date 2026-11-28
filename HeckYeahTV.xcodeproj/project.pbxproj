@@ -73,6 +73,7 @@
 		EB2C2DCE2E5E203C005CE685 /* macOS_HeckYeahTVUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = macOS_HeckYeahTVUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		EB774FED30B4A81F0005745E /* SwiftDataSchema.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = SwiftDataSchema.md; sourceTree = "<group>"; };
 		EB774FEF30B5D3310005745E /* MediaPlayback.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = MediaPlayback.md; sourceTree = "<group>"; };
+		EB77641630B719730005745E /* SwiftDataSchema-ERD.svg */ = {isa = PBXFileReference; lastKnownFileType = text; path = "SwiftDataSchema-ERD.svg"; sourceTree = "<group>"; };
 		EBC92B4A2E9D5FFA00FF62BC /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		EBE03BB72E53D421006B7747 /* HeckYeahTV.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HeckYeahTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		EBE03BC42E53D423006B7747 /* iOS_HeckYeahTVTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = iOS_HeckYeahTVTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -153,14 +154,18 @@
 				Source/Data/SwiftData/SwiftDataModels/BundleEntry.swift,
 				Source/Data/SwiftData/SwiftDataModels/Channel.swift,
 				Source/Data/SwiftData/SwiftDataModels/ChannelBundle.swift,
-				Source/Data/SwiftData/SwiftDataModels/ChannelBundleDevice.swift,
+				Source/Data/SwiftData/SwiftDataModels/ChannelBundleProvider.swift,
 				Source/Data/SwiftData/SwiftDataModels/ChannelProgram.swift,
+				Source/Data/SwiftData/SwiftDataModels/ChannelProvider.swift,
+				Source/Data/SwiftData/SwiftDataModels/ChannelProviderType.swift,
 				Source/Data/SwiftData/SwiftDataModels/Country.swift,
 				"Source/Data/SwiftData/SwiftDataModels/Extensions/BundleEntry+NewBundleEntryId.swift",
 				"Source/Data/SwiftData/SwiftDataModels/Extensions/Channel+MainActorViewModel.swift",
 				"Source/Data/SwiftData/SwiftDataModels/Extensions/ChannelBundle+ViewModel.swift",
+				"Source/Data/SwiftData/SwiftDataModels/Extensions/ChannelProvider+Lookup.swift",
 				"Source/Data/SwiftData/SwiftDataModels/Extensions/HomeRunDevice+HDHomeRunDiscovery.swift",
 				Source/Data/SwiftData/SwiftDataModels/HomeRunDevice.swift,
+				Source/Data/SwiftData/SwiftDataModels/IPTVSource.swift,
 				Source/Data/SwiftData/SwiftDataModels/ProgramCategory.swift,
 				Source/Data/SwiftData/SwiftDataModels/RecentlyViewedChannel.swift,
 				Source/Data/SwiftData/SwiftDataModels/SchemaVersion.swift,
@@ -175,6 +180,7 @@
 				Source/Data/SwiftData/SwiftDataSource/PredicateFactory/ChannelBundlePredicate.swift,
 				Source/Data/SwiftData/SwiftDataSource/PredicateFactory/ChannelPredicate.swift,
 				Source/Data/SwiftData/SwiftDataSource/PredicateFactory/ChannelProgramPredicate.swift,
+				Source/Data/SwiftData/SwiftDataSource/PredicateFactory/ChannelProviderPredicate.swift,
 				Source/Data/SwiftData/SwiftDataSource/PredicateFactory/HomeRunDevicePredicate.swift,
 				Source/Data/SwiftData/SwiftDataSource/PredicateFactory/RecentlyViewedChannelPredicate.swift,
 				Source/Data/SwiftData/SwiftDataSource/Protocol/ChannelFilterable.swift,
@@ -365,14 +371,18 @@
 				Source/Data/SwiftData/SwiftDataModels/BundleEntry.swift,
 				Source/Data/SwiftData/SwiftDataModels/Channel.swift,
 				Source/Data/SwiftData/SwiftDataModels/ChannelBundle.swift,
-				Source/Data/SwiftData/SwiftDataModels/ChannelBundleDevice.swift,
+				Source/Data/SwiftData/SwiftDataModels/ChannelBundleProvider.swift,
 				Source/Data/SwiftData/SwiftDataModels/ChannelProgram.swift,
+				Source/Data/SwiftData/SwiftDataModels/ChannelProvider.swift,
+				Source/Data/SwiftData/SwiftDataModels/ChannelProviderType.swift,
 				Source/Data/SwiftData/SwiftDataModels/Country.swift,
 				"Source/Data/SwiftData/SwiftDataModels/Extensions/BundleEntry+NewBundleEntryId.swift",
 				"Source/Data/SwiftData/SwiftDataModels/Extensions/Channel+MainActorViewModel.swift",
 				"Source/Data/SwiftData/SwiftDataModels/Extensions/ChannelBundle+ViewModel.swift",
+				"Source/Data/SwiftData/SwiftDataModels/Extensions/ChannelProvider+Lookup.swift",
 				"Source/Data/SwiftData/SwiftDataModels/Extensions/HomeRunDevice+HDHomeRunDiscovery.swift",
 				Source/Data/SwiftData/SwiftDataModels/HomeRunDevice.swift,
+				Source/Data/SwiftData/SwiftDataModels/IPTVSource.swift,
 				Source/Data/SwiftData/SwiftDataModels/ProgramCategory.swift,
 				Source/Data/SwiftData/SwiftDataModels/RecentlyViewedChannel.swift,
 				Source/Data/SwiftData/SwiftDataModels/SchemaVersion.swift,
@@ -387,6 +397,7 @@
 				Source/Data/SwiftData/SwiftDataSource/PredicateFactory/ChannelBundlePredicate.swift,
 				Source/Data/SwiftData/SwiftDataSource/PredicateFactory/ChannelPredicate.swift,
 				Source/Data/SwiftData/SwiftDataSource/PredicateFactory/ChannelProgramPredicate.swift,
+				Source/Data/SwiftData/SwiftDataSource/PredicateFactory/ChannelProviderPredicate.swift,
 				Source/Data/SwiftData/SwiftDataSource/PredicateFactory/HomeRunDevicePredicate.swift,
 				Source/Data/SwiftData/SwiftDataSource/PredicateFactory/RecentlyViewedChannelPredicate.swift,
 				Source/Data/SwiftData/SwiftDataSource/Protocol/ChannelFilterable.swift,
@@ -600,6 +611,7 @@
 		EB774FEE30B4A81F0005745E /* Docs */ = {
 			isa = PBXGroup;
 			children = (
+				EB77641630B719730005745E /* SwiftDataSchema-ERD.svg */,
 				EB774FEF30B5D3310005745E /* MediaPlayback.md */,
 				EB774FED30B4A81F0005745E /* SwiftDataSchema.md */,
 			);

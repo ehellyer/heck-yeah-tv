@@ -15,7 +15,7 @@ extension SchemaV1 {
     /// Represents an instance from the master list of all possible channels.
     @Model final class Channel: JSONSerializable {
         #Unique<Channel>([\.id])
-        #Index<Channel>([\.sortHint, \.id], [\.id], [\.deviceId])
+        #Index<Channel>([\.sortHint, \.id], [\.id], [\.providerId])
         
         init(id: ChannelId,
              guideId: String?,
@@ -29,7 +29,7 @@ extension SchemaV1 {
              logoURL: URL?,
              quality: StreamQuality,
              hasDRM: Bool,
-             deviceId: HDHomeRunDeviceId) {
+             provider: ChannelProvider) {
             self.id = id
             self.guideId = guideId
             self.sortHint = sortHint
@@ -42,7 +42,8 @@ extension SchemaV1 {
             self.logoURL = logoURL
             self.quality = quality
             self.hasDRM = hasDRM
-            self.deviceId = deviceId
+            self.providerId = provider.id
+            self.provider = provider
         }
         
         // MARK: - Model Schema
@@ -65,7 +66,12 @@ extension SchemaV1 {
         var logoURL: URL?
         var quality: StreamQuality
         var hasDRM: Bool
-        var deviceId: HDHomeRunDeviceId
+        
+        /// The identifier of the `ChannelProvider` that supplies this channel.  Stored (and indexed) alongside `provider` so predicates stay quick.
+        var providerId: ChannelProviderId
+        
+        /// The provider that supplies this channel.  (Inverse of `ChannelProvider.channels`, which cascades on delete)
+        var provider: ChannelProvider?
         
         // Delete rule nullify preserves a ChannelBundle bundle entry when the corresponding channel is permanently or temporarily deleted from the channel catalog.
         @Relationship(deleteRule: .nullify, inverse: \BundleEntry.channel)
@@ -95,7 +101,7 @@ extension SchemaV1 {
             case logoURL
             case quality
             case hasDRM
-            case deviceId
+            case providerId
         }
         
         func encode(to encoder: Encoder) throws {
@@ -112,7 +118,7 @@ extension SchemaV1 {
             try container.encodeIfPresent(logoURL, forKey: .logoURL)
             try container.encode(quality, forKey: .quality)
             try container.encode(hasDRM, forKey: .hasDRM)
-            try container.encode(deviceId, forKey: .deviceId)
+            try container.encode(providerId, forKey: .providerId)
         }
         
         init(from decoder: Decoder) throws {
@@ -129,7 +135,7 @@ extension SchemaV1 {
             self.logoURL = try container.decodeIfPresent(URL.self, forKey: .logoURL)
             self.quality = try container.decode(StreamQuality.self, forKey: .quality)
             self.hasDRM = try container.decode(Bool.self, forKey: .hasDRM)
-            self.deviceId = try container.decode(HDHomeRunDeviceId.self, forKey: .deviceId)
+            self.providerId = try container.decode(ChannelProviderId.self, forKey: .providerId)
         }
     }
 }

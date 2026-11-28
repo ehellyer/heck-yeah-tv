@@ -39,14 +39,16 @@ protocol ChannelManageable {
     /// Counts channels for a specific bundle. Because sometimes you need to know what you get for a free lunch.
     func channelCountFor(bundleId: ChannelBundleId) -> Int
     
-    /// Counts channels for a specific tuner device. Because sometimes you need to know if that dusty HDHomeRun was worth the money.
-    func channelCountFor(deviceId: HDHomeRunDeviceId) -> Int
+    /// Counts channels for a specific channel provider. Because sometimes you need to know if that dusty HDHomeRun was worth the money.
+    func channelCountFor(providerId: ChannelProviderId) -> Int
 
-    /// Returns all your HDHomeRun devices. The ones sitting on your network, silently judging your cable cutting choices.
-    func homeRunDevices() -> [HomeRunDevice]
+    /// Returns your channel providers, optionally only those of one type.  IPTV catalogs, and the tuners sitting on your network silently judging your cable cutting choices.
+    ///
+    /// Ordered by provider name ascending.
+    func channelProviders(providerType: ChannelProviderType?) -> [ChannelProvider]
     
-    /// Flips the switch on whether a device's channels appear everywhere. Like a universal remote, but for channel visibility.
-    func toggleDeviceChannelLineupInclusion(device: HomeRunDevice)
+    /// Flips the switch on whether a provider's channels appear everywhere. Like a universal remote, but for channel visibility.
+    func toggleProviderChannelLineupInclusion(provider: ChannelProvider)
     
     /// Returns all available countries. For when you want to pretend you're watching TV in Iceland.
     func countries() -> [Country]
@@ -55,7 +57,9 @@ protocol ChannelManageable {
     func programCategories() -> [ProgramCategory]
     
     /// Returns channels that made it through your current filter settings. The survivors.
-    func channelsForCurrentFilter() -> [Channel]
+    ///
+    /// - Parameter providerIds: Only channels from these providers.  `nil` for channels from every provider.
+    func channelsForCurrentFilter(providerIds: [ChannelProviderId]?) -> [Channel]
     
     /// Grabs all your channel bundles. Think of them as playlists, but for live TV.
     ///
@@ -83,7 +87,7 @@ protocol ChannelManageable {
     /// Nukes and rebuilds the channel map from scratch. Because sometimes you just need a fresh start.
     func invalidateChannelBundleMap()
     
-    /// Syncs tuner device channels across all bundles. Adds them when enabled, removes them when disabled. The ultimate channel bouncer.
+    /// Syncs tuner lineups into the bundles they're linked to (enabled tuners only).  Never removes entries: disabled, unlinked, or offline providers just hide their channels.
     func invalidateTunerLineUp()
     
     /// Fetches a single channel from the database by its ID, or gracefully returns nil.
@@ -162,17 +166,26 @@ protocol ChannelManageable {
     ///                      Defaults to 5000 because we're generous but not infinite.
     func cleanupOldRecentlyViewedChannels(maxCount: Int)
     
-    /// Adds a device to a bundle.
+    /// Adds a provider to a bundle.
+    ///
+    /// Tuner providers add their full lineup to the bundle.  IPTV providers make their channels available to pick for the bundle.
     ///
     /// - Parameters:
-    ///   - device: The HDHomeRun device.
+    ///   - provider: The channel provider.
     ///   - bundle: The bundle that's about to get a whole lot more crowded.
-    func addDeviceToBundle(device: HomeRunDevice, bundle: ChannelBundle)
+    func addProviderToBundle(provider: ChannelProvider, bundle: ChannelBundle)
     
-    /// Removes a device from a bundle
+    /// The 'Add' button on the new tuner prompt: enables the tuner and adds its lineup to every channel bundle.  Welcome aboard.
+    ///
+    /// - Parameter provider: The newly discovered tuner provider.
+    func addNewTunerToBundles(provider: ChannelProvider)
+    
+    /// Removes a provider from a bundle
+    ///
+    /// The provider's channels are hidden in the bundle.  Their bundle entries (and favorites) are kept, so re-associating restores them.
     ///
     /// - Parameters:
-    ///   - device: The device getting the boot.
-    ///   - bundle: The bundle saying goodbye to all those channels.
-    func removeDeviceFromBundle(device: HomeRunDevice, bundle: ChannelBundle)
+    ///   - provider: The provider getting the boot.
+    ///   - bundle: The bundle saying goodbye to all those channels (for now).
+    func removeProviderFromBundle(provider: ChannelProvider, bundle: ChannelBundle)
 }

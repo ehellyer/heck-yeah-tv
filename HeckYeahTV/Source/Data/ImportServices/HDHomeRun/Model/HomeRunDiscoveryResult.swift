@@ -27,7 +27,8 @@ struct HomeRunDiscoveryResult {
     var channels: [HDHomeRunChannel]
     
     /// The program guides of the channel lineup.
-    var channelGuides: [HDHomeRunChannelGuide]
+    /// Keyed by the tuner they were fetched for.  Two tuners on the same antenna share guide numbers, but not channels, so programs are matched per tuner.
+    var channelGuides: [HDHomeRunDeviceId: [HDHomeRunChannelGuide]]
     
     /// A summary object 
     var summary: FetchSummary

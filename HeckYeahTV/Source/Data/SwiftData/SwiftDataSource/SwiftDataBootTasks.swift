@@ -89,7 +89,19 @@ actor SwiftDataBootTasks {
         try context.saveChangesIfNeeded()
     }
     
+    /// Creates the iptv-org `ChannelProvider` if it does not exist yet.
+    ///
+    /// Runs before any import, so the IPTV provider never races a HDHomeRun provider for an id.
+    /// (Ids are max(id) + 1, so a tie would be... unfortunate.)
+    ///
+    /// - Throws: Any fetch or save error propagated from the actor's `ModelContext`.
+    func createIPTVProviderIfNeeded() async throws {
+        try ChannelProvider.iptvOrgProvider(in: context)
+    }
+    
     /// Creates the default `ChannelBundle` if no channel bundles exist yet.
+    ///
+    /// The default bundle is associated with the IPTV providers so their channels can be picked (and the default channels added).
     ///
     /// There must always be at least one channel bundle. On first launch after install none exist,
     /// so a default bundle is inserted and saved to improve the first-run experience.
@@ -105,6 +117,12 @@ actor SwiftDataBootTasks {
                                               name: "My Channel Bundle",
                                               channels: [])
             context.insert(channelBundle)
+            
+            let iptvProviders = try context.fetch(ChannelProviderPredicate(providerType: .iptv).fetchDescriptor())
+            for provider in iptvProviders {
+                context.insert(ChannelBundleProvider(bundle: channelBundle, provider: provider))
+            }
+            
             try context.saveChangesIfNeeded()
         }
         

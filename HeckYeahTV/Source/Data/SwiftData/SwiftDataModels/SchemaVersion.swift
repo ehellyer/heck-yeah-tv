@@ -18,7 +18,8 @@ extension HeckYeahSchema {
         
         init() {
             // There will always only be one instance of SchemaVersion that holds the schema version of the database.  Used at dev time when opening the SQLite DB directly.
-            self.id = UUID(uuidString: "fe7046c4-c15d-4e78-ba5b-50378a50c0b1")!
+            // Dev note: Change this UUID (here and in `SwiftDataStack.isLegacyStore`) and every existing store gets treated as legacy, deleted, and rebuilt.  Handle with care.
+            self.id = UUID(uuidString: "7780fba9-3e48-484a-a1b3-079d062b9829")!
             self.version = HeckYeahSchema.versionIdentifier.description
         }
         

@@ -18,10 +18,14 @@ typealias HeckYeahSchema = SchemaV1
 typealias BundleEntry = HeckYeahSchema.BundleEntry
 typealias Channel = HeckYeahSchema.Channel
 typealias ChannelBundle = HeckYeahSchema.ChannelBundle
-typealias ChannelBundleDevice = HeckYeahSchema.ChannelBundleDevice
+typealias ChannelBundleProvider = HeckYeahSchema.ChannelBundleProvider
 typealias ChannelProgram = HeckYeahSchema.ChannelProgram
+typealias ChannelProvider = HeckYeahSchema.ChannelProvider
+typealias ChannelProviderType = HeckYeahSchema.ChannelProviderType
 typealias Country = HeckYeahSchema.Country
 typealias HomeRunDevice = HeckYeahSchema.HomeRunDevice
+typealias IPTVSource = HeckYeahSchema.IPTVSource
+typealias IPTVSourceFormat = HeckYeahSchema.IPTVSourceFormat
 typealias ProgramCategory = HeckYeahSchema.ProgramCategory
 typealias RecentlyViewedChannel = HeckYeahSchema.RecentlyViewedChannel
 typealias SchemaVersion = HeckYeahSchema.SchemaVersion
@@ -35,8 +39,14 @@ typealias BundleEntryId = String
 /// Type used as the unique identifier of a ChannelBundle.
 typealias ChannelBundleId = String
 
-/// Type used as the unique identifier of a ChannelBundleDevice.
-typealias ChannelBundleDeviceId = String
+/// Type used as the unique identifier of a ChannelBundleProvider.  The id is a stable hash of ChannelBundleId and ChannelProviderId.
+typealias ChannelBundleProviderId = String
+
+/// Type used as the unique identifier of a ChannelProvider.  Assigned by the app as max(id) + 1, because SwiftData doesn't do auto-increment.
+typealias ChannelProviderId = Int
+
+/// Type used as the natural key of an IPTVSource.  e.g. "iptv-org"
+typealias IPTVSourceKey = String
 
 /// Type used as the unique identifier of a Channel.  The id is a stable hash of URL and one other non-optional property of `IPStream` or `HDHomeRunChannel`.
 typealias ChannelId = String

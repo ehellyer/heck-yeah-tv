@@ -13,6 +13,9 @@ struct ChannelManagementView: View {
     
     @Bindable var bundle: ChannelBundle
     
+    /// Only channels from these providers are listed.  `nil` lists channels from every provider.
+    var providerIds: [ChannelProviderId]? = nil
+    
     @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
     @Injected(\.analytics) private var analytics
     @State private var filteredChannels: [Channel] = []
@@ -128,7 +131,7 @@ struct ChannelManagementView: View {
         isLoading = true
         
         // Fetch filtered channels using current filter state
-        filteredChannels = swiftDataController.channelsForCurrentFilter()
+        filteredChannels = swiftDataController.channelsForCurrentFilter(providerIds: providerIds)
         
         isLoading = false
     }

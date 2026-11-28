@@ -21,22 +21,19 @@ struct ChannelPredicate {
     ///   - searchTerm: Case-insensitive title search — typos not forgiven, though.
     ///   - countryCode: Filter by country code, for the geographically decisive.
     ///   - categoryId: Stick to channels in a specific category.
-    ///   - deviceIds: Only channels from these devices make the cut.
-    ///   - deviceChannelsOnly: When `true`, boots all IPTV channels and keeps only HDHomeRun hardware channels.
+    ///   - providerIds: Only channels from these providers make the cut.
     init(fetchLimit: Int? = nil,
          channelId: ChannelId? = nil,
          searchTerm: String? = nil,
          countryCode: CountryCodeId? = nil,
          categoryId: CategoryId? = nil,
-         deviceIds: [HDHomeRunDeviceId]? = nil,
-         deviceChannelsOnly: Bool = false) {
+         providerIds: [ChannelProviderId]? = nil) {
         self.fetchLimit = fetchLimit
         self.channelId = channelId
         self.searchTerm = searchTerm
         self.countryCode = countryCode
         self.categoryId = categoryId
-        self.deviceIds = deviceIds
-        self.deviceChannelsOnly = deviceChannelsOnly
+        self.providerIds = providerIds
     }
 
     /// Returns a fetch descriptor sorted by `sortHint` ascending — channels in their natural habitat.
@@ -86,22 +83,17 @@ struct ChannelPredicate {
             })
         }
 
-        if let deviceIds, not(deviceIds.isEmpty) {
-            if deviceIds.count == 1, let deviceId = deviceIds.first {
-                conditions.append(#Predicate<Channel> { $0.deviceId == deviceId })
+        // Dev note: An empty (non-nil) array matches nothing.  No providers, no channels.
+        if let providerIds {
+            if providerIds.count == 1, let providerId = providerIds.first {
+                conditions.append(#Predicate<Channel> { $0.providerId == providerId })
             } else {
                 conditions.append(
                     #Predicate<Channel> { channel in
-                        deviceIds.contains(channel.deviceId)
+                        providerIds.contains(channel.providerId)
                     }
                 )
             }
-        }
-
-        // Special case to match channels for any HDHomeRunDevice.  It excludes all IPTV channels.
-        if deviceChannelsOnly {
-            let iptvDeviceId = IPTVImporter.iptvDeviceId
-            conditions.append(#Predicate<Channel> { $0.deviceId != iptvDeviceId })
         }
 
         // Combine conditions using '&&' (AND)
@@ -122,7 +114,6 @@ struct ChannelPredicate {
     private var searchTerm: String?
     private var countryCode: CountryCodeId?
     private var categoryId: CategoryId?
-    private var deviceIds: [HDHomeRunDeviceId]?
-    private var deviceChannelsOnly: Bool
+    private var providerIds: [ChannelProviderId]?
 
 }

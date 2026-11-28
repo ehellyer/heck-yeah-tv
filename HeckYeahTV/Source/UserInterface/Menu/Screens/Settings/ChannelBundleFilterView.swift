@@ -22,7 +22,7 @@ struct ChannelBundleFilterView: View {
     @State private var matchingChannelCount: Int = 0
     @State private var categories: [ProgramCategory] = []
     @State private var countries: [Country] = []
-    @State private var allDevices: [HomeRunDevice] = []
+    @State private var allProviders: [ChannelProvider] = []
     
     var body: some View {
         List {
@@ -152,7 +152,7 @@ struct ChannelBundleFilterView: View {
             Section {
                 
                 NavigationLink {
-                    ChannelManagementView(bundle: bundle)
+                    ChannelManagementView(bundle: bundle, providerIds: associatedIPTVProviderIds)
                 } label: {
                     HStack {
                         Text("Select IPTV Channels")
@@ -167,20 +167,20 @@ struct ChannelBundleFilterView: View {
                 }
 
                 
-                if allDevices.isEmpty {
-                    Text("There are no HDHomeRun devices available")
+                if allProviders.isEmpty {
+                    Text("There are no channel providers available")
                         .foregroundStyle(.secondary)
-                } else if enabledDevices.isEmpty {
-                    Text("There are no HDHomeRun devices enabled")
+                } else if enabledProviders.isEmpty {
+                    Text("There are no channel providers enabled")
                         .foregroundStyle(.secondary)
                 } else {
                     NavigationLink {
                         DeviceSelectionView(bundle: bundle)
                     } label: {
                         HStack {
-                            Text("Select HDHomeRun device")
+                            Text("Select channel providers")
                             Spacer()
-                            Text("\(associatedDeviceCount) device(s) selected")
+                            Text("\(associatedProviderCount) provider(s) selected")
                                 .foregroundStyle(.secondary)
                                 .font(.caption)
                         }
@@ -276,12 +276,22 @@ struct ChannelBundleFilterView: View {
         return totalBundles > 1
     }
     
-    private var associatedDeviceCount: Int {
-        bundle.deviceAssociations.count
+    /// Linked providers that are activated, so the count matches the selection list (which only lists activated providers).
+    /// A deactivated tuner keeps its link, so reactivating it brings everything back, but it's not in the list, so it doesn't count here.
+    private var associatedProviderCount: Int {
+        bundle.providerAssociations.filter { $0.provider.isEnabled }.count
     }
     
-    private var enabledDevices: [HomeRunDevice] {
-        allDevices.filter { $0.isEnabled }
+    private var enabledProviders: [ChannelProvider] {
+        allProviders.filter { $0.isEnabled }
+    }
+    
+    /// The IPTV providers associated with this bundle.  Only their channels can be picked for the bundle.
+    private var associatedIPTVProviderIds: [ChannelProviderId] {
+        bundle.providerAssociations
+            .map { $0.provider }
+            .filter { $0.providerType == .iptv }
+            .map { $0.id }
     }
     
     // MARK: - Actions
@@ -316,13 +326,13 @@ struct ChannelBundleFilterView: View {
     private func loadData() async {
         categories = swiftDataController.programCategories()
         countries = swiftDataController.countries()
-        allDevices = swiftDataController.homeRunDevices()
+        allProviders = swiftDataController.channelProviders()
         
         await updateMatchingCount()
     }
     
     private func updateMatchingCount() async {
-        let channels = swiftDataController.channelsForCurrentFilter()
+        let channels = swiftDataController.channelsForCurrentFilter(providerIds: associatedIPTVProviderIds)
         matchingChannelCount = channels.count
     }
 }

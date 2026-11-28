@@ -13,32 +13,32 @@ struct DeviceSelectionView: View {
     @Bindable var bundle: ChannelBundle
     
     @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
-    @State private var devices: [HomeRunDevice] = []
+    @State private var providers: [ChannelProvider] = []
     
     var body: some View {
         List {
             Section {
-                if enabledDevices.isEmpty {
-                    Text("No enabled devices found")
+                if enabledProviders.isEmpty {
+                    Text("No enabled channel providers found")
                         .foregroundStyle(.secondary)
                 } else {
-                    ForEach(enabledDevices, id: \.deviceId) { device in
-                        DeviceRow(
-                            device: device,
-                            isAssociated: bundle.isAssociated(with: device),
+                    ForEach(enabledProviders, id: \.id) { provider in
+                        ProviderRow(
+                            provider: provider,
+                            isAssociated: bundle.isAssociated(with: provider),
                             onToggle: {
-                                toggleDevice(device)
+                                toggleProvider(provider)
                             }
                         )
                     }
                 }
             } header: {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("HDHomeRun Devices")
+                    Text("Channel Providers")
                         .padding(.top, 20)
                         .fontWeight(.bold)
                         .foregroundStyle(.white)
-                    Text("Select a device to include its channel lineup in the channel bundle.")
+                    Text("Select a tuner to include its channel lineup in the channel bundle.  Select an IPTV provider to make its channels available to pick for the channel bundle.")
                         .fontWeight(.regular)
                         .font(.caption2)
                         .foregroundStyle(.white)
@@ -49,44 +49,44 @@ struct DeviceSelectionView: View {
 #if os(iOS)
         .listStyle(.insetGrouped)
 #endif
-        .navigationTitle("HDHomeRun Device Selection")
+        .navigationTitle("Channel Provider Selection")
 #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
 #endif
         .task {
-            await loadDevices()
+            await loadProviders()
         }
     }
     
     // MARK: - Computed Properties
     
-    private var enabledDevices: [HomeRunDevice] {
-        devices.filter { $0.isEnabled }
+    private var enabledProviders: [ChannelProvider] {
+        providers.filter { $0.isEnabled }
     }
     
     // MARK: - Actions
     
-    private func loadDevices() async {
-        devices = swiftDataController.homeRunDevices()
+    private func loadProviders() async {
+        providers = swiftDataController.channelProviders()
     }
     
-    private func toggleDevice(_ device: HomeRunDevice) {
-        let isCurrentlyAssociated = bundle.isAssociated(with: device)
+    private func toggleProvider(_ provider: ChannelProvider) {
+        let isCurrentlyAssociated = bundle.isAssociated(with: provider)
         
         if isCurrentlyAssociated {
-            swiftDataController.removeDeviceFromBundle(device: device, bundle: bundle)
+            swiftDataController.removeProviderFromBundle(provider: provider, bundle: bundle)
         } else {
-            swiftDataController.addDeviceToBundle(device: device, bundle: bundle)
+            swiftDataController.addProviderToBundle(provider: provider, bundle: bundle)
         }
         
         swiftDataController.invalidateTunerLineUp()
     }
 }
 
-// MARK: - Device Row Component
+// MARK: - Provider Row Component
 
-fileprivate struct DeviceRow: View {
-    let device: HomeRunDevice
+fileprivate struct ProviderRow: View {
+    let provider: ChannelProvider
     let isAssociated: Bool
     let onToggle: () -> Void
     
@@ -96,11 +96,19 @@ fileprivate struct DeviceRow: View {
         Button(action: onToggle) {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(device.friendlyName)
+                    Text(provider.displayName)
                         .font(.body)
                         .foregroundStyle(.primary)
                     
                     HStack(spacing: 8) {
+                        Text(providerTypeName)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        
+                        Text("•")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        
                         Text("\(channelCount) channels")
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -109,9 +117,9 @@ fileprivate struct DeviceRow: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         
-                        Text(device.isOffline ? "Offline" : "Online")
+                        Text(provider.isOffline ? "Offline" : "Online")
                             .font(.caption)
-                            .foregroundStyle(device.isOffline ? .red : .green)
+                            .foregroundStyle(provider.isOffline ? .red : .green)
                     }
                 }
                 
@@ -128,8 +136,15 @@ fileprivate struct DeviceRow: View {
         .foregroundStyle(.primary)
     }
     
+    private var providerTypeName: String {
+        switch provider.providerType {
+            case .iptv: return "IPTV"
+            case .hdHomeRun: return "HDHomeRun"
+        }
+    }
+    
     private var channelCount: Int {
-        swiftDataController.channelCountFor(deviceId: device.deviceId)
+        swiftDataController.channelCountFor(providerId: provider.id)
     }
 }
 

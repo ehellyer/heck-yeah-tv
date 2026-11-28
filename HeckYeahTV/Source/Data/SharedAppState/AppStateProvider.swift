@@ -152,6 +152,12 @@ protocol AppStateProvider {
     /// This state is managed by HomeRunImporter and observed by UI to show loading indicators.
     var isReloadingHomeRun: Bool { get set }
     
+    /// New tuners waiting in line for the one-time "Add its channels to your bundles?" prompt.  (Not persisted)
+    ///
+    /// HomeRunImporter adds a tuner when it saves it for the first time (with isEnabled = false).  The app shows one alert per
+    /// queued tuner, in order, and removes each id once the user answers.
+    var newTunerPromptProviderIds: [ChannelProviderId] { get set }
+    
     /// Whether this is the app's first rodeo.
     ///
     /// Spoiler alert: the app has no idea what it's doing yet.

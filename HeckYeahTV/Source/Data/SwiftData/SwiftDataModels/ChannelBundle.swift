@@ -33,9 +33,9 @@ extension SchemaV1 {
         @Relationship(deleteRule: .cascade, inverse: \BundleEntry.channelBundle)
         var channelEntries: [BundleEntry]
         
-        // Relationship to device associations (cascade on delete to clean up join entries when bundle is deleted)
+        // Relationship to provider associations (cascade on delete to clean up join entries when bundle is deleted)
         @Relationship(deleteRule: .cascade)
-        var deviceAssociations: [ChannelBundleDevice] = []
+        var providerAssociations: [ChannelBundleProvider] = []
 
         
         // MARK: - JSONSerializable Implementation (added for mock data)
@@ -49,7 +49,7 @@ extension SchemaV1 {
             case id
             case name
             case channels
-            case deviceAssociations
+            case providerAssociations
         }
         
         func encode(to encoder: Encoder) throws {
@@ -57,7 +57,7 @@ extension SchemaV1 {
             try container.encode(id, forKey: .id)
             try container.encode(name, forKey: .name)
             try container.encodeIfPresent(channelEntries, forKey: .channels)
-            try container.encodeIfPresent(deviceAssociations, forKey: .deviceAssociations)
+            try container.encodeIfPresent(providerAssociations, forKey: .providerAssociations)
         }
         
         init(from decoder: Decoder) throws {
@@ -65,7 +65,7 @@ extension SchemaV1 {
             self.id = try container.decode(ChannelBundleId.self, forKey: .id)
             self.name = try container.decode(String.self, forKey: .name)
             self.channelEntries = try container.decodeIfPresent([BundleEntry].self, forKey: .channels) ?? []
-            self.deviceAssociations = try container.decodeIfPresent([ChannelBundleDevice].self, forKey: .deviceAssociations) ?? []
+            self.providerAssociations = try container.decodeIfPresent([ChannelBundleProvider].self, forKey: .providerAssociations) ?? []
         }
     }
 }

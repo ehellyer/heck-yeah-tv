@@ -19,10 +19,12 @@ enum SchemaV1: VersionedSchema {
             BundleEntry.self,
             Channel.self,
             ChannelBundle.self,
-            ChannelBundleDevice.self,
+            ChannelBundleProvider.self,
             ChannelProgram.self,
+            ChannelProvider.self,
             Country.self,
             HomeRunDevice.self,
+            IPTVSource.self,
             ProgramCategory.self,
             RecentlyViewedChannel.self,
             SchemaVersion.self

@@ -1,12 +1,15 @@
 # Heck Yeah TV — SwiftData Schema
 
 Date drafted: November 23, 2026
+Updated: November 28, 2026 (ChannelProvider replaces `Channel.deviceId` and `ChannelBundleDevice`)
 
 Current schema: `SchemaV1` (version 1.0.0), aliased as `HeckYeahSchema` in `SchemaCurrent.swift`.
 
 Source: `HeckYeahTV/Source/Data/SwiftData/SwiftDataModels`
 
 ## Entity Relationship Diagram
+
+![SwiftData ERD](SwiftDataSchema-ERD.svg)
 
 Solid lines are SwiftData `@Relationship` properties. Dotted lines are logical links joined by identifier only (no `@Relationship`).
 
@@ -69,17 +72,20 @@ Left end   Right end   Minimum   Maximum   Meaning
 #### All Relationship Lines in This Diagram, Read Out Loud
 
 ```text
-ChannelBundle  ||--o{  BundleEntry            One bundle has zero or many entries. Each entry belongs to exactly one bundle.
-Channel        |o--o{  BundleEntry            One channel has zero or many entries. Each entry points to zero or one channel
-                                              (zero when the channel was removed from the catalog).
-Channel        ||--o{  RecentlyViewedChannel  One channel has zero or many recently viewed records. Each record points to exactly one channel.
-Channel        }o--o{  ProgramCategory        A channel has zero or many categories. A category has zero or many channels.
-ChannelBundle  ||--o{  ChannelBundleDevice    One bundle has zero or many device links. Each link belongs to exactly one bundle.
-HomeRunDevice  ||--o{  ChannelBundleDevice    One device has zero or many bundle links. Each link belongs to exactly one device.
-HomeRunDevice  ||..o{  Channel                One device supplies zero or many channels (matched by Channel.deviceId).
-Channel        ||..o{  ChannelProgram         One channel has zero or many programs (matched by ChannelProgram.channelId).
-Country        |o..o{  Channel                One country has zero or many channels. Each channel has zero or one country
-                                              (Channel.country is optional).
+ChannelBundle    ||--o{  BundleEntry            One bundle has zero or many entries. Each entry belongs to exactly one bundle.
+Channel          |o--o{  BundleEntry            One channel has zero or many entries. Each entry points to zero or one channel
+                                                (zero when the channel was removed from the catalog).
+Channel          ||--o{  RecentlyViewedChannel  One channel has zero or many recently viewed records. Each record points to exactly one channel.
+Channel          }o--o{  ProgramCategory        A channel has zero or many categories. A category has zero or many channels.
+ChannelProvider  ||--o{  Channel                One provider supplies zero or many channels. Each channel comes from exactly one provider
+                                                (Channel.provider is optional in code, but the app always sets it).
+ChannelProvider  ||--o|  HomeRunDevice          A tuner provider has one HomeRunDevice detail. Each detail belongs to exactly one provider.
+ChannelProvider  ||--o|  IPTVSource             An IPTV provider has one IPTVSource detail. Each detail belongs to exactly one provider.
+ChannelProvider  ||--o{  ChannelBundleProvider  One provider has zero or many bundle links. Each link belongs to exactly one provider.
+ChannelBundle    ||--o{  ChannelBundleProvider  One bundle has zero or many provider links. Each link belongs to exactly one bundle.
+Channel          ||..o{  ChannelProgram         One channel has zero or many programs (matched by ChannelProgram.channelId).
+Country          |o..o{  Channel                One country has zero or many channels. Each channel has zero or one country
+                                                (Channel.country is optional).
 ```
 
 ```mermaid
@@ -88,10 +94,12 @@ erDiagram
     Channel |o--o{ BundleEntry : "bundleEntries (nullify)"
     Channel ||--o{ RecentlyViewedChannel : "recentlyViewedEntries (cascade)"
     Channel }o--o{ ProgramCategory : "categories / channels (nullify)"
-    ChannelBundle ||--o{ ChannelBundleDevice : "deviceAssociations (cascade)"
-    HomeRunDevice ||--o{ ChannelBundleDevice : "bundleAssociations (cascade)"
+    ChannelProvider ||--o{ Channel : "channels (cascade)"
+    ChannelProvider ||--o| HomeRunDevice : "homeRunDevice (cascade)"
+    ChannelProvider ||--o| IPTVSource : "iptvSource (cascade)"
+    ChannelProvider ||--o{ ChannelBundleProvider : "bundleAssociations (cascade)"
+    ChannelBundle ||--o{ ChannelBundleProvider : "providerAssociations (cascade)"
 
-    HomeRunDevice ||..o{ Channel : "Channel.deviceId"
     Channel ||..o{ ChannelProgram : "ChannelProgram.channelId"
     Country |o..o{ Channel : "Channel.country"
 
@@ -107,7 +115,7 @@ erDiagram
         URL logoURL "optional"
         StreamQuality quality "enum"
         Bool hasDRM
-        HDHomeRunDeviceId deviceId
+        ChannelProviderId providerId FK "Int, indexed"
     }
     ChannelBundle {
         ChannelBundleId id PK "unique"
@@ -119,21 +127,34 @@ erDiagram
         String sortHint
         Bool isFavorite
     }
-    ChannelBundleDevice {
-        ChannelBundleDeviceId id PK "stableHashHex(bundle.id, device.deviceId)"
+    ChannelBundleProvider {
+        ChannelBundleProviderId id PK "stableHashHex(bundle.id, String(provider.id))"
+    }
+    ChannelProvider {
+        ChannelProviderId id PK "Int, app-assigned max(id) + 1"
+        ChannelProviderType providerType "enum: iptv, hdHomeRun"
+        String name
+        String providerDescription "optional"
+        URL sourceURL
+        Bool isEnabled "user's choice"
+        Bool isOffline
+        Date dateAdded
+        Date lastRefreshed "optional"
     }
     HomeRunDevice {
         HDHomeRunDeviceId deviceId PK "unique"
-        String friendlyName
         String modelNumber
         String firmwareName
         String firmwareVersion
         String deviceAuth
-        URL baseURL
         URL lineupURL
         Int tunerCount
-        Bool isEnabled
-        Bool isOffline
+    }
+    IPTVSource {
+        IPTVSourceKey sourceKey PK "unique, e.g. iptv-org"
+        IPTVSourceFormat format "enum: iptvOrgAPI, m3u"
+        URL playlistURL
+        URL guideURL "optional"
     }
     ChannelProgram {
         ChannelProgramId id PK "hash of channelId and startTime"
@@ -183,16 +204,22 @@ erDiagram
 | RecentlyViewedChannel | `channel` | Channel | many → 1 (required) | noAction | — |
 | Channel | `categories` | ProgramCategory | many ↔ many | nullify | `ProgramCategory.channels` |
 | ProgramCategory | `channels` | Channel | many ↔ many | nullify | `Channel.categories` |
-| ChannelBundle | `deviceAssociations` | ChannelBundleDevice | 1 → many | cascade | `ChannelBundleDevice.bundle` |
-| HomeRunDevice | `bundleAssociations` | ChannelBundleDevice | 1 → many | cascade | `ChannelBundleDevice.device` |
-| ChannelBundleDevice | `bundle` | ChannelBundle | many → 1 (required) | nullify | `ChannelBundle.deviceAssociations` |
-| ChannelBundleDevice | `device` | HomeRunDevice | many → 1 (required) | nullify | `HomeRunDevice.bundleAssociations` |
+| ChannelProvider | `channels` | Channel | 1 → many | cascade | `Channel.provider` |
+| Channel | `provider` | ChannelProvider | many → 0..1 (always set by the app) | nullify (default) | `ChannelProvider.channels` |
+| ChannelProvider | `homeRunDevice` | HomeRunDevice | 1 → 0..1 | cascade | `HomeRunDevice.provider` |
+| HomeRunDevice | `provider` | ChannelProvider | 1 → 0..1 (always set by the app) | nullify (default) | `ChannelProvider.homeRunDevice` |
+| ChannelProvider | `iptvSource` | IPTVSource | 1 → 0..1 | cascade | `IPTVSource.provider` |
+| IPTVSource | `provider` | ChannelProvider | 1 → 0..1 (always set by the app) | nullify (default) | `ChannelProvider.iptvSource` |
+| ChannelBundle | `providerAssociations` | ChannelBundleProvider | 1 → many | cascade | `ChannelBundleProvider.bundle` |
+| ChannelProvider | `bundleAssociations` | ChannelBundleProvider | 1 → many | cascade | `ChannelBundleProvider.provider` |
+| ChannelBundleProvider | `bundle` | ChannelBundle | many → 1 (required) | nullify | `ChannelBundle.providerAssociations` |
+| ChannelBundleProvider | `provider` | ChannelProvider | many → 1 (required) | nullify | `ChannelProvider.bundleAssociations` |
 
 ## Logical (Identifier-Only) Links
 
 | From | Field | To | Notes |
 |---|---|---|---|
-| Channel | `deviceId` | HomeRunDevice.`deviceId` | Source device of the channel. |
+| Channel | `providerId` | ChannelProvider.`id` | Mirrors `provider`; stored and indexed so channel predicates don't have to traverse the relationship. |
 | ChannelProgram | `channelId` | Channel.`id` | Guide schedule for a channel. |
 | Channel | `country` | Country.`code` | ISO 3166-1 alpha-2 code. |
 | BundleEntry | `channelId` | Channel.`id` | Mirrors `channel`; preserved so an orphaned entry can be re-linked when the channel returns to the catalog. |
@@ -202,12 +229,14 @@ erDiagram
 | Model | Unique | Indexes |
 |---|---|---|
 | BundleEntry | `id` | `[sortHint, id]`, `[id]` |
-| Channel | `id` | `[sortHint, id]`, `[id]`, `[deviceId]` |
+| Channel | `id` | `[sortHint, id]`, `[id]`, `[providerId]` |
 | ChannelBundle | `id` | `[id]` |
-| ChannelBundleDevice | `id` | `[id]` |
+| ChannelBundleProvider | `id` | `[id]` |
 | ChannelProgram | `id` | `[id]`, `[channelId, startTime]`, `[endTime]` |
+| ChannelProvider | `id` | `[id]`, `[isEnabled, id]` |
 | Country | `code` | `[code]` |
-| HomeRunDevice | `deviceId` | `[deviceId]`, `[isEnabled, deviceId]` |
+| HomeRunDevice | `deviceId` | `[deviceId]` |
+| IPTVSource | `sourceKey` | `[sourceKey]` |
 | ProgramCategory | `categoryId` | `[categoryId]` |
 | RecentlyViewedChannel | `channelId` | `[viewedAt]` |
 | SchemaVersion | `id` | `[id]` |
@@ -224,12 +253,37 @@ erDiagram
 | `uhd8k` | Ultra HD 8K (~7680×4320) |
 | `unknown` | Not reported / cannot be inferred |
 
-Identifier type aliases (`SchemaCurrent.swift`): `BundleEntryId`, `ChannelBundleId`, `ChannelBundleDeviceId`, `ChannelId`, `ChannelProgramId`, `CountryCodeId`, `CategoryId`, `LanguageCodeId` are all `String`.
+`ChannelProviderType` (enum, stored on `ChannelProvider.providerType`)
+
+| Case | Meaning | Detail model | Lineup in bundles |
+|---|---|---|---|
+| `iptv` | Channels streamed from an internet source | `IPTVSource` | Hand picked per bundle |
+| `hdHomeRun` | Channels from a network attached HDHomeRun tuner | `HomeRunDevice` | Full lineup synced into linked bundles (`syncsFullLineup`) |
+
+`IPTVSourceFormat` (enum, stored on `IPTVSource.format`): `iptvOrgAPI` (the iptv-org JSON API), `m3u` (an M3U playlist).
+
+Identifier type aliases (`SchemaCurrent.swift`): `BundleEntryId`, `ChannelBundleId`, `ChannelBundleProviderId`, `ChannelId`, `ChannelProgramId`, `CountryCodeId`, `CategoryId`, `LanguageCodeId`, `IPTVSourceKey` are all `String`. `ChannelProviderId` is `Int`.
 
 ## Structural Notes
 
 - **Channel** is the master catalog and the hub of the graph.
+- **ChannelProvider** is where channels come from: an IPTV catalog or an HDHomeRun tuner. It holds the common attributes, and the type specific ones live in a 1:1 detail model (**HomeRunDevice** or **IPTVSource**). Supporting a new kind of provider means a new `ChannelProviderType` case and a new detail model.
+- **ChannelProvider.id** is an `Int` the app assigns as `max(id) + 1` (SwiftData has no auto-increment). Providers are only created by the pre-import boot task (IPTV) and `HomeRunImporter` (tuners), so two contexts never race for an id. Imports find providers again by their natural keys (`HomeRunDevice.deviceId`, `IPTVSource.sourceKey`).
 - **BundleEntry** is the join between `ChannelBundle` and `Channel` (many-to-many), carrying `isFavorite` and `sortHint`.
-- **ChannelBundleDevice** is the join between `ChannelBundle` and `HomeRunDevice` (many-to-many). Deleting either side cascades to the join rows.
-- **ChannelProgram**, **Country**, and the `Channel` → `HomeRunDevice` link are not modeled as relationships, so deletes do not propagate across them.
-- **SchemaVersion** is a single-instance model holding the schema version string for inspecting the SQLite store directly.
+- **ChannelBundleProvider** is the join between `ChannelBundle` and `ChannelProvider` (many-to-many). Deleting either side cascades to the join rows.
+- Deleting a **ChannelProvider** cascades to its detail model, its channels and its bundle links. Bundle entries survive (`Channel.bundleEntries` is nullify), so they re-link if the channel returns.
+- **ChannelProgram**, **Country**, and the `BundleEntry.channelId` mirror are not modeled as relationships, so deletes do not propagate across them.
+- **SchemaVersion** is a single-instance model holding the schema version string for inspecting the SQLite store directly. Rotating its UUID (here and in `SwiftDataStack.isLegacyStore`) makes existing stores count as legacy, so they are deleted and rebuilt. That's how pre-release schema changes are rolled out to dev stores without a migration.
+
+## Provider and Bundle Rules
+
+These are behaviors the schema supports, decided with the product owner. Change them only deliberately.
+
+- **Visibility:** a bundle shows a channel only when the channel's provider is linked to the bundle (`ChannelBundleProvider`), enabled, and online (`ChannelBundle.visibleProviderIds`). Bundle channel counts use the same rule.
+- **Nothing is deleted by state changes:** deactivating, unlinking or going offline only hides channels. Bundle entries and favorites are kept, so undoing the change restores them.
+- **Tuners vs. IPTV:** a linked, enabled tuner's whole lineup is synced into the bundle. IPTV channels are hand picked per bundle, and an IPTV link makes them pickable and visible.
+- **`isEnabled` is the user's choice** (shown as "Not Used" with Activate / Deactivate in the UI). Discovery never changes it.
+- **New tuners** are saved with `isEnabled = false` and get a one-time prompt. Add enables the tuner and links it to every bundle. Not Now leaves it "Not Used", and the user isn't asked again.
+- **Links are only created** by the user (Add on the new tuner prompt, or the bundle's provider selection), or when a bundle is created (it links IPTV plus every enabled tuner). Network probes never create or remove links.
+- **Offline tuners** keep their provider, links and entries. Their channels leave the catalog until the next successful probe, then re-link.
+- **Deleting a tuner** (allowed only while it's offline) removes it entirely. If it's rediscovered later, it's treated as a new tuner.

@@ -137,6 +137,11 @@ final class AVPlaybackController {
     @ObservationIgnored private var legibleGroup: AVMediaSelectionGroup?
     @ObservationIgnored private var audioOptions: [AVMediaSelectionOption] = []
     @ObservationIgnored private var subtitleOptions: [AVMediaSelectionOption] = []
+    
+#if DEBUG
+    // Codecs of the current item's tracks, loaded once playback starts.  (DEBUG panel only)
+    @ObservationIgnored private var debugCodecs: String = "-"
+#endif
 
     //MARK: - Player controls
 
@@ -149,6 +154,9 @@ final class AVPlaybackController {
         lastProgressDate = Date()
         playbackStartDate = nil
         hasVerifiedVideo = false
+#if DEBUG
+        debugCodecs = "-"
+#endif
 
         let assetOptions: [String: Any] = [
             AVURLAssetAllowsConstrainedNetworkAccessKey: true,
@@ -277,6 +285,9 @@ final class AVPlaybackController {
 
     /// Watchdog patrol. Returns false to stop monitoring.
     private func checkPlayback() -> Bool {
+#if DEBUG
+        defer { publishDebugInfo() }
+#endif
         guard let item = player.currentItem, let url = currentURL else { return false }
 
         if item.status == .failed {
@@ -300,6 +311,9 @@ final class AVPlaybackController {
                 hasStartedPlaying = true
                 playbackStartDate = Date()
                 logDebug("AVPlayer: Playback started for \(url.absoluteString)")
+#if DEBUG
+                loadDebugCodecs(item: item)
+#endif
             }
             isLoading = false
             return checkVideoRendering(item: item, url: url)
@@ -350,11 +364,115 @@ final class AVPlaybackController {
         guard not(hasReportedFailure) else { return }
         hasReportedFailure = true
         logError("AVPlayer: Unable to play \(url.absoluteString) (\(reason)) - falling back to VLC")
+#if DEBUG
+        PlayerDebugInfo.shared.lastAVPlayerFailure = "\(reason) - \(url.absoluteString)"
+#endif
         player.pause()
         isLoading = false
         onPlaybackFailure?(url)
     }
 }
+
+//MARK: - DEBUG panel publishing
+
+#if DEBUG
+extension AVPlaybackController {
+    
+    /// Publishes the watchdog state and stream information to `PlayerDebugInfo` for `PlayerDebugPanel`.
+    fileprivate func publishDebugInfo() {
+        var lines: [DebugLine] = []
+        let item = player.currentItem
+        
+        // Watchdog state (see the AVPlayer watchdog Dev Note on AVPlaybackController).
+        lines.append(DebugLine("Item status", item.map { describe($0.status) } ?? "no item", isWarning: item?.status == .failed))
+        lines.append(DebugLine("Time control", describe(player.timeControlStatus)))
+        if let waitingReason = player.reasonForWaitingToPlay {
+            lines.append(DebugLine("Waiting reason", waitingReason.rawValue, isWarning: true))
+        }
+        lines.append(DebugLine("Should play / loading", "\(shouldPlay) / \(isLoading)"))
+        lines.append(DebugLine("Started playing", "\(hasStartedPlaying)"))
+        lines.append(DebugLine("Video verified", "\(hasVerifiedVideo) (layer ready \(playerLayer?.isReadyForDisplay == true))",
+                               isWarning: hasStartedPlaying && not(hasVerifiedVideo)))
+        
+        let timeout = hasStartedPlaying ? stallTimeout : startupTimeout
+        let timeSinceProgress = Date().timeIntervalSince(lastProgressDate)
+        lines.append(DebugLine("No progress for", "\(DebugFormat.seconds(timeSinceProgress))s of \(Int(timeout))s (\(hasStartedPlaying ? "stall" : "startup") timeout)",
+                               isWarning: shouldPlay && timeSinceProgress > 2))
+        if let playbackStartDate, not(hasVerifiedVideo) {
+            lines.append(DebugLine("Video start", "\(DebugFormat.seconds(Date().timeIntervalSince(playbackStartDate)))s of \(Int(videoStartTimeout))s", isWarning: true))
+        }
+        lines.append(DebugLine("Failure reported", "\(hasReportedFailure)", isWarning: hasReportedFailure))
+        
+        // Stream information.
+        if let item {
+            let size = item.presentationSize
+            lines.append(DebugLine("Resolution", size == .zero ? "-" : "\(Int(size.width))x\(Int(size.height))"))
+            lines.append(DebugLine("Codecs", debugCodecs))
+            lines.append(DebugLine("Buffered ahead", bufferedAhead(item: item)))
+            lines.append(DebugLine("Likely to keep up", "\(item.isPlaybackLikelyToKeepUp)", isWarning: not(item.isPlaybackLikelyToKeepUp)))
+            if let event = item.accessLog()?.events.last {
+                lines.append(DebugLine("Indicated bitrate", DebugFormat.bitrate(bitsPerSecond: event.indicatedBitrate)))
+                lines.append(DebugLine("Observed bitrate", DebugFormat.bitrate(bitsPerSecond: event.observedBitrate)))
+                lines.append(DebugLine("Stalls / dropped", "\(event.numberOfStalls) / \(event.numberOfDroppedVideoFrames) frames",
+                                       isWarning: event.numberOfStalls > 0 || event.numberOfDroppedVideoFrames > 0))
+                lines.append(DebugLine("Playback type", event.playbackType ?? "-"))
+                lines.append(DebugLine("Server", event.serverAddress ?? "-"))
+            }
+            if let error = item.error {
+                lines.append(DebugLine("Item error", error.localizedDescription, isWarning: true))
+            }
+        }
+        lines.append(DebugLine("Audio / subtitle options", "\(audioOptions.count) / \(subtitleOptions.count)"))
+        
+        let debugInfo = PlayerDebugInfo.shared
+        debugInfo.avPlayerLines = lines
+        debugInfo.avPlayerUpdatedAt = Date()
+    }
+    
+    /// Loads the codecs (FourCC media subtypes) of the item's tracks.  HLS exposes them on the player item tracks once playback starts.
+    fileprivate func loadDebugCodecs(item: AVPlayerItem) {
+        let assetTracks = item.tracks.compactMap(\.assetTrack)
+        Task { [weak self] in
+            var codecs: [String] = []
+            for track in assetTracks {
+                guard let descriptions = try? await track.load(.formatDescriptions) else { continue }
+                for description in descriptions {
+                    let codec = DebugFormat.fourCC(CMFormatDescriptionGetMediaSubType(description))
+                    codecs.append("\(track.mediaType.rawValue) \(codec)")
+                }
+            }
+            guard let self, self.player.currentItem === item else { return }
+            self.debugCodecs = codecs.isEmpty ? "unavailable" : codecs.joined(separator: ", ")
+        }
+    }
+    
+    /// Seconds of media loaded beyond the current playback time.
+    private func bufferedAhead(item: AVPlayerItem) -> String {
+        let current = item.currentTime()
+        guard let range = item.loadedTimeRanges.map(\.timeRangeValue).first(where: { $0.containsTime(current) }) else { return "-" }
+        let ahead = CMTimeGetSeconds(CMTimeRangeGetEnd(range)) - CMTimeGetSeconds(current)
+        return "\(DebugFormat.seconds(ahead))s"
+    }
+    
+    private func describe(_ status: AVPlayerItem.Status) -> String {
+        switch status {
+            case .unknown: return "unknown"
+            case .readyToPlay: return "readyToPlay"
+            case .failed: return "failed"
+            @unknown default: return "\(status.rawValue)"
+        }
+    }
+    
+    private func describe(_ status: AVPlayer.TimeControlStatus) -> String {
+        switch status {
+            case .paused: return "paused"
+            case .waitingToPlayAtSpecifiedRate: return "waiting"
+            case .playing: return "playing"
+            @unknown default: return "\(status.rawValue)"
+        }
+    }
+}
+#endif
 
 //MARK: - AVPlayerLayer view
 

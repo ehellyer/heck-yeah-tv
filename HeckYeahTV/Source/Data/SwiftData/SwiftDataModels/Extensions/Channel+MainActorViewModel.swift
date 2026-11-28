@@ -11,8 +11,13 @@ import SwiftUI
 @MainActor
 extension Channel {
     
+    /// True when the channel is supplied by an IPTV provider.
+    var isIPTV: Bool {
+        return provider?.providerType == .iptv
+    }
+    
     var displayChannelNumber: String? {
-        if deviceId != IPTVImporter.iptvDeviceId, let _number = number {
+        if not(isIPTV), let _number = number {
             return _number
         } else {
             return nil

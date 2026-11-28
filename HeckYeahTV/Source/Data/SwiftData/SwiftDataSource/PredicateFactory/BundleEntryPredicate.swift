@@ -20,21 +20,21 @@ struct BundleEntryPredicate {
     ///   - bundleEntryIds: Match entries with any of these IDs. Like a VIP guest list.
     ///   - channelId: Match entries tied to a specific channel.
     ///   - channelBundleId: Match entries belonging to a specific bundle.
-    ///   - deviceId: Match entries whose channel belongs to a specific device.
+    ///   - providerIds: Match entries whose channel belongs to one of these providers.
     ///   - hasChannel: `true` = has a channel, `false` = channel ghosted (removed from catalog), `nil` = don't care.
     ///   - showFavoritesOnly: When `true`, only the channels you actually like make the cut.
     init(fetchLimit: Int? = nil,
          bundleEntryIds: [BundleEntryId]? = nil,
          channelId: ChannelId? = nil,
          channelBundleId: ChannelBundleId? = nil,
-         deviceId: HDHomeRunDeviceId? = nil,
+         providerIds: [ChannelProviderId]? = nil,
          hasChannel: Bool? = nil,
          showFavoritesOnly: Bool = false) {
         self.fetchLimit = fetchLimit
         self.bundleEntryIds = bundleEntryIds
         self.channelId = channelId
         self.channelBundleId = channelBundleId
-        self.deviceId = deviceId
+        self.providerIds = providerIds
         self.hasChannel = hasChannel
         self.showFavoritesOnly = showFavoritesOnly
     }
@@ -88,10 +88,13 @@ struct BundleEntryPredicate {
             conditions.append( #Predicate<BundleEntry> { $0.channelBundle.id == channelBundleId })
         }
 
-        if let deviceId {
-            conditions.append( #Predicate<BundleEntry> { $0.channel?.deviceId == deviceId })
+        // Dev note: An empty (non-nil) array matches no entries.  Ask for nobody, get nobody.
+        if let providerIds {
+            conditions.append( #Predicate<BundleEntry> { entry in
+                entry.channel.flatMap { providerIds.contains($0.providerId) } == true
+            })
         }
-
+        
         if let hasChannel {
             if hasChannel {
                 conditions.append(#Predicate<BundleEntry> { $0.channel != nil })
@@ -121,7 +124,7 @@ struct BundleEntryPredicate {
     private var bundleEntryIds: [BundleEntryId]?
     private var channelId: ChannelId?
     private var channelBundleId: ChannelBundleId?
-    private var deviceId: HDHomeRunDeviceId?
+    private var providerIds: [ChannelProviderId]?
     private var hasChannel: Bool?
     private var showFavoritesOnly: Bool
 
