@@ -29,7 +29,7 @@ extension SchemaV1 {
              logoURL: URL?,
              quality: StreamQuality,
              hasDRM: Bool,
-             provider: ChannelProvider) {
+             providerId: ChannelProviderId) {
             self.id = id
             self.guideId = guideId
             self.sortHint = sortHint
@@ -42,8 +42,7 @@ extension SchemaV1 {
             self.logoURL = logoURL
             self.quality = quality
             self.hasDRM = hasDRM
-            self.providerId = provider.id
-            self.provider = provider
+            self.providerId = providerId
         }
         
         // MARK: - Model Schema
@@ -67,11 +66,9 @@ extension SchemaV1 {
         var quality: StreamQuality
         var hasDRM: Bool
         
-        /// The identifier of the `ChannelProvider` that supplies this channel.  Stored (and indexed) alongside `provider` so predicates stay quick.
+        /// The identifier of the `ChannelProvider` that supplies this channel, and the only link to it.  Join on `ChannelProvider.id`.
+        /// No relationship on purpose: ~10k IPTV channels share one provider, and keeping that inverse up to date made imports crawl.  Indexed for predicates.
         var providerId: ChannelProviderId
-        
-        /// The provider that supplies this channel.  (Inverse of `ChannelProvider.channels`, which cascades on delete)
-        var provider: ChannelProvider?
         
         // Delete rule nullify preserves a ChannelBundle bundle entry when the corresponding channel is permanently or temporarily deleted from the channel catalog.
         @Relationship(deleteRule: .nullify, inverse: \BundleEntry.channel)

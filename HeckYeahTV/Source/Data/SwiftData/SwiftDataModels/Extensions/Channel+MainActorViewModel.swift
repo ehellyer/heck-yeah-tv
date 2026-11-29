@@ -16,6 +16,14 @@ extension Channel {
         return provider?.providerType == .iptv
     }
     
+    /// The provider that supplies this channel, looked up by `providerId`.  (There's no relationship, see `Channel.providerId`.)
+    /// Dev note: This is a fetch on every call, and `isIPTV` uses it in every guide row.  Fine for a handful of providers, but don't loop it.
+    var provider: ChannelProvider? {
+        let fetchDescriptor = ChannelProviderPredicate(providerIds: [providerId]).fetchDescriptor()
+        let result = try? modelContext?.fetch(fetchDescriptor).first
+        return result
+    }
+    
     var displayChannelNumber: String? {
         if not(isIPTV), let _number = number {
             return _number

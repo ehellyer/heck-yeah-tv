@@ -109,7 +109,7 @@ actor IPTVImporter {
                 logoURL: src.logoURLHint,
                 quality: format,
                 hasDRM: src.hasDRMHint,
-                provider: provider
+                providerId: provider.id
             )
             modelContext.insert(newChannel)
             

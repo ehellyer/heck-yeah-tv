@@ -66,10 +66,6 @@ extension SchemaV1 {
         /// The date the provider's channel lineup was last refreshed.
         var lastRefreshed: Date?
         
-        // Delete rule cascade: delete a provider and its channels go with it.  (Bundle entries survive, thanks to the Channel nullify rule.)
-        @Relationship(deleteRule: .cascade, inverse: \Channel.provider)
-        var channels: [Channel] = []
-        
         /// HDHomeRun specific attributes.  Populated when `providerType == .hdHomeRun`.
         @Relationship(deleteRule: .cascade, inverse: \HomeRunDevice.provider)
         var homeRunDevice: HomeRunDevice?

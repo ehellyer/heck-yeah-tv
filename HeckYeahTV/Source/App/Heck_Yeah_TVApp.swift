@@ -472,7 +472,8 @@ extension Heck_Yeah_TVApp {
         //Note to future Ed: Assumes only one ChannelBundle of BundleEntries.
         let fetchDescriptor: FetchDescriptor<BundleEntry> = BundleEntryPredicate(hasChannel: true).fetchDescriptorDefaultSort()
         let bundleEntries: [BundleEntry] = try! viewContext.fetch(fetchDescriptor)
-        let channelIds = bundleEntries.filter({ $0.channel?.provider?.providerType == .iptv }).map { $0.channel!.id }
+        let channelIds = bundleEntries.filter({ $0.channel?.isIPTV == true }).map { $0.channel!.id }
+        
         let jsonData = try! JSONEncoder().encode(channelIds)
         
         let rootURL = AppKeys.Application.appFileStoreRootURL

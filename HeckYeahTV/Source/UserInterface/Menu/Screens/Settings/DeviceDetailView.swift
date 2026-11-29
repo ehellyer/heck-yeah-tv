@@ -182,7 +182,9 @@ struct DeviceDetailView: View {
     }
     
     private func deleteHomeRunDevice() {
-        // Deleting the provider takes its HomeRunDevice detail, channels, and bundle associations with it.  (Bundle entries stay behind.)
+        // Deleting the provider takes its HomeRunDevice detail and bundle associations with it.  Its channels are only linked by providerId,
+        // so they stay (hidden, since the bundle links are gone) until the next tuner import's orphan cleanup deletes channels with no provider.
+        // (Bundle entries stay behind.)
         swiftDataController.viewContext.delete(provider)
         dismiss()
     }

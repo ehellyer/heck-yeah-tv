@@ -80,10 +80,6 @@ final class MockSwiftDataStack: SwiftDataStackProvider {
             mockTuners.forEach(viewContext.insert)
             logDebug("\(mockTuners.count) tuners loaded")
             
-            let providersById: [ChannelProviderId: ChannelProvider] = ([iptvProvider] + mockTuners).reduce(into: [:]) { result, provider in
-                result[provider.id] = provider
-            }
-            
             //Dev Note: Channel & ProgramCategory M:M relationships are setup in the MockChannels.json file.
             let mockCategories: [ProgramCategory] = try loadMockDataFromFile(fileName: "MockCategories", ext: "json")
             mockCategories.forEach(viewContext.insert)
@@ -95,9 +91,6 @@ final class MockSwiftDataStack: SwiftDataStackProvider {
             
             let mockChannels: [Channel] = try loadMockDataFromFile(fileName: "MockChannels", ext: "json")
             mockChannels.forEach(viewContext.insert)
-            
-            // Link each channel to its provider.  (The mock file only holds the providerId)
-            mockChannels.forEach { $0.provider = providersById[$0.providerId] }
             logDebug("\(mockChannels.count) channels loaded")
 
             let mockChannelPrograms: [ChannelProgram] = try loadMockDataFromFile(fileName: "MockChannelPrograms", ext: "json")

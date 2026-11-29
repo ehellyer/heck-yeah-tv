@@ -99,7 +99,7 @@ actor HomeRunImporter {
                 logoURL: logoURL,
                 quality: src.qualityHint,
                 hasDRM: src.hasDRMHint,
-                provider: provider
+                providerId: provider.id
             )
             modelContext.insert(newChannel)
             

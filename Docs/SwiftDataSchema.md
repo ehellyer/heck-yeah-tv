@@ -2,6 +2,7 @@
 
 Date drafted: November 23, 2026
 Updated: November 28, 2026 (ChannelProvider replaces `Channel.deviceId` and `ChannelBundleDevice`)
+Updated: November 29, 2026 (Channel links to ChannelProvider by `providerId` only; the relationship was removed for import performance)
 
 Current schema: `SchemaV1` (version 1.0.0), aliased as `HeckYeahSchema` in `SchemaCurrent.swift`.
 
@@ -77,8 +78,8 @@ Channel          |o--o{  BundleEntry            One channel has zero or many ent
                                                 (zero when the channel was removed from the catalog).
 Channel          ||--o{  RecentlyViewedChannel  One channel has zero or many recently viewed records. Each record points to exactly one channel.
 Channel          }o--o{  ProgramCategory        A channel has zero or many categories. A category has zero or many channels.
-ChannelProvider  ||--o{  Channel                One provider supplies zero or many channels. Each channel comes from exactly one provider
-                                                (Channel.provider is optional in code, but the app always sets it).
+ChannelProvider  ||..o{  Channel                One provider supplies zero or many channels (matched by Channel.providerId).
+                                                Each channel comes from exactly one provider. No @Relationship, see Structural Notes.
 ChannelProvider  ||--o|  HomeRunDevice          A tuner provider has one HomeRunDevice detail. Each detail belongs to exactly one provider.
 ChannelProvider  ||--o|  IPTVSource             An IPTV provider has one IPTVSource detail. Each detail belongs to exactly one provider.
 ChannelProvider  ||--o{  ChannelBundleProvider  One provider has zero or many bundle links. Each link belongs to exactly one provider.
@@ -94,12 +95,12 @@ erDiagram
     Channel |o--o{ BundleEntry : "bundleEntries (nullify)"
     Channel ||--o{ RecentlyViewedChannel : "recentlyViewedEntries (cascade)"
     Channel }o--o{ ProgramCategory : "categories / channels (nullify)"
-    ChannelProvider ||--o{ Channel : "channels (cascade)"
     ChannelProvider ||--o| HomeRunDevice : "homeRunDevice (cascade)"
     ChannelProvider ||--o| IPTVSource : "iptvSource (cascade)"
     ChannelProvider ||--o{ ChannelBundleProvider : "bundleAssociations (cascade)"
     ChannelBundle ||--o{ ChannelBundleProvider : "providerAssociations (cascade)"
 
+    ChannelProvider ||..o{ Channel : "Channel.providerId"
     Channel ||..o{ ChannelProgram : "ChannelProgram.channelId"
     Country |o..o{ Channel : "Channel.country"
 
@@ -204,8 +205,6 @@ erDiagram
 | RecentlyViewedChannel | `channel` | Channel | many → 1 (required) | noAction | — |
 | Channel | `categories` | ProgramCategory | many ↔ many | nullify | `ProgramCategory.channels` |
 | ProgramCategory | `channels` | Channel | many ↔ many | nullify | `Channel.categories` |
-| ChannelProvider | `channels` | Channel | 1 → many | cascade | `Channel.provider` |
-| Channel | `provider` | ChannelProvider | many → 0..1 (always set by the app) | nullify (default) | `ChannelProvider.channels` |
 | ChannelProvider | `homeRunDevice` | HomeRunDevice | 1 → 0..1 | cascade | `HomeRunDevice.provider` |
 | HomeRunDevice | `provider` | ChannelProvider | 1 → 0..1 (always set by the app) | nullify (default) | `ChannelProvider.homeRunDevice` |
 | ChannelProvider | `iptvSource` | IPTVSource | 1 → 0..1 | cascade | `IPTVSource.provider` |
@@ -219,7 +218,7 @@ erDiagram
 
 | From | Field | To | Notes |
 |---|---|---|---|
-| Channel | `providerId` | ChannelProvider.`id` | Mirrors `provider`; stored and indexed so channel predicates don't have to traverse the relationship. |
+| Channel | `providerId` | ChannelProvider.`id` | The only link from a channel to its provider (indexed). `Channel.provider` in `Channel+MainActorViewModel.swift` is a computed lookup by this id, not a relationship. |
 | ChannelProgram | `channelId` | Channel.`id` | Guide schedule for a channel. |
 | Channel | `country` | Country.`code` | ISO 3166-1 alpha-2 code. |
 | BundleEntry | `channelId` | Channel.`id` | Mirrors `channel`; preserved so an orphaned entry can be re-linked when the channel returns to the catalog. |
@@ -271,8 +270,9 @@ Identifier type aliases (`SchemaCurrent.swift`): `BundleEntryId`, `ChannelBundle
 - **ChannelProvider.id** is an `Int` the app assigns as `max(id) + 1` (SwiftData has no auto-increment). Providers are only created by the pre-import boot task (IPTV) and `HomeRunImporter` (tuners), so two contexts never race for an id. Imports find providers again by their natural keys (`HomeRunDevice.deviceId`, `IPTVSource.sourceKey`).
 - **BundleEntry** is the join between `ChannelBundle` and `Channel` (many-to-many), carrying `isFavorite` and `sortHint`.
 - **ChannelBundleProvider** is the join between `ChannelBundle` and `ChannelProvider` (many-to-many). Deleting either side cascades to the join rows.
-- Deleting a **ChannelProvider** cascades to its detail model, its channels and its bundle links. Bundle entries survive (`Channel.bundleEntries` is nullify), so they re-link if the channel returns.
-- **ChannelProgram**, **Country**, and the `BundleEntry.channelId` mirror are not modeled as relationships, so deletes do not propagate across them.
+- **Channel → ChannelProvider is an identifier-only link (`Channel.providerId`), on purpose.** Around 10k IPTV channels share one provider. As a SwiftData relationship, every channel insert, upsert and save had to maintain the provider's inverse to-many array, which made the IPTV import much slower. Rule of thumb: don't model relationships from a small parent to a large child collection; store an indexed FK and join on it.
+- Deleting a **ChannelProvider** cascades to its detail model and its bundle links. Its channels are not deleted by the cascade. They stay hidden (no bundle links), and the next tuner import's orphan cleanup (`HomeRunImporter.deleteOrphanedTunerChannels`) removes channels whose `providerId` no longer exists. Bundle entries survive (`Channel.bundleEntries` is nullify), so they re-link if the channel returns.
+- **ChannelProgram**, **Country**, the `Channel.providerId` link, and the `BundleEntry.channelId` mirror are not modeled as relationships, so deletes do not propagate across them.
 - **SchemaVersion** is a single-instance model holding the schema version string for inspecting the SQLite store directly. Rotating its UUID (here and in `SwiftDataStack.isLegacyStore`) makes existing stores count as legacy, so they are deleted and rebuilt. That's how pre-release schema changes are rolled out to dev stores without a migration.
 
 ## Provider and Bundle Rules
