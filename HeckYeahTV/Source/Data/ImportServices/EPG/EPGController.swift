@@ -86,7 +86,6 @@ actor EPGController {
     /// Fetches and parses EPG data from the specified source
     /// - Parameters:
     ///   - source: The EPG source URL string
-    ///   - compressed: Whether the source file is gzip compressed (default: true)
     /// - Returns: FetchSummary with success/failure information
     func fetchEPG(from source: String) async -> (guide: XMLTVGuide?, summary: FetchSummary) {
         var summary = FetchSummary()

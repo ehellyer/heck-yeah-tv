@@ -32,13 +32,9 @@ final class ChannelRowLoader: ObservableObject {
                 }
                 let channel = swiftDataController.channel(for: channelId)
                 try Task.checkCancellation()
-                await MainActor.run {
-                    self.channel = channel
-                }
+                self.channel = channel
             } catch {
-                await MainActor.run {
-                    self.channel = nil
-                }
+                self.channel = nil
             }
         }
     }

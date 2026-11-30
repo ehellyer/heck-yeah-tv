@@ -83,17 +83,21 @@ class GuideRowCell: UITableViewCell {
             }
             .store(in: &cancellableStore)
         
-        programsLoader.$programs
+        programsLoader.$programResult
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] programs in
-                guard let self, channelId == channel?.id else { return }
-                self.programs = programs
+            .sink { [weak self] programResult in
+                guard let self,
+                      let programResult,
+                      channelId == programResult.channelId else {
+                    return
+                }
+                self.programs = programResult.programs
                 self.currentTime = Date() // Update the time once when programs are loaded
                 self.updateProgramsDisplay(with: channelId, isPlaying: isPlaying)
             }
             .store(in: &cancellableStore)
     }
-        
+    
     //MARK: - Private API - Lazy view binding
     
     private func addRowStackView() {

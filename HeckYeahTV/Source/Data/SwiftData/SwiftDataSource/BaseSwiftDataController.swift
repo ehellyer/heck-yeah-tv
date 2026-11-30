@@ -349,7 +349,7 @@ class BaseSwiftDataController: SwiftDataProvider {
     func cleanupOldRecentlyViewedChannels(maxCount: Int = 5000) {
         do {
             // Fetch all entries sorted by viewedAt.
-            let fetchDescriptor = RecentlyViewedChannelPredicate().fetchDescriptor()
+            let fetchDescriptor = RecentlyViewedChannelPredicate().fetchDescriptorDefaultSort()
             let recentlyViewedChannels = try viewContext.fetch(fetchDescriptor)
             let entryCount = recentlyViewedChannels.count
             

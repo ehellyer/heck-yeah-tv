@@ -11,32 +11,31 @@ import SwiftData
 
 /// The control center for wrangling your SwiftData channel collection.
 ///
-/// This protocol combines the filtering superpowers of `ChannelFilterable` with actual
-/// database query capabilities. Think of it as the bridge between "what the user wants"
-/// and "what SwiftData is willing to give us without crashing."
+/// Queries, counts, and bundle housekeeping for channels, providers, programs, and viewing history.
+/// The filters live next door in `ChannelFilterable`; `SwiftDataProvider` invites them both to the same party.
 ///
-/// Conforming types must live on the `@MainActor` because SwiftData gets cranky when
-/// you try to query it from random background threads. Also because UI updates, obviously.
+/// Conforming types live on the `@MainActor` because they work through the main `viewContext`,
+/// and a `ModelContext` doesn't like being passed around between threads.
 @MainActor
 protocol ChannelManageable {
 
-    /// Returns the channels that survived your filter gauntlet, organized to drive the UI lazy loading.
+    /// Maps the selected bundle's channel IDs to their bundle entry IDs, which drives guide lazy loading.
     ///
-    /// The map structure makes it easy to lazily load channel data as needed. Will be empty if the user
-    /// hasn't bothered to curate their own channel bundle yet—kind of like an empty shopping cart full
-    /// of good intentions but zero commitment.
+    /// Only includes entries whose provider is linked to the bundle, enabled, and online (and only favorites when
+    /// `showFavoritesOnly` is on). Empty bundle, empty map. No channels, no surfing.
     var channelBundleMap: ChannelBundleMap { get }
 
-    /// The currently selected channel that should be played on app launch.
+    /// The most recently viewed channel, so it's the one that plays at launch.  Setting it records a new view,
+    /// so your history picks up every channel you flip to.
     var selectedChannel: Channel? { get set }
     
-    /// A no non-sense flag that returns true if even only one IPTV channel is in the catalog.
+    /// A no-nonsense flag: `true` if the catalog has even one IPTV channel.
     var hasIPTVChannelsInStore: Bool { get }
     
     /// Returns the total number of IPTV channels in the catalog. Yes, all of them. Every. Single. One.
     func totalIPChannelCatalogCount() -> Int
     
-    /// Counts channels for a specific bundle. Because sometimes you need to know what you get for a free lunch.
+    /// Counts the IPTV channels hand picked for a bundle. Tuner channels don't count here, they came free with the antenna.
     func channelCountFor(bundleId: ChannelBundleId) -> Int
     
     /// Counts channels for a specific channel provider. Because sometimes you need to know if that dusty HDHomeRun was worth the money.
@@ -47,10 +46,10 @@ protocol ChannelManageable {
     /// Ordered by provider name ascending.
     func channelProviders(providerType: ChannelProviderType?) -> [ChannelProvider]
     
-    /// Deletes the `ChannelProvider` and any `Channel`'s  associated with the provider.
+    /// Deletes the `ChannelProvider` and all of its `Channel`s. When the provider goes, the channels go with it.
     func delete(channelProvider: ChannelProvider)
     
-    /// Flips the switch on whether a provider's channels appear everywhere. Like a universal remote, but for channel visibility.
+    /// Toggles the provider's `isEnabled`, which shows or hides its channels in every bundle. Bundle entries and favorites are kept.
     func toggleProviderChannelLineupInclusion(provider: ChannelProvider)
     
     /// Returns all available countries. For when you want to pretend you're watching TV in Iceland.
@@ -69,7 +68,9 @@ protocol ChannelManageable {
     /// Ordered by channel bundle name ascending.
     func channelBundles() -> [ChannelBundle]
     
-    /// Creates a shiny new channel bundle. Like adopting a digital pet, but less responsibility.
+    /// Creates a new channel bundle and links every IPTV provider and every enabled tuner to it, so the tuner lineups come pre-installed.
+    ///
+    /// Returns `nil` if the save fails, which means no bundle for you.
     func addChannelBundle(name: String) -> ChannelBundle?
     
     /// Fetches a specific channel bundle by ID. Returns nil if you're making up IDs again.
@@ -87,7 +88,7 @@ protocol ChannelManageable {
     /// Toggles favorite status. Love it or hate it, there's a button for that.
     func toggleIsFavorite(channelId: ChannelId?, channelBundleId: ChannelBundleId)
     
-    /// Nukes and rebuilds the channel map from scratch. Because sometimes you just need a fresh start.
+    /// Schedules a debounced rebuild of `channelBundleMap`. A rapid burst of calls produces one rebuild, not a stampede.
     func invalidateChannelBundleMap()
     
     /// Syncs tuner lineups into the bundles they're linked to (enabled tuners only).  Never removes entries: disabled, unlinked, or offline providers just hide their channels.
@@ -138,20 +139,16 @@ protocol ChannelManageable {
     /// This is your database's Marie Kondo moment: "Does this program spark joy? No? It ended
     /// four hours ago? Then it's time to let it go."
     ///
-    /// - Throws: Whatever SwiftData decides to complain about when bulk-deleting things.
-    ///           Usually nothing, but sometimes the database gets sentimental about that
-    ///           rerun of a rerun and throws a fit. Handle accordingly.
+    /// Doesn't throw. Errors are logged, not shared. Skipped in SwiftUI previews, where the leftovers are just for show.
     func deletePastChannelPrograms()
     
     /// Adds a channel to the recently viewed list with the current timestamp.
     ///
-    /// This creates a breadcrumb of your viewing history. Every time you select a channel,
-    /// this function stamps it with the current time and saves it to the database. Later,
-    /// when you're trying to remember "what was that channel I was watching?", these
-    /// breadcrumbs lead you back.
+    /// Leaves a timestamped breadcrumb in your viewing history, then trims the history to 5000 entries.
+    /// Don't count on the insert staying unsaved: once the history is over the cap, the cleanup saves the context.
     ///
-    /// - Parameter channelId: The ID of the channel you just started watching (or pretending
-    ///                       to watch while scrolling social media).
+    /// - Parameter channel: The channel you just started watching (or pretending to watch
+    ///                      while scrolling social media).
     func addRecentlyViewedChannel(channel: Channel)
     
     /// Trims the recently viewed list down to size when it gets too long.
@@ -166,12 +163,13 @@ protocol ChannelManageable {
     ///
     /// - Parameter maxCount: The maximum number of recently viewed entries to keep.
     ///                      Anything older than this threshold gets deleted without mercy.
-    ///                      Defaults to 5000 because we're generous but not infinite.
+    ///                      `0` clears the whole history.
     func cleanupOldRecentlyViewedChannels(maxCount: Int)
     
-    /// Adds a provider to a bundle.
+    /// Links a provider to a bundle. Does nothing if they're already linked.
     ///
-    /// Tuner providers add their full lineup to the bundle.  IPTV providers make their channels available to pick for the bundle.
+    /// This only creates the link. For tuners, the lineup is added on the next `invalidateTunerLineUp()`.
+    /// IPTV channels can then be picked for the bundle.
     ///
     /// - Parameters:
     ///   - provider: The channel provider.
@@ -183,7 +181,7 @@ protocol ChannelManageable {
     /// - Parameter provider: The newly discovered tuner provider.
     func addNewTunerToBundles(provider: ChannelProvider)
     
-    /// Removes a provider from a bundle
+    /// Unlinks a provider from one bundle. Other bundles keep the provider.
     ///
     /// The provider's channels are hidden in the bundle.  Their bundle entries (and favorites) are kept, so re-associating restores them.
     ///

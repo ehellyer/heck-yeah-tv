@@ -11,10 +11,15 @@ import SwiftData
 
 @MainActor
 final class ProgramsRowLoader: ObservableObject {
-    @Published var programs: [ChannelProgram]?
+    @Published var programResult: ProgramsResult?
     
     private var task: Task<Void, Never>?
     private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
+    
+    struct ProgramsResult {
+        let channelId: ChannelId
+        let programs: [ChannelProgram]
+    }
     
     func cancel() {
         task?.cancel()
@@ -32,13 +37,9 @@ final class ProgramsRowLoader: ObservableObject {
                 }
                 let programs = swiftDataController.channelPrograms(for: channelId)
                 try Task.checkCancellation()
-                await MainActor.run {
-                    self.programs = programs
-                }
+                self.programResult = ProgramsResult(channelId: channelId, programs: programs)
             } catch {
-                await MainActor.run {
-                    self.programs = nil
-                }
+                self.programResult = nil
             }
         }
     }

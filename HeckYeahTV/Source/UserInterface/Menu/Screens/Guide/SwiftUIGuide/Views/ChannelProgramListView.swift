@@ -23,7 +23,7 @@ struct ChannelProgramListView: View {
     }
     
     var body: some View {
-        let programs: [ChannelProgram] = loader.programs ?? []
+        let programs: [ChannelProgram] = loader.programResult?.programs ?? []
         
         ZStack {
             if programs.isEmpty {
