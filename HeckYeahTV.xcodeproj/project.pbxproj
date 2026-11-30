@@ -10,9 +10,6 @@
 		EB29642E3061757C001B9AB9 /* SwiftVLC in Frameworks */ = {isa = PBXBuildFile; productRef = EB29642D3061757C001B9AB9 /* SwiftVLC */; };
 		EB77535230B5E2240005745E /* SwiftVLC in Frameworks */ = {isa = PBXBuildFile; productRef = EB77535130B5E2240005745E /* SwiftVLC */; };
 		EB77535430B5E2300005745E /* SwiftVLC in Frameworks */ = {isa = PBXBuildFile; productRef = EB77535330B5E2300005745E /* SwiftVLC */; };
-		EBA8DECF30BDFCF4008528DF /* SwiftVLC in Frameworks */ = {isa = PBXBuildFile; productRef = EBA8DECE30BDFCF4008528DF /* SwiftVLC */; };
-		EBA8DED130BDFD1A008528DF /* SwiftVLC in Frameworks */ = {isa = PBXBuildFile; productRef = EBA8DED030BDFD1A008528DF /* SwiftVLC */; };
-		EBA8DED330BDFD22008528DF /* SwiftVLC in Frameworks */ = {isa = PBXBuildFile; productRef = EBA8DED230BDFD22008528DF /* SwiftVLC */; };
 		EBB5B3292ED8B9D6004251CB /* Hellfire in Frameworks */ = {isa = PBXBuildFile; productRef = EBB5B3282ED8B9D6004251CB /* Hellfire */; };
 		EBB5B51F2EDD46C4004251CB /* Hellfire in Frameworks */ = {isa = PBXBuildFile; productRef = EBB5B51E2EDD46C4004251CB /* Hellfire */; };
 		EBB5B5212EDD46DC004251CB /* Hellfire in Frameworks */ = {isa = PBXBuildFile; productRef = EBB5B5202EDD46DC004251CB /* Hellfire */; };
@@ -554,7 +551,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				EBA8DED330BDFD22008528DF /* SwiftVLC in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -580,7 +576,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				EBA8DECF30BDFCF4008528DF /* SwiftVLC in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -606,7 +601,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				EBA8DED130BDFD1A008528DF /* SwiftVLC in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -709,7 +703,6 @@
 			);
 			name = macOS_HeckYeahTVTests;
 			packageProductDependencies = (
-				EBA8DED230BDFD22008528DF /* SwiftVLC */,
 			);
 			productName = macOSHeckYeahTVTests;
 			productReference = EB2C2DC42E5E203C005CE685 /* macOS_HeckYeahTVTests.xctest */;
@@ -778,7 +771,6 @@
 			);
 			name = iOS_HeckYeahTVTests;
 			packageProductDependencies = (
-				EBA8DECE30BDFCF4008528DF /* SwiftVLC */,
 			);
 			productName = "Heck Yeah TVTests";
 			productReference = EBE03BC42E53D423006B7747 /* iOS_HeckYeahTVTests.xctest */;
@@ -844,7 +836,6 @@
 			);
 			name = tvOS_HeckYeahTVTests;
 			packageProductDependencies = (
-				EBA8DED030BDFD1A008528DF /* SwiftVLC */,
 			);
 			productName = "Heck Yeah TVTests";
 			productReference = EBE03C232E53D8DF006B7747 /* tvOS_HeckYeahTVTests.xctest */;
@@ -2078,21 +2069,6 @@
 			productName = SwiftVLC;
 		};
 		EB77535330B5E2300005745E /* SwiftVLC */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = EB29642C3061757C001B9AB9 /* XCRemoteSwiftPackageReference "SwiftVLC" */;
-			productName = SwiftVLC;
-		};
-		EBA8DECE30BDFCF4008528DF /* SwiftVLC */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = EB29642C3061757C001B9AB9 /* XCRemoteSwiftPackageReference "SwiftVLC" */;
-			productName = SwiftVLC;
-		};
-		EBA8DED030BDFD1A008528DF /* SwiftVLC */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = EB29642C3061757C001B9AB9 /* XCRemoteSwiftPackageReference "SwiftVLC" */;
-			productName = SwiftVLC;
-		};
-		EBA8DED230BDFD22008528DF /* SwiftVLC */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = EB29642C3061757C001B9AB9 /* XCRemoteSwiftPackageReference "SwiftVLC" */;
 			productName = SwiftVLC;
