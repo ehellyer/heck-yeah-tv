@@ -139,7 +139,7 @@ actor HomeRunImporter {
                 if let deviceId = homeRunDiscovery.targetedDevice?.deviceId {
                     return try modelContext.fetch(HomeRunDevicePredicate(deviceIds: [deviceId]).fetchDescriptor())
                 } else {
-                    return try modelContext.fetch(HomeRunDevicePredicate().fetchDescriptorDefaultSort())
+                    return try modelContext.fetch(HomeRunDevicePredicate().fetchDescriptor())
                 }
             } catch {
                 logError("Unable to fetch existing `HomeRunDevice`. \(error)")

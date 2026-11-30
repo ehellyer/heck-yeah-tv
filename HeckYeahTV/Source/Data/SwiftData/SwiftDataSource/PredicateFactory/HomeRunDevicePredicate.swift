@@ -21,26 +21,18 @@ struct HomeRunDevicePredicate {
         self.deviceIds = deviceIds
     }
 
-    /// Returns a fetch descriptor sorted by the provider's `name` (the HDHomeRun friendly name) ascending — the polite way to list devices.
-    func fetchDescriptorDefaultSort() -> FetchDescriptor<HomeRunDevice> {
-        var descriptor = FetchDescriptor<HomeRunDevice>()
-        descriptor.predicate = predicate()
-        descriptor.sortBy = sortDescriptor()
-        return descriptor
-    }
-
     /// Returns a fetch descriptor with optional sorting — unsorted by default, let the devices fend for themselves.
-    /// - Parameter sortBy: Sort descriptors to apply. Defaults to none — survival of the fittest.
+    ///
+    /// There is intentionally no default sort.  The friendly name lives on `ChannelProvider.name`, and a
+    /// `SortDescriptor` through the relationship (`\.provider?.name`) traps inside SwiftData in Release builds.
+    /// If you need devices ordered by name, sort after the fetch:
+    /// `devices.sorted { ($0.provider?.name ?? "") < ($1.provider?.name ?? "") }`
+    /// - Parameter sortBy: Sort descriptors to apply. Only use key paths to `HomeRunDevice`'s own attributes. Defaults to none — survival of the fittest.
     func fetchDescriptor(sortBy: [SortDescriptor<HomeRunDevice>] = []) -> FetchDescriptor<HomeRunDevice> {
         var descriptor = FetchDescriptor<HomeRunDevice>()
         descriptor.predicate = predicate()
         descriptor.sortBy = sortBy
         return descriptor
-    }
-
-    /// Default sort: friendly name ascending.  The name moved to `ChannelProvider.name`, so the sort takes a detour through `provider`.
-    func sortDescriptor() -> [SortDescriptor<HomeRunDevice>] {
-        return [SortDescriptor<HomeRunDevice>(\.provider?.name, order: .forward)]
     }
 
     /// AND-s all non-nil criteria into one predicate. No filters? Every device on the network shows up.
