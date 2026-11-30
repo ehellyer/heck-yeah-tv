@@ -91,7 +91,7 @@ Country          |o..o{  Channel                One country has zero or many cha
 
 ```mermaid
 erDiagram
-    ChannelBundle ||--o{ BundleEntry : "channelEntries (cascade)"
+    ChannelBundle ||--o{ BundleEntry : "bundleEntries (cascade)"
     Channel |o--o{ BundleEntry : "bundleEntries (nullify)"
     Channel ||--o{ RecentlyViewedChannel : "recentlyViewedEntries (cascade)"
     Channel }o--o{ ProgramCategory : "categories / channels (nullify)"
@@ -197,7 +197,7 @@ erDiagram
 
 | From | Property | To | Cardinality | Delete Rule | Inverse |
 |---|---|---|---|---|---|
-| ChannelBundle | `channelEntries` | BundleEntry | 1 → many | cascade | `BundleEntry.channelBundle` |
+| ChannelBundle | `bundleEntries` | BundleEntry | 1 → many | cascade | `BundleEntry.channelBundle` |
 | BundleEntry | `channelBundle` | ChannelBundle | many → 1 (required) | nullify | — |
 | Channel | `bundleEntries` | BundleEntry | 1 → many | nullify | `BundleEntry.channel` |
 | BundleEntry | `channel` | Channel | many → 0..1 | nullify | — |
@@ -271,7 +271,8 @@ Identifier type aliases (`SchemaCurrent.swift`): `BundleEntryId`, `ChannelBundle
 - **BundleEntry** is the join between `ChannelBundle` and `Channel` (many-to-many), carrying `isFavorite` and `sortHint`.
 - **ChannelBundleProvider** is the join between `ChannelBundle` and `ChannelProvider` (many-to-many). Deleting either side cascades to the join rows.
 - **Channel → ChannelProvider is an identifier-only link (`Channel.providerId`), on purpose.** Around 10k IPTV channels share one provider. As a SwiftData relationship, every channel insert, upsert and save had to maintain the provider's inverse to-many array, which made the IPTV import much slower. Rule of thumb: don't model relationships from a small parent to a large child collection; store an indexed FK and join on it.
-- Deleting a **ChannelProvider** cascades to its detail model and its bundle links. Its channels are not deleted by the cascade. They stay hidden (no bundle links), and the next tuner import's orphan cleanup (`HomeRunImporter.deleteOrphanedTunerChannels`) removes channels whose `providerId` no longer exists. Bundle entries survive (`Channel.bundleEntries` is nullify), so they re-link if the channel returns.
+- Deleting a **ChannelProvider** cascades to its detail model and its bundle links. Its channels aren't covered by the cascade (there's no relationship), so `delete(channelProvider:)` deletes them explicitly, one object at a time. Any leftovers are removed by the tuner import's orphan cleanup (`HomeRunImporter.deleteOrphanedTunerChannels`), which deletes channels whose `providerId` no longer exists or is offline. Bundle entries survive (`Channel.bundleEntries` is nullify), so they re-link if the channel returns.
+- Channels are always deleted per object, never with `delete(model:where:)`. A batch delete skips the delete rules. Main-thread code also reads bundle membership from the store (`BundleEntryPredicate`), never by walking `entry.channel` on loaded entries: after a background import deletes channels, a loaded entry can still point at a deleted channel, and reading it is fatal.
 - **ChannelProgram**, **Country**, the `Channel.providerId` link, and the `BundleEntry.channelId` mirror are not modeled as relationships, so deletes do not propagate across them.
 - **SchemaVersion** is a single-instance model holding the schema version string for inspecting the SQLite store directly. Rotating its UUID (here and in `SwiftDataStack.isLegacyStore`) makes existing stores count as legacy, so they are deleted and rebuilt. That's how pre-release schema changes are rolled out to dev stores without a migration.
 

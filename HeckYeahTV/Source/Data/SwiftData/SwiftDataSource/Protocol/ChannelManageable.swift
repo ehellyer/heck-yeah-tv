@@ -47,6 +47,9 @@ protocol ChannelManageable {
     /// Ordered by provider name ascending.
     func channelProviders(providerType: ChannelProviderType?) -> [ChannelProvider]
     
+    /// Deletes the `ChannelProvider` and any `Channel`'s  associated with the provider.
+    func delete(channelProvider: ChannelProvider)
+    
     /// Flips the switch on whether a provider's channels appear everywhere. Like a universal remote, but for channel visibility.
     func toggleProviderChannelLineupInclusion(provider: ChannelProvider)
     

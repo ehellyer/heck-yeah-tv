@@ -351,19 +351,21 @@ actor HomeRunImporter {
                 offlineTunerProviderIds.contains(channel.providerId) || !allProviderIds.contains(channel.providerId)
             }
             
-            let orphanedChannelCount = try modelContext.fetchCount(FetchDescriptor<Channel>(predicate: deleteChannelPredicate))
-            guard orphanedChannelCount > 0 else {
+            // One at a time on purpose: a batch delete skips the delete rules and never tells the main context, which leaves bundle entries
+            // pointing at ghost channels.  Tuner lineups are small, so the slow lane is still fast.
+            let orphanedChannels = try modelContext.fetch(FetchDescriptor<Channel>(predicate: deleteChannelPredicate))
+            guard not(orphanedChannels.isEmpty) else {
                 logDebug("No orphaned channels found. ✅")
                 return
             }
-            
-            try modelContext.delete(model: Channel.self, where: deleteChannelPredicate)
-            
+
+            orphanedChannels.forEach { modelContext.delete($0) }
+
             if modelContext.hasChanges {
                 try modelContext.save()
             }
-            
-            logDebug("Successfully deleted \(orphanedChannelCount) orphaned channels. 🤘🏻 🏁")
+
+            logDebug("Successfully deleted \(orphanedChannels.count) orphaned channels. 🤘🏻 🏁")
         } catch {
             logError("Failed to delete orphaned tuner channels. Error: \(error)")
         }

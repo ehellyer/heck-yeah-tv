@@ -216,18 +216,19 @@ actor HomeRunController {
         }
 
         var devices: [HDHomeRunDevice] = []
-        do {
-            for discoveredDevice in discoveredDevices {
+        for discoveredDevice in discoveredDevices {
+            do {
                 let device = try await self.deviceDetails(discoveredDevice)
                 devices.append(device)
                 let message = "Device details obtained for \(device.deviceId)"
                 summary.addSuccess(forKey: .homeRunDeviceInterrogation, value: message)
                 logDebug(message)
+            } catch {
+                // One grumpy tuner (still booting, no DeviceAuth yet) shouldn't make every other tuner look offline.
+                let message = "Error obtaining device details for \(discoveredDevice.deviceId).  Error: \(error.localizedDescription)"
+                summary.addFailure(forKey: .homeRunDeviceInterrogation, value: message)
+                logError(message)
             }
-        } catch {
-            let message = "Error obtaining device details.  Error: \(error.localizedDescription)"
-            summary.addFailure(forKey: .homeRunDeviceInterrogation, value: message)
-            logError(message)
         }
         
         var channels: [HDHomeRunChannel] = []

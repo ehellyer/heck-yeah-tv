@@ -115,7 +115,7 @@ actor SwiftDataBootTasks {
         if didCreateDefaultBundle {
             let channelBundle = ChannelBundle(id: AppKeys.Application.defaultChannelBundleId,
                                               name: "My Channel Bundle",
-                                              channels: [])
+                                              bundleEntries: [])
             context.insert(channelBundle)
             
             let iptvProviders = try context.fetch(ChannelProviderPredicate(providerType: .iptv).fetchDescriptor())

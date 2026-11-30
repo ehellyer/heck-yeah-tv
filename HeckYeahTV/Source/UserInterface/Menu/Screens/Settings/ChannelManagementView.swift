@@ -20,6 +20,10 @@ struct ChannelManagementView: View {
     @Injected(\.analytics) private var analytics
     @State private var filteredChannels: [Channel] = []
     @State private var isLoading = true
+
+    /// Ids of the channels in this bundle, straight from the store.  (Walking `bundle.bundleEntries` can trip over ghost channels a
+    /// background import just deleted.)
+    @State private var bundleChannelIds: Set<ChannelId> = []
     
     var body: some View {
         Group {
@@ -93,13 +97,18 @@ struct ChannelManagementView: View {
     // MARK: - Helper Methods
     
     private func isChannelInBundle(_ channel: Channel) -> Bool {
-        bundle.channelEntries.contains { $0.channel?.id == channel.id }
+        bundleChannelIds.contains(channel.id)
     }
-    
+
     private func toggleChannel(_ channel: Channel) {
-        if let removeBundleEntry = bundle.channelEntries.first(where: { $0.channel?.id == channel.id }) {
+        let entryDescriptor = BundleEntryPredicate(fetchLimit: 1,
+                                                   channelId: channel.id,
+                                                   channelBundleId: bundle.id,
+                                                   hasChannel: true).fetchDescriptor()
+        if let removeBundleEntry = try? swiftDataController.viewContext.fetch(entryDescriptor).first {
             // Remove from bundle
             swiftDataController.viewContext.delete(removeBundleEntry)
+            bundleChannelIds.remove(channel.id)
             analytics.log(.channelRemovedFromBundle(
                 channelId: channel.id,
                 channelName: channel.title,
@@ -113,6 +122,7 @@ struct ChannelManagementView: View {
                 isFavorite: false
             )
             swiftDataController.viewContext.insert(bundleEntry)
+            bundleChannelIds.insert(channel.id)
             analytics.log(.channelAddedToBundle(
                 channelId: channel.id,
                 channelName: channel.title,
@@ -132,7 +142,12 @@ struct ChannelManagementView: View {
         
         // Fetch filtered channels using current filter state
         filteredChannels = swiftDataController.channelsForCurrentFilter(providerIds: providerIds)
-        
+
+        // `channelId` lives on the entry itself, so this never touches a Channel.
+        let entriesDescriptor = BundleEntryPredicate(channelBundleId: bundle.id, hasChannel: true).fetchDescriptor()
+        let entries = (try? swiftDataController.viewContext.fetch(entriesDescriptor)) ?? []
+        bundleChannelIds = Set(entries.map(\.channelId))
+
         isLoading = false
     }
 }

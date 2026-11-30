@@ -6,6 +6,8 @@
 //  Copyright © 2026 Hellyer Multimedia. All rights reserved.
 //
 
+import SwiftData
+
 extension ChannelBundle {
     
     /// Returns the visible channel count in the channel bundle.  Matches what the guide shows for this bundle.
@@ -14,12 +16,15 @@ extension ChannelBundle {
     /// This happens much more on iPhone and iPad with HDHomeRunDevices where the user will frequently not be on their
     /// home network where the device is unreachable.
     /// Entries whose provider is disabled, offline, or not associated with this bundle are hidden, and hidden channels don't count.
+    ///
+    /// Dev note: Counted by the store, not by walking `bundleEntries`.  After a background import deletes channels, loaded entries can
+    /// still point at ghost channels, and touching one is fatal.  The store always knows who's actually still around.
     var bundleChannelCount: Int {
-        let visibleProviderIds = self.visibleProviderIds
-        return self.channelEntries.filter({ entry in
-            guard let channel = entry.channel else { return false }
-            return visibleProviderIds.contains(channel.providerId)
-        }).count
+        guard let modelContext else { return 0 }
+        // Not used for the count, just read so views still refresh when entries are added or removed.
+        _ = self.bundleEntries.count
+        let descriptor = BundleEntryPredicate(channelBundleId: id, providerIds: Array(visibleProviderIds)).fetchDescriptor()
+        return (try? modelContext.fetchCount(descriptor)) ?? 0
     }
     
     /// The providers whose channels are shown for this bundle: associated with the bundle, enabled, and online.

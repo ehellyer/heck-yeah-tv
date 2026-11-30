@@ -127,6 +127,21 @@ class BaseSwiftDataController: SwiftDataProvider {
         }
     }
     
+    func delete(channelProvider: ChannelProvider) {
+        do {
+            // One at a time on purpose: a batch delete skips the delete rules, leaving bundle entries pointing at ghost channels.
+            // A tuner's lineup is small, so this costs next to nothing.
+            let predicate = ChannelPredicate(providerIds:[channelProvider.id]).predicate()
+            let channels = try viewContext.fetch(FetchDescriptor<Channel>(predicate: predicate))
+            channels.forEach { viewContext.delete($0) }
+            viewContext.delete(channelProvider)
+            
+            try viewContext.saveChangesIfNeeded()
+        } catch {
+            logError("Unable to delete ChannelProvider. Error: \(error)")
+        }
+    }
+    
     func toggleProviderChannelLineupInclusion(provider: ChannelProvider) {
         do {
             provider.isEnabled.toggle()
@@ -203,7 +218,7 @@ class BaseSwiftDataController: SwiftDataProvider {
         do {
             let newBundle = ChannelBundle(id: UUID().uuidString,
                                           name: name,
-                                          channels: [])
+                                          bundleEntries: [])
             viewContext.insert(newBundle)
             
             // New bundles get the IPTV providers, so their channels can be picked.  (No IPTV channels sneak in on their own.)

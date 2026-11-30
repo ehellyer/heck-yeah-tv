@@ -17,10 +17,10 @@ extension SchemaV1 {
         
         init(id: ChannelBundleId,
              name: String,
-             channels: [BundleEntry] = []) {
+             bundleEntries: [BundleEntry] = []) {
             self.id = id
             self.name = name
-            self.channelEntries = channels
+            self.bundleEntries = bundleEntries
         }
 
         /// A unique identifier representing the ChannelBundle.  e.g. "4ea6d879-ffec-4325-a680-41713c672be4"
@@ -31,7 +31,7 @@ extension SchemaV1 {
         
         // Relationship to Channel (cascade on delete to clean up the `BundleEntry` when channelBundle is deleted)
         @Relationship(deleteRule: .cascade, inverse: \BundleEntry.channelBundle)
-        var channelEntries: [BundleEntry]
+        var bundleEntries: [BundleEntry]
         
         // Relationship to provider associations (cascade on delete to clean up join entries when bundle is deleted)
         @Relationship(deleteRule: .cascade)
@@ -48,7 +48,7 @@ extension SchemaV1 {
         enum CodingKeys: String, CodingKey {
             case id
             case name
-            case channels
+            case bundleEntries
             case providerAssociations
         }
         
@@ -56,7 +56,7 @@ extension SchemaV1 {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(id, forKey: .id)
             try container.encode(name, forKey: .name)
-            try container.encodeIfPresent(channelEntries, forKey: .channels)
+            try container.encodeIfPresent(bundleEntries, forKey: .bundleEntries)
             try container.encodeIfPresent(providerAssociations, forKey: .providerAssociations)
         }
         
@@ -64,7 +64,7 @@ extension SchemaV1 {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             self.id = try container.decode(ChannelBundleId.self, forKey: .id)
             self.name = try container.decode(String.self, forKey: .name)
-            self.channelEntries = try container.decodeIfPresent([BundleEntry].self, forKey: .channels) ?? []
+            self.bundleEntries = try container.decodeIfPresent([BundleEntry].self, forKey: .bundleEntries) ?? []
             self.providerAssociations = try container.decodeIfPresent([ChannelBundleProvider].self, forKey: .providerAssociations) ?? []
         }
     }
