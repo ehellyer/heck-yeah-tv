@@ -42,7 +42,7 @@ internal func logFatal<T>(_ object: @autoclosure () -> T, file: StaticString = #
     fatalError(message)
 }
 
-class DebugLogger {
+final class DebugLogger: Sendable {
     
     static let shared = DebugLogger()
     

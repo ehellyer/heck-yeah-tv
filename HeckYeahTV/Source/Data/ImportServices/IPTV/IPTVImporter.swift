@@ -19,15 +19,6 @@ actor IPTVImporter {
     private var batchCount: Int = 0
     private let batchSize: Int = 500
     
-    private lazy var existingCategories: [ProgramCategory] = {
-        do {
-            return try modelContext.fetch(FetchDescriptor<ProgramCategory>())
-        } catch {
-            logError("Unable to fetch categories.  Error: \(error)")
-            return []
-        }
-    }()
-    
     private func importChannels(feeds: [IPFeed],
                                 channels: [IPChannel],
                                 streams: [ChannelId : IPStream]) async throws {
@@ -78,11 +69,19 @@ actor IPTVImporter {
         }
         
         //Build import indexes
+        let existingCategories: [ProgramCategory] = {
+            do {
+                return try modelContext.fetch(FetchDescriptor<ProgramCategory>())
+            } catch {
+                logError("Unable to fetch existing program categories.  Error: \(error)")
+                return []
+            }
+        }()
         let feeds: [ChannelId: (StreamQuality, [LanguageCodeId])] = ipFeeds.reduce(into: [:]) { result, feed in
             result[feed.channelId] = (StreamQuality.convertToStreamQuality(feed.format), feed.languages)
         }
         let ipChannels: [ChannelId: (CountryCodeId, [ProgramCategory]?)] = ipChannels.reduce(into: [:]) { result, channel in
-            result[channel.channelId] = (channel.country, self.existingCategories.filter( { channel.categories?.contains($0.categoryId) == true }))
+            result[channel.channelId] = (channel.country, existingCategories.filter( { channel.categories?.contains($0.categoryId) == true }))
         }
         
         // insert

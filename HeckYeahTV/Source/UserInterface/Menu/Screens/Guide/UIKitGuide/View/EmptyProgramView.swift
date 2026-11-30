@@ -104,7 +104,7 @@ class EmptyProgramView: UIView {
 
 //MARK: - tvOS Focus overrides
 
-extension EmptyProgramView: @MainActor FocusTargetView {
+extension EmptyProgramView: FocusTargetView {
     
     override var preferredFocusEnvironments: [UIFocusEnvironment] {
         return [self]

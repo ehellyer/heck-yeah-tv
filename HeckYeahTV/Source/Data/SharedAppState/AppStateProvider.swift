@@ -162,5 +162,5 @@ protocol AppStateProvider {
     ///
     /// Spoiler alert: the app has no idea what it's doing yet.
     /// It's like a newborn deer — all legs, no coordination.
-    var isFirstLaunch: Bool { get set }
+    var isFirstLaunch: Bool { get }
 }

@@ -77,7 +77,7 @@ class ProgramCollectionViewCell: UICollectionViewCell {
 
 // MARK: - tvOS Focus overrides
 
-extension ProgramCollectionViewCell: @MainActor FocusTargetView {
+extension ProgramCollectionViewCell: FocusTargetView {
     
     override var preferredFocusEnvironments: [UIFocusEnvironment] {
         return [self]

@@ -9,7 +9,6 @@
 import UIKit
 import SwiftUI //Imported for Image to UIImage conversion only (at the moment)
 
-@MainActor
 class ChannelNameView: UIView {
 
     //MARK: - UIView Overrides
@@ -265,7 +264,7 @@ class ChannelNameView: UIView {
 
 //MARK: - tvOS UIFocusEnvironment, FocusTargetView implementation
 
-extension ChannelNameView: @MainActor FocusTargetView {
+extension ChannelNameView: FocusTargetView {
     
     override var preferredFocusEnvironments: [UIFocusEnvironment] {
         return [self]

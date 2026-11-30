@@ -10,6 +10,7 @@
 
 import Foundation
 
+@MainActor
 protocol InjectionKey {
     
     /// The associated type representing the type of the dependency injects key's value.

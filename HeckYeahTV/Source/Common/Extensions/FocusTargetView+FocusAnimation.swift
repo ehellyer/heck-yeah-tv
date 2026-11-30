@@ -8,6 +8,7 @@
 
 import UIKit
 
+@MainActor
 protocol FocusTargetView {
     
     typealias ViewBlock = (_ foregroundColor: UIColor, _ backgroundColor: UIColor) -> Void

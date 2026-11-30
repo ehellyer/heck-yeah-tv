@@ -30,7 +30,6 @@ final class MockSharedAppState: AppStateProvider {
         self.isReloadingIPTV = false
         self.isReloadingHomeRun = false
         self.newTunerPromptProviderIds = []
-        self.isFirstLaunch = true
     }
 
 
@@ -51,5 +50,5 @@ final class MockSharedAppState: AppStateProvider {
     var isReloadingIPTV: Bool
     var isReloadingHomeRun: Bool
     var newTunerPromptProviderIds: [ChannelProviderId]
-    var isFirstLaunch: Bool
+    var isFirstLaunch: Bool { return true }
 }

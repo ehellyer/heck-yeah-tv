@@ -16,8 +16,6 @@ actor HomeRunImporter {
         logDebug("Deallocated")
     }
     
-    @Injected(\.sharedAppState) private var appState: AppStateProvider
-    
     private var batchCount: Int = 0
     private let batchSize: Int = 500
     

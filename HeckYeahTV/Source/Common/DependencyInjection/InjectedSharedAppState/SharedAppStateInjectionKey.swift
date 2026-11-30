@@ -9,7 +9,6 @@
 import Foundation
 
 private struct SharedAppStateInjectionKey: InjectionKey {
-    @MainActor
     static var currentValue: AppStateProvider = SharedAppState.shared
 //    static var currentValue: AppStateProvider = MockSharedAppState()
 }

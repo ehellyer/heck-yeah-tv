@@ -129,10 +129,5 @@ final class SharedAppState: AppStateProvider {
             access(keyPath: \.isFirstLaunch)
             return UserDefaults.isFirstLaunch
         }
-        set {
-            withMutation(keyPath: \.isFirstLaunch) {
-                UserDefaults.isFirstLaunch = newValue
-            }
-        }
     }
 }

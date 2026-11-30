@@ -57,6 +57,7 @@ struct PageControlView: CrossPlatformRepresentable {
         
     }
     
+    @MainActor
     class Coordinator: NSObject {
         
         var onPageChange: (Int) -> ()

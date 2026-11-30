@@ -9,7 +9,6 @@
 import Foundation
 
 private struct SwiftDataControllerInjectionKey: InjectionKey {
-    @MainActor
     static var currentValue: BaseSwiftDataController = SwiftDataController()
 }
 

@@ -9,7 +9,7 @@
 import Foundation
 
 private struct GuideFocusCoordinatorKey: InjectionKey {
-    @MainActor static var currentValue: GuideFocusCoordinator = GuideFocusCoordinator()
+    static var currentValue: GuideFocusCoordinator = GuideFocusCoordinator()
 }
 
 extension InjectedValues {

@@ -10,10 +10,7 @@ import Foundation
 import Hellfire
 
 extension UserDefaults {
-    
-    private static var __appInstallIdentifier: String?
-    private static var __appInstallDate: Date?
-    
+
     /// A unique identifier for the current app installation.
     ///
     /// This identifier is generated on first launch and persisted in `UserDefaults.standard`.
@@ -23,22 +20,16 @@ extension UserDefaults {
     /// The identifier format is: `"{appName}|{osName}|{randomString}"`
     ///
     /// - Returns: A unique string identifier for this app installation.
-    static var appInstallIdentifier: String {
-        get {
-            if let memoryIdentifier = Self.__appInstallIdentifier {
-                return memoryIdentifier
-            } else if let persistedIdentifier = standard.string(forKey: AppKeys.Application.appInstallIdentifierKey) {
-                Self.__appInstallIdentifier = persistedIdentifier
-                return persistedIdentifier
-            } else {
-                // If both above returned nil, then generate a new identifier for this install instance and save.
-                let newIdentifier = "\(AppKeys.Application.appName)|\(AppKeys.Application.osName)|\(String.randomString(length: 10))"
-                standard.set(newIdentifier, forKey: AppKeys.Application.appInstallIdentifierKey)
-                Self.__appInstallIdentifier = newIdentifier
-                return newIdentifier
-            }
+    static let appInstallIdentifier: String = {
+        if let persistedIdentifier = standard.string(forKey: AppKeys.Application.appInstallIdentifierKey) {
+            return persistedIdentifier
+        } else {
+            // If above returned nil, then generate a new identifier for this install instance and save.
+            let newIdentifier = "\(AppKeys.Application.appName)|\(AppKeys.Application.osName)|\(String.randomString(length: 10))"
+            standard.set(newIdentifier, forKey: AppKeys.Application.appInstallIdentifierKey)
+            return newIdentifier
         }
-    }
+    }()
 
     /// A boolean indicating whether the app menu UI should be visible.
     ///
@@ -245,31 +236,21 @@ extension UserDefaults {
 
     /// A boolean indicating whether this is the app's first launch after a fresh install or reinstall.
     ///
-    /// The getter compares the app's bundle install date against a previously stored date in
-    /// `UserDefaults.standard`. Returns `true` when no install date can be determined, or when the
-    /// stored date does not match the current install date (indicating a fresh install or reinstall).
-    /// The install date is cached in `__appInstallDate` to avoid repeated disk reads.
+    /// Computed once per process. On macOS, UserDefaults survive deleting the app, so a missing value
+    /// can't detect a reinstall. Instead this compares the current bundle's install date against the
+    /// date recorded by `markFirstLaunchComplete()`. Returns `true` when the dates differ, when nothing
+    /// has been recorded yet, or when the bundle's install date can't be read.
+    static let isFirstLaunch: Bool = {
+        guard let installDate = AppKeys.Application.appInstallDate else { return true }
+        return previousBundleInstallDate != installDate
+    }()
+    
+    /// Records the current bundle's install date so the next launch is not treated as a first launch.
     ///
-    /// The setter only acts when set to `false`, persisting the current bundle install date to
-    /// `UserDefaults.standard` via `previousBundleInstallDate` so that subsequent launches
-    /// recognize the install as no longer new.
-    ///
-    /// - Returns: `true` on a fresh install or reinstall, `false` once the install date has been persisted.
-    static var isFirstLaunch: Bool {
-        get {
-            guard let installDate = Self.__appInstallDate ?? AppKeys.Application.appInstallDate else {
-                return true
-            }
-            // If our cached date was nil, set it.  This ensures we only hit the disk one time.
-            if Self.__appInstallDate == nil {
-                Self.__appInstallDate = installDate
-            }
-            return UserDefaults.previousBundleInstallDate != installDate
-        }
-        set {
-            guard newValue == false else { return }
-            UserDefaults.previousBundleInstallDate = AppKeys.Application.appInstallDate
-        }
+    /// Call once the boot sequence has completed, so an interrupted first boot is retried on the next launch.
+    /// Doesn't change `isFirstLaunch` for the current process.
+    static func markFirstLaunchComplete() {
+        previousBundleInstallDate = AppKeys.Application.appInstallDate
     }
     
     /// The bundle install date that was persisted during a previous first-launch setup.

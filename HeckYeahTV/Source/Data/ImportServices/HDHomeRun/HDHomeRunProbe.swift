@@ -257,7 +257,8 @@ actor HDHomeRunProbe {
                 if getnameinfo(broadAddr, socklen_t(interface.ifa_addr.pointee.sa_len),
                                &hostname, socklen_t(hostname.count),
                                nil, 0, NI_NUMERICHOST) == 0 {
-                    let address = String(cString: hostname)
+                    let addressBytes = hostname.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }
+                    let address = String(decoding: addressBytes, as: UTF8.self)
                     results.append((name, address))
                 }
             }

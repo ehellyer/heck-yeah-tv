@@ -100,24 +100,43 @@ struct BootSplashView: View {
             
             .onAppear {
                 playBootChimeIfNeeded()
-                startDotAnimation(dots: 3)
+            }
+            
+            .task {
                 if appState.isFirstLaunch {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                        withAnimation(.easeIn(duration: 0.8)) {
-                            showFirstLaunchTip = true
-                        }
-                    }
+                    await showFirstLaunchTip()
                 }
+            }
+            
+            .task {
+                await runDotAnimation(dots: 3)
             }
         }
     }
     
-    private func startDotAnimation(dots: Int) {
+    /// Cycles the ellipsis until the view disappears. SwiftUI cancels the `.task` on disappear, which makes `Task.sleep` throw and ends the loop.
+    private func runDotAnimation(dots: Int) async {
         let maxDotCount = dots + 1
-        Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
+        while true {
+            do {
+                try await Task.sleep(for: .milliseconds(500))
+            } catch {
+                return   // Cancelled: the view went away.
+            }
             withAnimation {
                 dotCount = (dotCount + 1) % maxDotCount
             }
+        }
+    }
+    
+    private func showFirstLaunchTip() async {
+        do {
+            try await Task.sleep(for: .milliseconds(800))
+            withAnimation {
+                showFirstLaunchTip = true
+            }
+        } catch {
+            return   // Cancelled: the view went away.
         }
     }
     

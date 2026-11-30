@@ -8,6 +8,7 @@
 
 import SwiftUI
 
+@MainActor
 struct AppStyle {
     
     static var cornerRadius: CGFloat {
@@ -20,7 +21,7 @@ struct AppStyle {
     static let rowHeight : CGFloat = 70
 #endif
     
-    
+    @MainActor
     struct BootSplashScreen {
 #if os(tvOS)
         static let titleFontSize: CGFloat =  120
@@ -42,6 +43,7 @@ struct AppStyle {
         
     }
     
+    @MainActor
     struct FavoritesView {
 #if os(tvOS)
         static let width: CGFloat = 100
@@ -58,7 +60,7 @@ struct AppStyle {
 #endif
     }
     
-    
+    @MainActor
     struct ChannelView {
 #if os(tvOS)
         static let minWidth: CGFloat = 420
@@ -79,6 +81,7 @@ struct AppStyle {
 #endif
     }
     
+    @MainActor
     struct ProgramView {
 #if os(tvOS)
         static let internalHorizontalPadding: CGFloat = 15
@@ -95,6 +98,7 @@ struct AppStyle {
 #endif
     }
 
+    @MainActor
     struct ProgramCarousel {
 #if os(tvOS)
         static let channelNameBottomPadding: CGFloat = 40
@@ -103,6 +107,7 @@ struct AppStyle {
 #endif
     }
     
+    @MainActor
     struct GuideView {
 #if os(tvOS)
         static let programSpacing: CGFloat = 35
@@ -140,6 +145,7 @@ struct AppStyle {
         }
     }
     
+    @MainActor
     struct Fonts {
         
         static let programViewFont: Font = {

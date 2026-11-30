@@ -7,7 +7,8 @@
 //
 
 import SwiftUI
-import Hellfire
+// Hellfire is currently not Swift 6 ready.
+@preconcurrency import Hellfire
 
 /// The AttachmentController: Responsible for using a URL to wrangle all those pixels from the internet.
 ///

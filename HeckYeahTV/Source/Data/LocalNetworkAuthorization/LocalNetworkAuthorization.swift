@@ -51,6 +51,7 @@ enum LocalNetworkAuthorizationStatus: Int {
 /// let status = await manager.requestAuthorization()
 /// ```
 @Observable
+@MainActor
 final class LocalNetworkAuthorization {
     
     /// The current authorization status. Updated after `requestAuthorization()` completes.

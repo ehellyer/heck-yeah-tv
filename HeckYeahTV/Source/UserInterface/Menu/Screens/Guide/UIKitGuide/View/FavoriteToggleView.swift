@@ -8,7 +8,6 @@
 
 import UIKit
 
-@MainActor
 class FavoriteToggleView: UIView {
     
     //MARK: - UIView Overrides
@@ -163,7 +162,7 @@ class FavoriteToggleView: UIView {
 
 //MARK: - tvOS Focus overrides
 
-extension FavoriteToggleView: @MainActor FocusTargetView {
+extension FavoriteToggleView: FocusTargetView {
     
     override var preferredFocusEnvironments: [UIFocusEnvironment] {
         return [self]

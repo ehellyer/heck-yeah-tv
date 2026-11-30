@@ -317,7 +317,8 @@ struct Heck_Yeah_TVApp: App {
             swiftDataController.cleanupOldRecentlyViewedChannels(maxCount: 0)
         }
         
-        appState.isFirstLaunch = false
+        // Record this install so the next launch isn't treated as a first launch.
+        UserDefaults.markFirstLaunchComplete()
         
         // Always dismiss channel programs carousel
         appState.showProgramDetailCarousel = nil

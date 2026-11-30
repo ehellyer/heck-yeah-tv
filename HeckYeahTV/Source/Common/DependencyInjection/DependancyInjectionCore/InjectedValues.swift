@@ -10,6 +10,7 @@
 
 import Foundation
 
+@MainActor
 struct InjectedValues {
     
     /// This is only used as an access to the computed properties with extensions of `InjectedValues`.

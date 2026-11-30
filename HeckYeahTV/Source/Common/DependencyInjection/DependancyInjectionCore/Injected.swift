@@ -10,6 +10,7 @@
 
 import Foundation
 
+@MainActor
 @propertyWrapper
 struct Injected<T> {
     

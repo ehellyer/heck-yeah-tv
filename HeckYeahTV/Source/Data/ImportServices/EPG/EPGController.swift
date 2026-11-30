@@ -7,7 +7,8 @@
 //
 
 import Foundation
-import Hellfire
+// Hellfire is currently not Swift 6 ready.
+@preconcurrency import Hellfire
 
 enum EPGControllerError: LocalizedError {
     case invalidURL

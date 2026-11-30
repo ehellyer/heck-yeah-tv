@@ -16,7 +16,6 @@ final class SwiftDataStack: SwiftDataStackProvider {
     /// Private init due to shared singleton instance.
     private init() {
         do {
-            let appState: AppStateProvider = InjectedValues[\.sharedAppState]
             var _rootURL = AppKeys.Application.appFileStoreRootURL
             _rootURL.append(component: "ChannelData")
             try FileManager.default.createDirectory(atPath: _rootURL.path, withIntermediateDirectories: true)
@@ -36,9 +35,7 @@ final class SwiftDataStack: SwiftDataStackProvider {
             // Dev mode: Nuke the store if it's from "yesterday's schema."
             // Because writing migration code for every little tweak during v1.0 development is nobody's idea of fun.
             // Once we ship, we'll play by the rules. Until then? Scorched earth policy. 🔥
-            // -----
-            // For dev time app reset purposes, we will delete the DB if the app isFirstLaunch == true.
-            if appState.isFirstLaunch || Self.isLegacyStore(at: _storeURL) {
+            if Self.isLegacyStore(at: _storeURL) {
                 logWarning("Detected legacy store. Deleting and recreating with versioned schema...")
                 try Self.deletePersistentStore(at: _storeURL)
                 logWarning("Legacy store deleted successfully.")

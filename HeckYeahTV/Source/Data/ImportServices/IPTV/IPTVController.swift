@@ -7,7 +7,8 @@
 //
 
 import Foundation
-import Hellfire
+// Hellfire is currently not Swift 6 ready.
+@preconcurrency import Hellfire
 
 /// Source API:  [https://github.com/iptv-org/api](https://github.com/iptv-org/api)
 actor IPTVController {
@@ -34,7 +35,7 @@ actor IPTVController {
         return jsonObject
     }
 
-    protocol AnyLoadSpec {
+    protocol AnyLoadSpec: Sendable {
         var endpoint: IPTVDataSources.Endpoint { get }
         func load(into controller: isolated IPTVController) async throws -> Int
     }
@@ -42,14 +43,14 @@ actor IPTVController {
     private struct LoadSpec<T: JSONSerializable>: AnyLoadSpec {
         
         init(_ endpoint: IPTVDataSources.Endpoint,
-             setter: @escaping (isolated IPTVController, [T]) -> Void) {
+             setter: @escaping @Sendable (isolated IPTVController, [T]) -> Void) {
             self.endpoint = endpoint
             self.url = endpoint.url
             self.setter = setter
         }
         
         private let url: URL
-        private let setter: (isolated IPTVController, [T]) -> Void
+        private let setter: @Sendable (isolated IPTVController, [T]) -> Void
         
         let endpoint: IPTVDataSources.Endpoint
         
@@ -123,7 +124,7 @@ actor IPTVController {
                 }
             }
             
-            // Aggregate results on the main actor (this method is @MainActor)
+            // Aggregate results on the actor
             for await (importStage, result) in group {
                 switch result {
                     case .success(let count):

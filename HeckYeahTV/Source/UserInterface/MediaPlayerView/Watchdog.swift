@@ -50,7 +50,7 @@ actor Watchdog {
     ///     return isStillTryingToPlay  // Keep watching if VLC is still struggling
     /// }
     /// ```
-    func start(action: @escaping () async -> Bool) {
+    func start(action: @escaping @Sendable () async -> Bool) {
         task?.cancel()
         task = Task(name: "heckyeahtv-playback-watchdog-task") { [weak self] in
             logDebug("Playback watchdog 🐕 - monitoring started.")
