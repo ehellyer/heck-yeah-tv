@@ -157,7 +157,7 @@ extension SwiftDataStack {
         let id = uuidFromBlob(pointer: blobPointer, byteCount: byteCount)
         let dbSchemaVersion = String(cString: sqlite3_column_text(statement, 1))
 
-        let verificationUUID = UUID(uuidString: "7780fba9-3e48-484a-a1b3-079d062b9829")! // Our secret handshake with the database.
+        let verificationUUID = swiftDataSchemaVersionPK // Our secret handshake with the database.
         let isDevBuildVersion = currentSchemaVersion < dbSchemaVersion //This logic is deleting DB when code schema is prior to DB schema.  (DB schema was rolled back in code, delete db. Don't ask questions)
 
         let isLegacyStore = (id != verificationUUID || isDevBuildVersion)

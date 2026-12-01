@@ -51,6 +51,8 @@ let humanDebounceNanoseconds: UInt64 = 200_000_000 //0.2 seconds
 /// Dev note: Keep this above ~4s.  After fast scrolling the guide, focus takes over 1s to return to the visible rows.
 let menuAutoDismissNanoseconds: UInt64 = 15_000_000_000 //15 seconds
 
+/// A GUID that is used as the PK to look up the schema version of the SwiftData schema.
+let swiftDataSchemaVersionPK = UUID(uuidString: "7780fba9-3e48-484a-a1b3-079d062b9829")!
 
 @main
 struct Heck_Yeah_TVApp: App {
