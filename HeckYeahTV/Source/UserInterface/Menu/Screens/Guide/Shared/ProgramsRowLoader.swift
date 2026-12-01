@@ -16,6 +16,7 @@ final class ProgramsRowLoader: ObservableObject {
     private var task: Task<Void, Never>?
     private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
     
+    /// A finished program load, tagged with the channel ID it was for, so a reused cell can ignore results meant for its past life.
     struct ProgramsResult {
         let channelId: ChannelId
         let programs: [ChannelProgram]
@@ -38,6 +39,8 @@ final class ProgramsRowLoader: ObservableObject {
                 let programs = swiftDataController.channelPrograms(for: channelId)
                 try Task.checkCancellation()
                 self.programResult = ProgramsResult(channelId: channelId, programs: programs)
+            } catch is CancellationError {
+                // Cancelled: keep the last result.
             } catch {
                 self.programResult = nil
             }

@@ -17,7 +17,7 @@ struct ChannelViewLoader: View {
     @StateObject private var loader = ChannelRowLoader()
     
     var body: some View {
-        let channel = loader.channel
+        let channel = loader.channelResult?.channel
         ChannelView(channel: channel,
                     hideFavoritesView: hideFavoritesView)
             .modifier(RedactedIfNeeded(type: channel))

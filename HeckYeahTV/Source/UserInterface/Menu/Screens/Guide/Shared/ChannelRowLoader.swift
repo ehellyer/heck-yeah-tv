@@ -11,10 +11,17 @@ import SwiftData
 
 @MainActor
 final class ChannelRowLoader: ObservableObject {
-    @Published var channel: Channel?
+    @Published var channelResult: ChannelResult?
     
     private var task: Task<Void, Never>?
     private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
+    
+    /// A finished lookup, tagged with the channel ID it was for, so a reused cell can ignore results meant for its past life.
+    /// A `nil` channel means the lookup came back empty.
+    struct ChannelResult {
+        let channelId: ChannelId
+        let channel: Channel?
+    }
     
     func cancel() {
         task?.cancel()
@@ -32,9 +39,11 @@ final class ChannelRowLoader: ObservableObject {
                 }
                 let channel = swiftDataController.channel(for: channelId)
                 try Task.checkCancellation()
-                self.channel = channel
+                self.channelResult = ChannelResult(channelId: channelId, channel: channel)
+            } catch is CancellationError {
+                // Cancelled: keep the last result.
             } catch {
-                self.channel = nil
+                self.channelResult = nil
             }
         }
     }

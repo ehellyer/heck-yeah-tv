@@ -163,7 +163,7 @@ protocol ChannelManageable {
     ///
     /// - Parameter maxCount: The maximum number of recently viewed entries to keep.
     ///                      Anything older than this threshold gets deleted without mercy.
-    ///                      `0` clears the whole history.
+    ///                      `0` clears the whole history (negative values count as `0`).
     func cleanupOldRecentlyViewedChannels(maxCount: Int)
     
     /// Links a provider to a bundle. Does nothing if they're already linked.

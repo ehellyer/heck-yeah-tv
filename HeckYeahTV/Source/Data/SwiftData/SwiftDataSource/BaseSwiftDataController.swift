@@ -347,24 +347,26 @@ class BaseSwiftDataController: SwiftDataProvider {
     }
     
     func cleanupOldRecentlyViewedChannels(maxCount: Int = 5000) {
+        // A negative cap means "keep nothing", same as 0.  (Never hand SwiftData a negative fetchOffset.)
+        let maxCount = max(0, maxCount)
         do {
-            // Fetch all entries sorted by viewedAt.
-            let fetchDescriptor = RecentlyViewedChannelPredicate().fetchDescriptorDefaultSort()
-            let recentlyViewedChannels = try viewContext.fetch(fetchDescriptor)
-            let entryCount = recentlyViewedChannels.count
+            // Count only (no models loaded).  Order doesn't matter for a count, so the unsorted descriptor is used.
+            let predicate = RecentlyViewedChannelPredicate()
+            let entryCount = try viewContext.fetchCount(predicate.fetchDescriptor())
             
             guard entryCount > maxCount else {
                 logDebug("There are \(entryCount) RecentlyViewedChannel entries.  We are not at max count, therefore nothing to delete.")
                 return
             }
             
-            for recentlyViewedChannel in recentlyViewedChannels.suffix(from: maxCount) {
-                viewContext.delete(recentlyViewedChannel)
-            }
+            // Newest first: skip the keepers, fetch only the entries past the cap.
+            var fetchDescriptor = predicate.fetchDescriptorDefaultSort()
+            fetchDescriptor.fetchOffset = maxCount
+            let expiredEntries = try viewContext.fetch(fetchDescriptor)
+            expiredEntries.forEach { viewContext.delete($0) }
             
             try viewContext.saveChangesIfNeeded()
-            let deleteCount = entryCount - maxCount
-            logDebug("Cleaned up \(deleteCount) old RecentlyViewedChannel entries.")
+            logDebug("Cleaned up \(expiredEntries.count) old RecentlyViewedChannel entries.")
         } catch {
             logError("Failed to cleanup old RecentlyViewedChannel entries. Error: \(error)")
         }

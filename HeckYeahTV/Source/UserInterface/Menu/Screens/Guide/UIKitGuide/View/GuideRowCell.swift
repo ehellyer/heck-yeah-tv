@@ -73,10 +73,15 @@ class GuideRowCell: UITableViewCell {
     //MARK: - Binding ObservableObject to UIKit
     
     private func bindViewModel() {
-        channelLoader.$channel
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] channel in
-                guard let self, channelId == channel?.id else { return }
+        channelLoader.$channelResult
+            .sink { [weak self] channelResult in
+                guard let self,
+                      let channelResult,
+                      channelId == channelResult.channelId else {
+                    return
+                }
+                // A nil channel here means the lookup came back empty, not that it's still loading.
+                let channel = channelResult.channel
                 self.channel = channel
                 self.channelNameView.configure(with: channel, isPlaying: isPlaying)
                 self.favoriteButtonView.configure(with: channel, isPlaying: isPlaying)
@@ -84,7 +89,6 @@ class GuideRowCell: UITableViewCell {
             .store(in: &cancellableStore)
         
         programsLoader.$programResult
-            .receive(on: DispatchQueue.main)
             .sink { [weak self] programResult in
                 guard let self,
                       let programResult,
@@ -112,10 +116,11 @@ class GuideRowCell: UITableViewCell {
 
     private lazy var emptyProgramView: EmptyProgramView = {
         let _emptyProgramView = EmptyProgramView(frame: CGRect.zero)
-        programsMaskView.configureChildView(_emptyProgramView, withInset: UIEdgeInsets(top: 0,
-                                                                                       left: 10,
-                                                                                       bottom: 0,
-                                                                                       right: AppStyle.GuideView.programSpacing))
+        programsMaskView.configureChildView(_emptyProgramView,
+                                            withInset: UIEdgeInsets(top: 0,
+                                                                    left: 10,
+                                                                    bottom: 0,
+                                                                    right: AppStyle.GuideView.programSpacing))
         _emptyProgramView.isHidden = true
         return _emptyProgramView
     }()
