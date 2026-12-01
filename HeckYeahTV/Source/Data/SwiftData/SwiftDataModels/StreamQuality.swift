@@ -12,30 +12,31 @@ import Hellfire
 
 extension SchemaV1 {
     
-    /// Coarse classification of a stream’s video resolution tier.
+    /// A stream's video resolution tier, in buckets broad enough that nobody argues over pixels.
     ///
-    /// This enum is intentionally broad so sources with slightly different pixel dimensions
-    /// can still map to a consistent user-facing quality label.
+    /// Providers report resolution in creative ways ("1080p", "1080i", "720", shrug), so
+    /// `convertToStreamQuality(_:)` sorts them by vertical line count. The `name` extension
+    /// turns a tier into a badge label ("SD", "HD", "4K", "8K").
     enum StreamQuality: JSONSerializable {
         
-        /// **Standard Definition** — typically ≤ 480p (e.g., 640×480).
-        /// Suitable for legacy devices or very limited bandwidth.
+        /// **Standard Definition**: anything under 720 lines, e.g. 480p.
+        /// Fine for the news. Your grandparents' TV called and wants its pixels back.
         case sd
         
-        /// **Full High Definition (1080p)** — usually 1920×1080.
-        /// Common modern baseline; good quality at moderate bitrates.
+        /// **High Definition**: 720 up to (but not including) 2160 lines, so 720p and 1080p both land here.
+        /// The everyday workhorse. Badged as "HD" because "FHD" sounds like a sneeze.
         case fhd
         
-        /// **Ultra High Definition (4K)** — approximately 3840×2160.
-        /// Higher clarity; requires capable decoder and higher bandwidth.
+        /// **Ultra HD 4K**: 2160 up to (but not including) 4320 lines, roughly 3840×2160.
+        /// Sharp enough to count the referee's nose hairs, if you have the bandwidth.
         case uhd4k
         
-        /// **Ultra High Definition (8K)** — approximately 7680×4320.
-        /// Rare in the wild; extremely demanding on bandwidth/decoding.
+        /// **Ultra HD 8K**: 4320 lines and up, roughly 7680×4320.
+        /// Rarely seen in the wild. Assume it will eat your bandwidth and your decoder.
         case uhd8k
         
-        /// Quality not reported or cannot be inferred from the source metadata.
-        /// Use as a safe fallback when the provider omits resolution details.
+        /// The provider didn't say, or said something we couldn't parse.
+        /// Shows no badge. We'd rather say nothing than guess wrong.
         case unknown
         
     }

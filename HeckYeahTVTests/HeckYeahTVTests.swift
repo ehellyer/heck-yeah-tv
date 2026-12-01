@@ -103,3 +103,43 @@ struct HeckYeahTVTests {
     }
     
 }
+
+@Suite("StreamQuality parsing")
+struct StreamQualityParsingTests {
+    
+    @Test("Line counts land in the right tier", arguments: [
+        ("480i", StreamQuality.sd),
+        ("576i", .sd),
+        (" 720p", .fhd),
+        ("720p", .fhd),
+        ("1080i", .fhd),
+        ("2160p", .uhd4k),
+        ("4320p", .uhd8k),
+    ])
+    func lineCounts(format: String, expected: StreamQuality) {
+        #expect(StreamQuality.convertToStreamQuality(format) == expected)
+    }
+    
+    @Test("Frame rates after the line count are ignored", arguments: [
+        ("1080p60", StreamQuality.fhd),
+        ("2160p50", .uhd4k),
+    ])
+    func frameRatesIgnored(format: String, expected: StreamQuality) {
+        #expect(StreamQuality.convertToStreamQuality(format) == expected)
+    }
+    
+    @Test("Marketing names are recognized regardless of case", arguments: [
+        ("4K", StreamQuality.uhd4k),
+        ("4k", .uhd4k),
+        ("8K", .uhd8k),
+        ("8k", .uhd8k),
+    ])
+    func marketingNames(format: String, expected: StreamQuality) {
+        #expect(StreamQuality.convertToStreamQuality(format) == expected)
+    }
+    
+    @Test("Unparseable or missing formats are unknown", arguments: ["HD", "", "p1080"] as [String?] + [nil])
+    func unknownFormats(format: String?) {
+        #expect(StreamQuality.convertToStreamQuality(format) == .unknown)
+    }
+}
