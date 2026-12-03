@@ -104,6 +104,51 @@ struct HeckYeahTVTests {
     
 }
 
+@Suite("Mock channel program date shifting")
+@MainActor
+struct MockChannelProgramShiftTests {
+
+    /// Loads the bundled mock programs the same way MockSwiftDataStack does.
+    private func loadMockChannelPrograms() throws -> [ChannelProgram] {
+        let url = try #require(Bundle.main.url(forResource: "MockChannelPrograms", withExtension: "json"))
+        let data = try Data(contentsOf: url)
+        return try [ChannelProgram].initialize(jsonData: data)
+    }
+
+    @Test("Earliest program moves to today at the same wall-clock time; offsets and durations are preserved")
+    func shiftsMockProgramsToToday() throws {
+        let calendar = Calendar.current
+        let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 3, hour: 15, minute: 42)))
+
+        let programs = try loadMockChannelPrograms()
+        try #require(programs.isEmpty == false)
+
+        // Capture originals before shifting.  ChannelProgram is a class, so the shift mutates these same instances.
+        let originalMinStart = try #require(programs.map(\.startTime).min())
+        let originals: [ChannelProgramId: (start: Date, end: Date)] = Dictionary(
+            programs.map { ($0.id, (start: $0.startTime, end: $0.endTime)) },
+            uniquingKeysWith: { first, _ in first }
+        )
+
+        MockSwiftDataStack.shiftProgramsToToday(programs, now: now)
+
+        // The earliest start is now on today's date with the same time of day.
+        let newMinStart = try #require(programs.map(\.startTime).min())
+        #expect(newMinStart != originalMinStart)
+        #expect(calendar.isDate(newMinStart, inSameDayAs: now))
+        let originalTime = calendar.dateComponents([.hour, .minute, .second], from: originalMinStart)
+        let newTime = calendar.dateComponents([.hour, .minute, .second], from: newMinStart)
+        #expect(newTime == originalTime)
+
+        // Every program keeps its offset from the earliest start and its duration.
+        for program in programs {
+            let original = try #require(originals[program.id])
+            #expect(program.startTime.timeIntervalSince(newMinStart) == original.start.timeIntervalSince(originalMinStart))
+            #expect(program.endTime.timeIntervalSince(program.startTime) == original.end.timeIntervalSince(original.start))
+        }
+    }
+}
+
 @Suite("StreamQuality parsing")
 struct StreamQualityParsingTests {
     

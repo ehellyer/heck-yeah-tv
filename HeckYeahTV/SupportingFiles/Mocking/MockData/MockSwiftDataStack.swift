@@ -65,6 +65,28 @@ final class MockSwiftDataStack: SwiftDataStackProvider {
         }
     }
     
+    /// Moves the mock programs so the guide always shows "today".
+    ///
+    /// The earliest start time is moved to today's date at the same local time of day, and every program is shifted by that same number of seconds.
+    /// Each program keeps its duration and its position relative to the other programs.  The programs are updated in place.
+    static func shiftProgramsToToday(_ programs: [ChannelProgram], now: Date = .now) {
+        guard let minStartTime = programs.map(\.startTime).min() else { return }
+
+        let calendar = Calendar.current
+        let time = calendar.dateComponents([.hour, .minute, .second], from: minStartTime)
+        guard let minStartTimeToday = calendar.date(bySettingHour: time.hour ?? 0,
+                                                    minute: time.minute ?? 0,
+                                                    second: time.second ?? 0,
+                                                    of: now) else { return }
+        let startDelta = minStartTimeToday.timeIntervalSince(minStartTime)
+
+        for program in programs {
+            let duration = program.endTime.timeIntervalSince(program.startTime)
+            program.startTime = program.startTime.addingTimeInterval(startDelta)
+            program.endTime = program.startTime.addingTimeInterval(duration)
+        }
+    }
+
     private func loadMockData() {
         do {
             logDebug("MockDataPersistence Init starting...  (‼️ Memory Storage Only ‼️)")
@@ -94,6 +116,7 @@ final class MockSwiftDataStack: SwiftDataStackProvider {
             logDebug("\(mockChannels.count) channels loaded")
 
             let mockChannelPrograms: [ChannelProgram] = try loadMockDataFromFile(fileName: "MockChannelPrograms", ext: "json")
+            Self.shiftProgramsToToday(mockChannelPrograms)
             mockChannelPrograms.forEach(viewContext.insert)
             logDebug("\(mockChannelPrograms.count) channel programs loaded")
             
