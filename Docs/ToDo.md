@@ -1,12 +1,34 @@
-# Post Check-in Tasks
+# ToDo / Bug List
 
 Bugs and follow-ups found while working on a feature but outside its scope. Each is fixed on its own branch after the feature lands, unless it starts to affect that feature.
 
-## Found during `feature/tvos-sidebar-navigation` (2026-12-02)
+Bugs are numbered `B#` and to-dos `T#`. Check an item off here when it's fixed, and keep the details below until it's merged.
 
-### 1. Analytics: `channel_viewed` always reports `source: "guide"`
+## Summary
 
-- [ ] Fix
+### Bugs
+
+- [ ] **B1** Analytics: `channel_viewed` always reports `source: "guide"`
+- [ ] **B2** Analytics: Settings `screen_viewed` fires 2–3 times per visit
+- [ ] **B3** Player: SwiftVLC briefly loads the IPTV URL when switching from a tuner channel to IPTV
+- [ ] **B4** Guide: focus assert on `GuideRowCell` when focus is restored by code
+- [ ] **B5** Analytics: `screen_viewed("Player")` is noisy
+- [ ] **B6** Recents: unfavoriting a channel leaves its row behind, and two channels share one row
+- [ ] **B7** Menu: swiping all the way left opens the sidebar from screens below a section's root
+
+### To-dos
+
+- [ ] **T1** Visual polish seen in the tvOS simulator
+- [ ] **T2** Analytics: events missing on some platforms
+- [ ] **T3** Analytics: events defined but never logged
+
+---
+
+## Bugs
+
+### B1. Analytics: `channel_viewed` always reports `source: "guide"`
+
+*Found during `feature/tvos-sidebar-navigation` (2026-12-02).*
 
 **Problem:** Every `channel_viewed` event says the channel came from the Guide, wherever it was picked. A channel selected in Recents is logged as `"source": "guide"`.
 
@@ -23,9 +45,9 @@ analytics.log(.channelViewed(channelId: channel.id, channelName: channel.title, 
 
 **Note:** `recent_channel_selected` was deleted because `channel_viewed` with `source: "recents"` covers it, so fixing the source is now the only way Recents selections get counted. The first-launch default channel pick also logs `channel_viewed`; decide whether it should.
 
-### 2. Analytics: Settings `screen_viewed` fires 2–3 times per visit
+### B2. Analytics: Settings `screen_viewed` fires 2–3 times per visit
 
-- [ ] Fix
+*Found during `feature/tvos-sidebar-navigation` (2026-12-02).*
 
 **Problem:** One visit to Settings logs `screen_viewed` with `screen_name: "Settings"` two or three times, which inflates screen-view counts.
 
@@ -41,9 +63,9 @@ analytics.log(.channelViewed(channelId: channel.id, channelName: channel.title, 
 
 **Suspected cause:** `trackScreen` probably logs from `onAppear`, which runs again while the TabView sets up the tab and again after popping back from a Settings detail screen. Decide what counts as one visit. Check iOS and macOS too.
 
-### 3. Player: SwiftVLC briefly loads the IPTV URL when switching from a tuner channel to IPTV
+### B3. Player: SwiftVLC briefly loads the IPTV URL when switching from a tuner channel to IPTV
 
-- [ ] Fix
+*Found during `feature/tvos-sidebar-navigation` (2026-12-02).*
 
 **Problem:** When switching from an HDHomeRun channel (VLC) to an IPTV channel (AVPlayer), the VLC view is still on screen and starts loading the new IPTV URL. It gets TLS errors and then stops, while `UnifiedPlayerView` swaps in `AVPlayerView`. Playback ends up correct, but the two players race and VLC opens a connection it doesn't need.
 
@@ -60,9 +82,9 @@ analytics.log(.channelViewed(channelId: channel.id, channelName: channel.title, 
 
 **Suspected cause:** `VLCPlayerView` and `SwiftVLCPlayerView` watch `swiftDataController.selectedChannel` themselves. VLC reacts in the same update where `UnifiedPlayerView.usesAVPlayer(for:)` picks AVPlayer, so it starts loading before it's removed. The playback watchdog also starts and stops in this window. Related to the AVPlayer-first IPTV work (commit 52a6368).
 
-### 4. Guide: focus assert on `GuideRowCell` when focus is restored by code
+### B4. Guide: focus assert on `GuideRowCell` when focus is restored by code
 
-- [ ] Fix
+*Found during `feature/tvos-sidebar-navigation` (2026-12-02).*
 
 **Problem:** Whenever the guide moves focus by code, UIKit logs this two or three times:
 
@@ -76,9 +98,45 @@ It happens when the program carousel closes and focus returns to its program cel
 
 **Note:** this may be what causes the guide to scroll about 90 pt when focus is restored (see the sidebar notes on `feature/tvos-sidebar-navigation`).
 
-### 5. Visual polish seen in the tvOS simulator
+### B5. Analytics: `screen_viewed("Player")` is noisy
 
-- [ ] Review
+*Found in the analytics audit (2026-12-03).*
+
+**Problem:** `.trackScreen("Player")` is on `VLCPlayerView` and `AVPlayerView`, so it fires every time the player view is created. That includes every channel change and every AVPlayer ↔ VLC swap, so it isn't really a screen view.
+
+**Idea:** Log the "Player" screen view when the user returns to full-screen TV (the menu closes), or remove it and rely on the playback events in T3.
+
+### B6. Recents: unfavoriting a channel leaves its row behind, and two channels share one row
+
+*Reported 2026-12-03.*
+
+**Problem:** On the Recently Viewed screen, toggling `isFavorite` off on a channel leaves that row on screen, and the row below slides up into its place, so two channels end up drawn on the same row. Toggling `isFavorite` again brings the unfavorited channel back.
+
+**Where:** `RecentsView.swift`. Rows are a `ForEach(recentChannelIds, id: \.self)` of `ChannelViewLoader` in a `LazyVStack`, and the list comes from a `@Query` on `RecentlyViewedChannel`.
+
+**To check first:** `RecentsView` passes `hideFavoritesView: true`, so the favorite star shouldn't show on Recents at all. Confirm which platform and control toggles it. `ChannelViewLoader` and `ChannelView` take `hideFavoritesView` as `@State var`, which only uses the first value passed in.
+
+**Suspected cause:** Changing `isFavorite` saves the model, which re-runs the `@Query` and `onChange(of: recentChannelIds)` (that scrolls and moves focus). Recents shouldn't filter by favorite at all, so either the list briefly changes and the `LazyVStack` gets its layout wrong, or a row's identity changes while its old view stays on screen.
+
+### B7. Menu: swiping all the way left opens the sidebar from screens below a section's root
+
+*Reported 2026-12-03.*
+
+**Problem:** On a screen one level below a section's root, such as Settings → Bundle Edit, swiping all the way left expands the menu sidebar.
+
+**Rule:** Swiping all the way left should only reach the sidebar when the selected section is showing its root view. (Back already follows this rule: on a pushed Settings screen it pops instead.)
+
+**Where:** `MenuTabView.expandSidebarWhenLeftMovementFails()` (`MenuTabView.swift`, ~line 143) opens the sidebar on any `UIFocusSystem.movementDidFailNotification` heading left. Its only exception is the program carousel. It doesn't know whether Settings' `navigationPath` (owned by `SettingsContainerView`) is empty.
+
+**Idea:** Let sections report whether they're at their root, for example a flag on `MenuSidebarModel` that `SettingsContainerView` updates from `navigationPath`, and check it in the guard.
+
+---
+
+## To-dos
+
+### T1. Visual polish seen in the tvOS simulator
+
+*Found during `feature/tvos-sidebar-navigation` (2026-12-02).*
 
 - Titles of pushed Settings screens ("Channel Bundle", "Tuner Details") are dim grey over the video and hard to read.
 - On the Tuner Details row, the green "Online" status is hard to read when the row is focused (white background).
@@ -87,25 +145,23 @@ It happens when the program carousel closes and focus returns to its program cel
 - Settings shows both the menu's section pill ("< Settings") and its own large "Settings" title. Decide whether to keep both.
 - The Settings push/pop logs `[API] cannot add handler to 0 from 0 - dropping` each time. It looks like system noise, but confirm.
 
-## Analytics audit, all platforms (2026-12-03)
+### Analytics audit, all platforms (2026-12-03)
 
 An audit of every `AnalyticsEvent` against its call sites on tvOS, iOS and macOS. Already done on the sidebar branch:
 - Added the missing `favorites_filter_toggled` to the iOS/macOS Favorites only toggle (`MenuPickerView`).
 - Deleted the duplicate events `recents_screen_viewed`, `settings_screen_viewed` and `recent_channel_selected`.
 
-Still to do:
+The rest is T2, T3 and B5.
 
-### 6. Analytics: events missing on some platforms
-
-- [ ] Fix
+### T2. Analytics: events missing on some platforms
 
 - **tvOS Guide screen view:** only the SwiftUI `GuideView` (iOS/macOS) has `.trackScreen("Guide")`. The tvOS guide (`ChannelsContainer` and the UIKit `GuideViewController`) never logs `screen_viewed("Guide")`.
 - **Player controls screen view (iOS/macOS):** `PlayerOverlay`, the Player tab, has no `.trackScreen`.
 - **"Show all channels" (all platforms):** the button on the empty-favorites screen (`NoChannelsFavorites.swift`) sets `showFavoritesOnly = false` without logging `favorites_filter_toggled`.
 
-### 7. Analytics: events defined but never logged
+### T3. Analytics: events defined but never logged
 
-- [ ] Decide and wire up (or delete)
+Decide and wire up (or delete):
 
 - **`channel_favorited` / `channel_unfavorited`:** starring a channel is never logged, and there are two code paths:
   - tvOS: `FavoriteToggleView` calls `swiftDataController.toggleIsFavorite(...)`.
@@ -117,11 +173,3 @@ Still to do:
   - `AVPlayerView`: logs "Playback started", and calls `onPlaybackFailure`.
   - `SwiftVLCPlayerView`: the "Playing" state, and `markUnplayable()`.
   - Decide how VLC fallback and stall recovery should count.
-
-### 8. Analytics: `screen_viewed("Player")` is noisy
-
-- [ ] Fix
-
-**Problem:** `.trackScreen("Player")` is on `VLCPlayerView` and `AVPlayerView`, so it fires every time the player view is created. That includes every channel change and every AVPlayer ↔ VLC swap, so it isn't really a screen view.
-
-**Idea:** Log the "Player" screen view when the user returns to full-screen TV (the menu closes), or remove it and rely on the playback events in #7.
