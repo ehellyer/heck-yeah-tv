@@ -19,10 +19,24 @@ struct MenuActivationView: View {
             .focusable(true, interactions: .activate)
             .contentShape(Rectangle())
             .onTapGesture {
-                
-                withAnimation {
-                    appState.showAppMenu = true
-                }
+                showAppMenu()
             }
+#if os(tvOS)
+            // Back while watching TV opens the menu instead of exiting the app.
+            .onExitCommand {
+                showAppMenu()
+            }
+#endif
+    }
+
+    private func showAppMenu() {#if os(tvOS)
+        // Reopen on Recents if that was the last section, otherwise on the Guide.
+        if appState.selectedTab != .recents {
+            appState.selectedTab = .guide
+        }
+#endif
+        withAnimation {
+            appState.showAppMenu = true
+        }
     }
 }

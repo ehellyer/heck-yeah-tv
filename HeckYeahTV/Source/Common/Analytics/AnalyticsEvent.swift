@@ -54,16 +54,7 @@ enum AnalyticsEvent: Sendable {
     case categoryFilterApplied(categoryId: String, categoryName: String)
     
     // MARK: - Navigation Events
-    
-    /// User viewed the recents screen
-    case recentsScreenViewed(recentCount: Int)
-    
-    /// User selected a channel from recents
-    case recentChannelSelected(channelId: String)
-    
-    /// User viewed settings screen
-    case settingsScreenViewed
-    
+
     /// Screen view for any view
     case screenViewed(screenName: String)
     
@@ -135,9 +126,6 @@ enum AnalyticsEvent: Sendable {
         case .categoryFilterApplied: return "category_filter_applied"
             
         // Navigation Events
-        case .recentsScreenViewed: return "recents_screen_viewed"
-        case .recentChannelSelected: return "recent_channel_selected"
-        case .settingsScreenViewed: return "settings_screen_viewed"
         case .screenViewed: return "screen_viewed"
             
         // Playback Events
@@ -229,15 +217,6 @@ enum AnalyticsEvent: Sendable {
             ]
             
         // Navigation Events
-        case .recentsScreenViewed(let recentCount):
-            return ["recent_count": recentCount]
-            
-        case .recentChannelSelected(let channelId):
-            return ["channel_id": channelId]
-            
-        case .settingsScreenViewed:
-            return [:]
-            
         case .screenViewed(let screenName):
             return ["screen_name": screenName]
             

@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2040" height="1180" viewBox="0 0 2040 1180">
+<defs>
+  <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.14"/></filter>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0f172a"/><stop offset="0.5" stop-color="#1d4ed8"/><stop offset="1" stop-color="#f97316"/>
+  </linearGradient>
+  <style>
+    text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; }
+    .h1 { font-size: 24px; font-weight: 700; fill: #0f172a; }
+    .h2 { font-size: 18px; font-weight: 700; fill: #0f172a; }
+    .sub { font-size: 13px; fill: #64748b; }
+    .step { font-size: 15px; font-weight: 700; fill: #0f172a; }
+    .cap { font-size: 13px; fill: #334155; }
+    .capb { font-size: 13px; fill: #0f172a; font-weight: 700; }
+    .mono { font-family: "SF Mono", Menlo, Monaco, monospace; font-size: 12px; fill: #334155; }
+    .ntitle { font-size: 13px; font-weight: 700; fill: #fff; }
+  </style>
+
+  <symbol id="icPlay" viewBox="0 0 20 20"><path d="M6,4 L16,10 L6,16 Z" fill="currentColor"/></symbol>
+  <symbol id="icGuide" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="16" height="14" rx="3"/><line x1="6" y1="8" x2="14" y2="8"/><line x1="6" y1="12" x2="12" y2="12"/></g></symbol>
+  <symbol id="icClock" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M10,5.5 L10,10 L13,12"/></g></symbol>
+  <symbol id="icGear" viewBox="0 0 20 20"><g fill="none" stroke="currentColor"><circle cx="10" cy="10" r="6.5" stroke-width="3.5" stroke-dasharray="2.6 2.5"/><circle cx="10" cy="10" r="3" stroke-width="2"/></g></symbol>
+  <symbol id="icSidebar" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3.5" width="16" height="13" rx="3"/><line x1="8" y1="3.5" x2="8" y2="16.5"/></g></symbol>
+
+  <symbol id="video" viewBox="0 0 620 349" preserveAspectRatio="xMidYMid slice">
+    <rect width="620" height="349" fill="url(#sky)"/>
+    <circle cx="430" cy="215" r="46" fill="#fde68a" opacity="0.9"/>
+    <path d="M0,260 C120,210 220,250 320,230 C430,205 520,250 620,225 L620,349 L0,349 Z" fill="#14532d"/>
+    <path d="M0,300 C140,270 260,300 380,285 C480,272 560,295 620,285 L620,349 L0,349 Z" fill="#052e16"/>
+  </symbol>
+
+  <symbol id="guide" viewBox="0 0 572 248">
+    <g>
+      <rect width="572" height="56" rx="10" fill="#fff" fill-opacity="0.08"/>
+      <rect x="8" y="8" width="40" height="40" rx="8" fill="#2563eb"/><text x="28" y="33" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">PBS</text>
+      <text x="60" y="25" font-size="13" font-weight="700" fill="#fff">KQED</text><text x="60" y="42" font-size="11" fill="#cbd5e1">9.1</text>
+      <rect x="170" y="8" width="250" height="40" rx="8" fill="#fff" fill-opacity="0.14"/><text x="182" y="25" font-size="12" font-weight="700" fill="#fff">PBS NewsHour</text><text x="182" y="40" font-size="10" fill="#cbd5e1">6:00 – 7:00 PM</text>
+      <rect x="428" y="8" width="136" height="40" rx="8" fill="#fff" fill-opacity="0.07"/><text x="440" y="32" font-size="11" fill="#cbd5e1">Nature</text>
+    </g>
+    <g transform="translate(0,64)">
+      <rect width="572" height="56" rx="10" fill="#fff" fill-opacity="0.08"/>
+      <rect x="8" y="8" width="40" height="40" rx="8" fill="#dc2626"/><text x="28" y="33" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">FOX</text>
+      <text x="60" y="25" font-size="13" font-weight="700" fill="#fff">KTVU</text><text x="60" y="42" font-size="11" fill="#cbd5e1">2.1</text>
+      <rect x="170" y="8" width="250" height="40" rx="8" fill="#fff" fill-opacity="0.14"/><text x="182" y="25" font-size="12" font-weight="700" fill="#fff">The Simpsons</text><text x="182" y="40" font-size="10" fill="#cbd5e1">6:00 – 6:30 PM</text>
+      <rect x="428" y="8" width="136" height="40" rx="8" fill="#fff" fill-opacity="0.07"/><text x="440" y="32" font-size="11" fill="#cbd5e1">Bob's Burgers</text>
+    </g>
+    <g transform="translate(0,128)">
+      <rect width="572" height="56" rx="10" fill="#fff" fill-opacity="0.08"/>
+      <rect x="8" y="8" width="40" height="40" rx="8" fill="#7c3aed"/><text x="28" y="33" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">PL</text>
+      <text x="60" y="25" font-size="13" font-weight="700" fill="#fff">Pluto Movies</text><text x="60" y="42" font-size="11" fill="#cbd5e1">IPTV</text>
+      <rect x="170" y="8" width="250" height="40" rx="8" fill="#fff" fill-opacity="0.14"/><text x="182" y="25" font-size="12" font-weight="700" fill="#fff">Classic Movie Night</text><text x="182" y="40" font-size="10" fill="#cbd5e1">5:30 – 7:30 PM</text>
+      <rect x="428" y="8" width="136" height="40" rx="8" fill="#fff" fill-opacity="0.07"/><text x="440" y="32" font-size="11" fill="#cbd5e1">Westerns</text>
+    </g>
+    <g transform="translate(0,192)">
+      <rect width="572" height="56" rx="10" fill="#fff" fill-opacity="0.08"/>
+      <rect x="8" y="8" width="40" height="40" rx="8" fill="#0891b2"/><text x="28" y="33" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">WX</text>
+      <text x="60" y="25" font-size="13" font-weight="700" fill="#fff">Fox Weather</text><text x="60" y="42" font-size="11" fill="#cbd5e1">IPTV</text>
+      <rect x="170" y="8" width="250" height="40" rx="8" fill="#fff" fill-opacity="0.14"/><text x="182" y="25" font-size="12" font-weight="700" fill="#fff">Live Forecast</text><text x="182" y="40" font-size="10" fill="#cbd5e1">6:00 – 7:00 PM</text>
+      <rect x="428" y="8" width="136" height="40" rx="8" fill="#fff" fill-opacity="0.07"/><text x="440" y="32" font-size="11" fill="#cbd5e1">Weather Now</text>
+    </g>
+  </symbol>
+
+  <!-- Compact guide rows for iPhone -->
+  <symbol id="guideCompact" viewBox="0 0 256 300">
+    <g><rect width="256" height="54" rx="10" fill="#fff" fill-opacity="0.08"/><rect x="7" y="7" width="40" height="40" rx="8" fill="#2563eb"/><text x="27" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">PBS</text><text x="58" y="23" font-size="13" font-weight="700" fill="#fff">KQED 9.1</text><text x="58" y="41" font-size="11" fill="#cbd5e1">PBS NewsHour · 6:00 PM</text></g>
+    <g transform="translate(0,62)"><rect width="256" height="54" rx="10" fill="#fff" fill-opacity="0.08"/><rect x="7" y="7" width="40" height="40" rx="8" fill="#dc2626"/><text x="27" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">FOX</text><text x="58" y="23" font-size="13" font-weight="700" fill="#fff">KTVU 2.1</text><text x="58" y="41" font-size="11" fill="#cbd5e1">The Simpsons · 6:00 PM</text></g>
+    <g transform="translate(0,124)"><rect width="256" height="54" rx="10" fill="#fff" fill-opacity="0.08"/><rect x="7" y="7" width="40" height="40" rx="8" fill="#7c3aed"/><text x="27" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">PL</text><text x="58" y="23" font-size="13" font-weight="700" fill="#fff">Pluto Movies</text><text x="58" y="41" font-size="11" fill="#cbd5e1">Classic Movie Night · 5:30 PM</text></g>
+    <g transform="translate(0,186)"><rect width="256" height="54" rx="10" fill="#fff" fill-opacity="0.08"/><rect x="7" y="7" width="40" height="40" rx="8" fill="#0891b2"/><text x="27" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">WX</text><text x="58" y="23" font-size="13" font-weight="700" fill="#fff">Fox Weather</text><text x="58" y="41" font-size="11" fill="#cbd5e1">Live Forecast · 6:00 PM</text></g>
+    <g transform="translate(0,248)"><rect width="256" height="52" rx="10" fill="#fff" fill-opacity="0.08"/><rect x="7" y="7" width="40" height="40" rx="8" fill="#16a34a"/><text x="27" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">NBC</text><text x="58" y="23" font-size="13" font-weight="700" fill="#fff">KNTV 11.1</text><text x="58" y="41" font-size="11" fill="#cbd5e1">Nightly News · 6:30 PM</text></g>
+  </symbol>
+</defs>
+
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<text x="40" y="48" class="h1">Heck Yeah TV — the same TabView(.sidebarAdaptable) on iPhone, iPad and Mac (mock)</text>
+<text x="40" y="72" class="sub">One TabView declaration; SwiftUI picks the presentation for each platform. It would replace MenuPickerView's toolbar "Menu" picker. The menu stays an overlay / full-screen cover over the live video.</text>
+
+<!-- ============ iPhone ============ -->
+<circle cx="52" cy="108" r="12" fill="#2563eb"/><text x="52" y="113" text-anchor="middle" class="ntitle">1</text>
+<text x="72" y="113" class="step">iPhone: bottom tab bar</text>
+<rect x="40" y="130" width="300" height="620" rx="46" fill="#111114" filter="url(#shadow)"/>
+<svg x="50" y="140" width="280" height="600" viewBox="0 0 280 600">
+  <use href="#video" width="280" height="600"/>
+  <rect width="280" height="600" fill="#000" fill-opacity="0.6"/>
+  <rect x="100" y="10" width="80" height="24" rx="12" fill="#000"/>
+  <text x="30" y="27" font-size="13" font-weight="700" fill="#fff">9:41</text>
+  <text x="140" y="72" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">Guide</text>
+  <rect x="204" y="54" width="62" height="30" rx="15" fill="#fff" fill-opacity="0.18" stroke="#fff" stroke-opacity="0.2"/>
+  <text x="235" y="74" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">Done</text>
+  <use href="#guideCompact" x="12" y="100" width="256" height="300"/>
+  <!-- Floating Liquid Glass tab bar -->
+  <rect x="14" y="524" width="252" height="58" rx="29" fill="#1f2937" fill-opacity="0.85" stroke="#fff" stroke-opacity="0.2"/>
+  <rect x="80" y="529" width="62" height="48" rx="24" fill="#fff" fill-opacity="0.18"/>
+  <g style="color:#e5e7eb"><use href="#icPlay" x="38" y="536" width="20" height="20"/></g><text x="48" y="571" text-anchor="middle" font-size="10" fill="#e5e7eb">Player</text>
+  <g style="color:#60a5fa"><use href="#icGuide" x="101" y="536" width="20" height="20"/></g><text x="111" y="571" text-anchor="middle" font-size="10" font-weight="700" fill="#60a5fa">Guide</text>
+  <g style="color:#e5e7eb"><use href="#icClock" x="164" y="536" width="20" height="20"/></g><text x="174" y="571" text-anchor="middle" font-size="10" fill="#e5e7eb">Recents</text>
+  <g style="color:#e5e7eb"><use href="#icGear" x="222" y="536" width="20" height="20"/></g><text x="232" y="571" text-anchor="middle" font-size="10" fill="#e5e7eb">Settings</text>
+</svg>
+<text x="40" y="778" class="capb">iOS shows a bottom tab bar</text>
+<text x="40" y="798" class="cap">Replaces the toolbar "Menu" picker. "Done"</text>
+<text x="40" y="816" class="cap">still closes the full-screen cover. The Player</text>
+<text x="40" y="834" class="cap">tab stays (iOS and macOS only).</text>
+
+<!-- ============ iPad ============ -->
+<circle cx="412" cy="108" r="12" fill="#7c3aed"/><text x="412" y="113" text-anchor="middle" class="ntitle">2</text>
+<text x="432" y="113" class="step">iPad: sidebar ⇄ top tab bar (people can switch)</text>
+<rect x="400" y="130" width="760" height="540" rx="32" fill="#111114" filter="url(#shadow)"/>
+<svg x="412" y="142" width="736" height="516" viewBox="0 0 736 516">
+  <use href="#video" width="736" height="516"/>
+  <rect width="736" height="516" fill="#000" fill-opacity="0.55"/>
+  <rect x="12" y="12" width="212" height="492" rx="22" fill="#1f2937" fill-opacity="0.86" stroke="#fff" stroke-opacity="0.18"/>
+  <g style="color:#e5e7eb"><use href="#icSidebar" x="28" y="26" width="22" height="22"/></g>
+  <text x="28" y="80" font-size="20" font-weight="700" fill="#fff">Heck Yeah TV</text>
+  <g style="color:#e5e7eb"><use href="#icPlay" x="30" y="104" width="20" height="20"/></g><text x="60" y="119" font-size="15" fill="#e5e7eb">Player</text>
+  <rect x="20" y="138" width="196" height="40" rx="12" fill="#2563eb" fill-opacity="0.85"/>
+  <g style="color:#fff"><use href="#icGuide" x="30" y="148" width="20" height="20"/></g><text x="60" y="163" font-size="15" font-weight="700" fill="#fff">Guide</text>
+  <g style="color:#e5e7eb"><use href="#icClock" x="30" y="192" width="20" height="20"/></g><text x="60" y="207" font-size="15" fill="#e5e7eb">Recents</text>
+  <g style="color:#e5e7eb"><use href="#icGear" x="30" y="236" width="20" height="20"/></g><text x="60" y="251" font-size="15" fill="#e5e7eb">Settings</text>
+  <text x="248" y="64" font-size="26" font-weight="700" fill="#fff">Guide</text>
+  <rect x="650" y="26" width="70" height="32" rx="16" fill="#fff" fill-opacity="0.18" stroke="#fff" stroke-opacity="0.2"/>
+  <text x="685" y="47" text-anchor="middle" font-size="14" font-weight="600" fill="#fff">Done</text>
+  <use href="#guide" x="248" y="88" width="472" height="205"/>
+</svg>
+<!-- iPad top tab bar variant -->
+<text x="400" y="700" class="capb">Same screen with the sidebar collapsed to the top tab bar:</text>
+<rect x="400" y="712" width="760" height="56" rx="14" fill="#1e293b"/>
+<g style="color:#e5e7eb"><use href="#icSidebar" x="420" y="728" width="24" height="24"/></g>
+<rect x="602" y="720" width="356" height="40" rx="20" fill="#334155" stroke="#fff" stroke-opacity="0.15"/>
+<text x="650" y="745" text-anchor="middle" font-size="14" fill="#e5e7eb">Player</text>
+<rect x="698" y="724" width="80" height="32" rx="16" fill="#fff" fill-opacity="0.2"/>
+<text x="738" y="745" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Guide</text>
+<text x="826" y="745" text-anchor="middle" font-size="14" fill="#e5e7eb">Recents</text>
+<text x="912" y="745" text-anchor="middle" font-size="14" fill="#e5e7eb">Settings</text>
+<text x="400" y="796" class="cap">A floating top tab bar that can turn into a sidebar. Compact width (Slide Over, narrow split view) falls back to the iPhone bottom bar.</text>
+
+<!-- ============ Mac ============ -->
+<circle cx="1232" cy="108" r="12" fill="#0891b2"/><text x="1232" y="113" text-anchor="middle" class="ntitle">3</text>
+<text x="1252" y="113" class="step">macOS: always a sidebar</text>
+<g filter="url(#shadow)"><rect x="1220" y="130" width="780" height="520" rx="14" fill="#111114"/></g>
+<svg x="1220" y="130" width="780" height="520" viewBox="0 0 780 520">
+  <use href="#video" width="780" height="520"/>
+  <rect width="780" height="520" fill="#000" fill-opacity="0.55"/>
+  <rect x="8" y="8" width="204" height="504" rx="12" fill="#1f2937" fill-opacity="0.86" stroke="#fff" stroke-opacity="0.15"/>
+  <circle cx="26" cy="26" r="6" fill="#ff5f57"/><circle cx="46" cy="26" r="6" fill="#febc2e"/><circle cx="66" cy="26" r="6" fill="#28c840"/>
+  <g style="color:#94a3b8"><use href="#icSidebar" x="182" y="17" width="18" height="18"/></g>
+  <text x="22" y="64" font-size="11" font-weight="700" fill="#94a3b8">HECK YEAH TV</text>
+  <g style="color:#e5e7eb"><use href="#icPlay" x="24" y="76" width="16" height="16"/></g><text x="48" y="89" font-size="13" fill="#e5e7eb">Player</text>
+  <rect x="16" y="100" width="188" height="28" rx="7" fill="#fff" fill-opacity="0.18"/>
+  <g style="color:#60a5fa"><use href="#icGuide" x="24" y="106" width="16" height="16"/></g><text x="48" y="119" font-size="13" font-weight="600" fill="#fff">Guide</text>
+  <g style="color:#e5e7eb"><use href="#icClock" x="24" y="136" width="16" height="16"/></g><text x="48" y="149" font-size="13" fill="#e5e7eb">Recents</text>
+  <g style="color:#e5e7eb"><use href="#icGear" x="24" y="166" width="16" height="16"/></g><text x="48" y="179" font-size="13" fill="#e5e7eb">Settings</text>
+  <text x="236" y="32" font-size="15" font-weight="700" fill="#fff">Guide</text>
+  <rect x="700" y="14" width="64" height="26" rx="13" fill="#fff" fill-opacity="0.18" stroke="#fff" stroke-opacity="0.2"/>
+  <text x="732" y="32" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">Done</text>
+  <use href="#guide" x="236" y="64" width="528" height="229"/>
+</svg>
+<text x="1220" y="678" class="capb">macOS always shows a sidebar</text>
+<text x="1220" y="698" class="cap">The sidebar toggle hides and shows it. Esc fires onExitCommand on macOS too, so Esc (or Done)</text>
+<text x="1220" y="716" class="cap">closes the menu and goes back to the video, like Back on tvOS.</text>
+
+<!-- ============ Summary ============ -->
+<line x1="40" y1="870" x2="2000" y2="870" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="40" y="906" class="h2">What .sidebarAdaptable does on each platform (Apple docs, SidebarAdaptableTabViewStyle)</text>
+<g filter="url(#shadow)">
+  <rect x="40" y="926" width="470" height="210" rx="12" fill="#fff" stroke="#cbd5e1"/>
+  <rect x="540" y="926" width="470" height="210" rx="12" fill="#fff" stroke="#cbd5e1"/>
+  <rect x="1040" y="926" width="470" height="210" rx="12" fill="#fff" stroke="#cbd5e1"/>
+  <rect x="1540" y="926" width="460" height="210" rx="12" fill="#fff" stroke="#cbd5e1"/>
+</g>
+<rect x="40" y="926" width="470" height="6" rx="3" fill="#0f172a"/>
+<rect x="540" y="926" width="470" height="6" rx="3" fill="#2563eb"/>
+<rect x="1040" y="926" width="470" height="6" rx="3" fill="#7c3aed"/>
+<rect x="1540" y="926" width="460" height="6" rx="3" fill="#0891b2"/>
+<text x="60" y="962" class="capb">tvOS</text>
+<text x="60" y="986" class="cap">"Always show a sidebar." It collapses into a floating</text>
+<text x="60" y="1004" class="cap">pill after a tab is selected. Back from content goes</text>
+<text x="60" y="1022" class="cap">to the sidebar; Back from the sidebar exits the app.</text>
+<text x="60" y="1052" class="mono">MenuTabView (top tabs) → sidebar</text>
+<text x="60" y="1072" class="mono">+ onExitCommand on MenuActivationView</text>
+<text x="560" y="962" class="capb">iOS (iPhone)</text>
+<text x="560" y="986" class="cap">"Displays a bottom tab bar." Liquid Glass floating bar.</text>
+<text x="560" y="1004" class="cap">No hardware Back button, so the original problem</text>
+<text x="560" y="1022" class="cap">doesn't exist here. This change is only for consistency.</text>
+<text x="560" y="1052" class="mono">MenuPickerView → TabView (optional)</text>
+<text x="1060" y="962" class="capb">iPadOS</text>
+<text x="1060" y="986" class="cap">"Displays a top tab bar that can adapt into a sidebar."</text>
+<text x="1060" y="1004" class="cap">The person toggles it. defaultAdaptableTabBarPlacement</text>
+<text x="1060" y="1022" class="cap">sets which one appears first.</text>
+<text x="1060" y="1052" class="mono">MenuPickerView → TabView (optional)</text>
+<text x="1560" y="962" class="capb">macOS</text>
+<text x="1560" y="986" class="cap">"Always show a sidebar." Esc maps to onExitCommand.</text>
+<text x="1560" y="1004" class="cap">The window's own sidebar toggle hides it.</text>
+<text x="1560" y="1022" class="cap">Requires macOS 15 / iOS 18 / tvOS 18.</text>
+<text x="1560" y="1052" class="mono">MenuPickerView → TabView (optional)</text>
+<text x="40" y="1166" class="sub">Mock only. Colors and spacing are approximate; the real look comes from the system's Liquid Glass styling on each OS.</text>
+</svg>

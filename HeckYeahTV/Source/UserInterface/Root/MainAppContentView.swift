@@ -72,12 +72,9 @@ struct MainAppContentView: View {
                     .background(Color.guideTransparency)
                 
                     .focusScope(guideScope)
-                    .focused($focusedSection, equals: .guide)
-                    .defaultFocus($focusedSection, .guide)
+                    // No programmatic focus on the whole menu here.  Focusing the container hands focus to its first focusable view,
+                    // the sidebar, which keeps it expanded.  The TabView and the active section choose the initial focus instead.
                     .disabled(appState.showProgramDetailCarousel != nil) // Prevents focus jumping from ChannelProgramsCarousel to Guide in the background.
-                    .onAppear {
-                        focusedSection = .guide
-                    }
             }
 #endif
             

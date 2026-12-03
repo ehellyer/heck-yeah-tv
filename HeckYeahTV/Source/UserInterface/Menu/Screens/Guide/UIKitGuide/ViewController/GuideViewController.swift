@@ -48,7 +48,7 @@ class GuideViewController: UIViewController {
         DispatchQueue.main.async { [weak self] in
             self?.applySelectedChannelFocus()
         }
-        
+
         // Observe carousel dismissal to restore focus
         setupCarouselObservation()
     }
@@ -56,7 +56,10 @@ class GuideViewController: UIViewController {
     //MARK: - Private API - Lazy binding vars
     
     private weak var targetFocusView: UIView?
-    
+
+    /// True for a moment after the program carousel closes, while focus goes back to its program cell.
+    private var isRestoringCarouselFocus = false
+
     private lazy var tableView: UITableView = {
         let _tableView = UITableView()
         _tableView.translatesAutoresizingMaskIntoConstraints = false
@@ -211,7 +214,12 @@ class GuideViewController: UIViewController {
                 guard let self else { return }
                 
                 if self.appState.showProgramDetailCarousel == nil, let view = self.targetFocusView {
+                    // Keep didUpdateFocus from redirecting this restore to the selected channel.
+                    self.isRestoringCarouselFocus = true
                     self.requestFocus(on: view)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+                        self?.isRestoringCarouselFocus = false
+                    }
                 }
 
                 self.setupCarouselObservation()
@@ -284,7 +292,7 @@ class GuideViewController: UIViewController {
         self.targetFocusView = view
         self.updateFocusIfNeeded()
         self.setNeedsFocusUpdate()
-        
+
         // Calling a 2nd time after a delay because the Focus engine is a real pain in the ass.  Yes this is a hack to get around an Apple Framework bug.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
             // Request focus update on the view controller which triggers call to preferredFocusEnvironments
@@ -308,6 +316,47 @@ extension GuideViewController {
     override func shouldUpdateFocus(in context: UIFocusUpdateContext) -> Bool {
         return (appState.showProgramDetailCarousel == nil)
     }
+
+    override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
+        super.didUpdateFocus(in: context, with: coordinator)
+
+        // Only care about focus entering the guide from outside it.
+        guard let nextView = context.nextFocusedView, nextView.isDescendant(of: view) else { return }
+        if let previousView = context.previouslyFocusedView, previousView.isDescendant(of: view) { return }
+
+        // When the menu sidebar closes, focus comes back with no heading (or .right) and lands by geometry,
+        // usually on a top-left favorite star.  Redirect it to the selected channel.
+        // Moving down from the Favorites button keeps the default behavior.
+        guard context.focusHeading == .right || context.focusHeading.isEmpty else { return }
+        // Focus returning to its own target (for example the program cell after the carousel closes) is already right.
+        if let targetFocusView, nextView === targetFocusView || nextView.isDescendant(of: targetFocusView) { return }
+        let isReturningFromCarousel = isRestoringCarouselFocus
+
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            // After the carousel closes, focus belongs on the program cell it was opened from.
+            // The restore request alone doesn't always land there, so redirect to it.
+            if isReturningFromCarousel {
+                if let programView = self.targetFocusView, programView.window != nil, not(programView.isFocused) {
+                    self.requestFocus(on: programView)
+                }
+                return
+            }
+            // The selected row may be scrolled off screen (for example after going up to the menu pill), and cells are reused,
+            // so scroll it into view first and use its current channel name view.
+            if not(self.isSelectedChannelVisible) {
+                self.scrollToSelectedChannel(animated: false)
+                self.tableView.layoutIfNeeded()
+            }
+            guard let target = self.selectedChannelView(), not(target.isFocused) else { return }
+            self.requestFocus(on: target)
+        }
+    }
+
+    private var isSelectedChannelVisible: Bool {
+        let visibleCells = tableView.visibleCells as? [GuideRowCell] ?? []
+        return visibleCells.contains { $0.channelId == targetChannelId }
+    }
 }
 
 //MARK: - GuideViewDelegate protocol
@@ -315,8 +364,13 @@ extension GuideViewController {
 extension GuideViewController: GuideViewDelegate {
         
     func selectChannel(_ channelId: ChannelId) {
-        guard channelId != swiftDataController.selectedChannel?.id else { return }
-        try? self.setPlayingChannel(id: channelId)
+        if channelId != swiftDataController.selectedChannel?.id {
+            try? self.setPlayingChannel(id: channelId)
+        }
+        // Selecting any channel, even the one already playing, returns to full screen TV.
+        withAnimation {
+            appState.showAppMenu = false
+        }
     }
     
     func toggleFavoriteChannel(_ channelId: ChannelId) {

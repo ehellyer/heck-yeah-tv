@@ -1,0 +1,232 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2040" height="1290" viewBox="0 0 2040 1290">
+<defs>
+  <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.14"/></filter>
+  <filter id="lift" x="-20%" y="-40%" width="140%" height="180%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity="0.45"/></filter>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+  <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0f172a"/><stop offset="0.5" stop-color="#1d4ed8"/><stop offset="1" stop-color="#f97316"/>
+  </linearGradient>
+  <style>
+    text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; }
+    .h1 { font-size: 24px; font-weight: 700; fill: #0f172a; }
+    .h2 { font-size: 18px; font-weight: 700; fill: #0f172a; }
+    .sub { font-size: 13px; fill: #64748b; }
+    .step { font-size: 15px; font-weight: 700; fill: #0f172a; }
+    .cap { font-size: 13px; fill: #334155; }
+    .capb { font-size: 13px; fill: #0f172a; font-weight: 700; }
+    .mono { font-family: "SF Mono", Menlo, Monaco, monospace; font-size: 12px; fill: #334155; }
+    .ntitle { font-size: 14px; font-weight: 700; fill: #fff; }
+    .nbody { font-size: 12px; fill: #334155; }
+    .elabel { font-size: 12px; fill: #0f172a; paint-order: stroke; stroke: #f8fafc; stroke-width: 4px; stroke-linejoin: round; }
+    .elabelg { font-size: 12px; font-weight: 700; fill: #15803d; paint-order: stroke; stroke: #f8fafc; stroke-width: 4px; stroke-linejoin: round; }
+    .tvw { fill: #fff; }
+  </style>
+
+  <!-- Icons (stroke uses currentColor) -->
+  <symbol id="icPlay" viewBox="0 0 20 20"><path d="M6,4 L16,10 L6,16 Z" fill="currentColor"/></symbol>
+  <symbol id="icGuide" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="16" height="14" rx="3"/><line x1="6" y1="8" x2="14" y2="8"/><line x1="6" y1="12" x2="12" y2="12"/></g></symbol>
+  <symbol id="icClock" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M10,5.5 L10,10 L13,12"/></g></symbol>
+  <symbol id="icGear" viewBox="0 0 20 20"><g fill="none" stroke="currentColor"><circle cx="10" cy="10" r="6.5" stroke-width="3.5" stroke-dasharray="2.6 2.5"/><circle cx="10" cy="10" r="3" stroke-width="2"/></g></symbol>
+
+  <!-- Live video frame -->
+  <symbol id="video" viewBox="0 0 620 349">
+    <rect width="620" height="349" fill="url(#sky)"/>
+    <circle cx="430" cy="215" r="46" fill="#fde68a" opacity="0.9"/>
+    <path d="M0,260 C120,210 220,250 320,230 C430,205 520,250 620,225 L620,349 L0,349 Z" fill="#14532d"/>
+    <path d="M0,300 C140,270 260,300 380,285 C480,272 560,295 620,285 L620,349 L0,349 Z" fill="#052e16"/>
+    <text x="596" y="34" text-anchor="end" font-size="13" font-weight="700" fill="#fff" opacity="0.85">KQED 9.1</text>
+  </symbol>
+
+  <!-- Guide rows -->
+  <symbol id="guide" viewBox="0 0 572 248">
+    <g>
+      <rect width="572" height="56" rx="10" fill="#fff" fill-opacity="0.08"/>
+      <rect x="8" y="8" width="40" height="40" rx="8" fill="#2563eb"/><text x="28" y="33" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">PBS</text>
+      <text x="60" y="25" font-size="13" font-weight="700" fill="#fff">KQED</text><text x="60" y="42" font-size="11" fill="#cbd5e1">9.1</text>
+      <rect x="170" y="8" width="250" height="40" rx="8" fill="#fff" fill-opacity="0.14"/><text x="182" y="25" font-size="12" font-weight="700" fill="#fff">PBS NewsHour</text><text x="182" y="40" font-size="10" fill="#cbd5e1">6:00 – 7:00 PM</text>
+      <rect x="428" y="8" width="136" height="40" rx="8" fill="#fff" fill-opacity="0.07"/><text x="440" y="32" font-size="11" fill="#cbd5e1">Nature</text>
+    </g>
+    <g transform="translate(0,64)">
+      <rect width="572" height="56" rx="10" fill="#fff" fill-opacity="0.08"/>
+      <rect x="8" y="8" width="40" height="40" rx="8" fill="#dc2626"/><text x="28" y="33" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">FOX</text>
+      <text x="60" y="25" font-size="13" font-weight="700" fill="#fff">KTVU</text><text x="60" y="42" font-size="11" fill="#cbd5e1">2.1</text>
+      <rect x="170" y="8" width="250" height="40" rx="8" fill="#fff" fill-opacity="0.14"/><text x="182" y="25" font-size="12" font-weight="700" fill="#fff">The Simpsons</text><text x="182" y="40" font-size="10" fill="#cbd5e1">6:00 – 6:30 PM</text>
+      <rect x="428" y="8" width="136" height="40" rx="8" fill="#fff" fill-opacity="0.07"/><text x="440" y="32" font-size="11" fill="#cbd5e1">Bob's Burgers</text>
+    </g>
+    <g transform="translate(0,128)">
+      <rect width="572" height="56" rx="10" fill="#fff" fill-opacity="0.08"/>
+      <rect x="8" y="8" width="40" height="40" rx="8" fill="#7c3aed"/><text x="28" y="33" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">PL</text>
+      <text x="60" y="25" font-size="13" font-weight="700" fill="#fff">Pluto Movies</text><text x="60" y="42" font-size="11" fill="#cbd5e1">IPTV</text>
+      <rect x="170" y="8" width="250" height="40" rx="8" fill="#fff" fill-opacity="0.14"/><text x="182" y="25" font-size="12" font-weight="700" fill="#fff">Classic Movie Night</text><text x="182" y="40" font-size="10" fill="#cbd5e1">5:30 – 7:30 PM</text>
+      <rect x="428" y="8" width="136" height="40" rx="8" fill="#fff" fill-opacity="0.07"/><text x="440" y="32" font-size="11" fill="#cbd5e1">Westerns</text>
+    </g>
+    <g transform="translate(0,192)">
+      <rect width="572" height="56" rx="10" fill="#fff" fill-opacity="0.08"/>
+      <rect x="8" y="8" width="40" height="40" rx="8" fill="#0891b2"/><text x="28" y="33" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">WX</text>
+      <text x="60" y="25" font-size="13" font-weight="700" fill="#fff">Fox Weather</text><text x="60" y="42" font-size="11" fill="#cbd5e1">IPTV</text>
+      <rect x="170" y="8" width="250" height="40" rx="8" fill="#fff" fill-opacity="0.14"/><text x="182" y="25" font-size="12" font-weight="700" fill="#fff">Live Forecast</text><text x="182" y="40" font-size="10" fill="#cbd5e1">6:00 – 7:00 PM</text>
+      <rect x="428" y="8" width="136" height="40" rx="8" fill="#fff" fill-opacity="0.07"/><text x="440" y="32" font-size="11" fill="#cbd5e1">Weather Now</text>
+    </g>
+  </symbol>
+</defs>
+
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<text x="40" y="48" class="h1">Heck Yeah TV — tvOS Sidebar Navigation (mock)</text>
+<text x="40" y="72" class="sub">feature/tvos-sidebar-navigation · TabView + .tabViewStyle(.sidebarAdaptable) replaces the top tab bar in MenuTabView · Back no longer exits the app while watching TV</text>
+
+<!-- ============ Screen 1: Watching TV ============ -->
+<circle cx="52" cy="108" r="12" fill="#2563eb"/><text x="52" y="113" text-anchor="middle" class="ntitle" font-size="13">1</text>
+<text x="72" y="113" class="step">Watching TV (menu hidden)</text>
+<rect x="40" y="130" width="640" height="370" rx="16" fill="#111114" filter="url(#shadow)"/>
+<svg x="50" y="140" width="620" height="349" viewBox="0 0 620 349">
+  <use href="#video" width="620" height="349"/>
+</svg>
+<text x="40" y="528" class="capb">Back → opens the sidebar (new)</text>
+<text x="40" y="550" class="cap">Today Back here exits to the Home Screen, because MenuActivationView</text>
+<text x="40" y="568" class="cap">has focus and doesn't handle the exit command. Select and swipe still open the menu.</text>
+
+<!-- ============ Screen 2: Sidebar expanded ============ -->
+<circle cx="712" cy="108" r="12" fill="#7c3aed"/><text x="712" y="113" text-anchor="middle" class="ntitle" font-size="13">2</text>
+<text x="732" y="113" class="step">Sidebar open (focus in sidebar)</text>
+<rect x="700" y="130" width="640" height="370" rx="16" fill="#111114" filter="url(#shadow)"/>
+<svg x="710" y="140" width="620" height="349" viewBox="0 0 620 349">
+  <use href="#video" width="620" height="349"/>
+  <rect width="620" height="349" fill="#000" fill-opacity="0.55"/>
+  <use href="#guide" x="24" y="70" width="572" height="248" opacity="0.45"/>
+  <!-- Floating sidebar -->
+  <rect x="14" y="14" width="200" height="321" rx="24" fill="#1f2937" fill-opacity="0.86" stroke="#fff" stroke-opacity="0.18"/>
+  <text x="34" y="48" font-size="15" font-weight="700" fill="#fff">Heck Yeah TV</text>
+  <g style="color:#e5e7eb">
+    <use href="#icPlay" x="34" y="76" width="20" height="20"/>
+    <text x="64" y="91" font-size="14" fill="#e5e7eb">Now Playing</text>
+  </g>
+  <rect x="22" y="110" width="184" height="40" rx="20" fill="#fff" filter="url(#lift)"/>
+  <g style="color:#0f172a">
+    <use href="#icGuide" x="34" y="120" width="20" height="20"/>
+    <text x="64" y="135" font-size="14" font-weight="700" fill="#0f172a">Guide</text>
+  </g>
+  <g style="color:#e5e7eb">
+    <use href="#icClock" x="34" y="164" width="20" height="20"/>
+    <text x="64" y="179" font-size="14" fill="#e5e7eb">Recents</text>
+    <use href="#icGear" x="34" y="208" width="20" height="20"/>
+    <text x="64" y="223" font-size="14" fill="#e5e7eb">Settings</text>
+  </g>
+</svg>
+<text x="700" y="528" class="capb">Back → Apple TV Home Screen (top level, per the HIG)</text>
+<text x="700" y="550" class="cap">Right / Select → into the section. "Now Playing" (optional) closes the menu</text>
+<text x="700" y="568" class="cap">and returns to full-screen TV. The sidebar floats over the live video.</text>
+
+<!-- ============ Screen 3: Sidebar collapsed ============ -->
+<circle cx="1372" cy="108" r="12" fill="#0891b2"/><text x="1372" y="113" text-anchor="middle" class="ntitle" font-size="13">3</text>
+<text x="1392" y="113" class="step">Browsing Guide (sidebar collapsed to a pill)</text>
+<rect x="1360" y="130" width="640" height="370" rx="16" fill="#111114" filter="url(#shadow)"/>
+<svg x="1370" y="140" width="620" height="349" viewBox="0 0 620 349">
+  <use href="#video" width="620" height="349"/>
+  <rect width="620" height="349" fill="#000" fill-opacity="0.55"/>
+  <use href="#guide" x="24" y="70" width="572" height="248"/>
+  <rect x="20" y="130" width="580" height="64" rx="12" fill="none" stroke="#fff" stroke-width="3" filter="url(#lift)"/>
+  <!-- Collapsed pill -->
+  <rect x="14" y="14" width="118" height="38" rx="19" fill="#1f2937" fill-opacity="0.86" stroke="#fff" stroke-opacity="0.18"/>
+  <g style="color:#fff"><use href="#icGuide" x="28" y="23" width="20" height="20"/></g>
+  <text x="56" y="38" font-size="14" font-weight="700" fill="#fff">Guide</text>
+</svg>
+<text x="1360" y="528" class="capb">Back → focus returns to the sidebar (system behavior)</text>
+<text x="1360" y="550" class="cap">Select a channel → tunes it and closes the menu (unchanged). The program</text>
+<text x="1360" y="568" class="cap">carousel keeps its own Back handler. The inactivity timer still auto-hides the menu.</text>
+
+<!-- ============ Flow ============ -->
+<line x1="40" y1="610" x2="2000" y2="610" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="40" y="648" class="h2">Proposed Back-button flow (Siri Remote)</text>
+
+<!-- N1 Watching TV -->
+<g filter="url(#shadow)">
+  <rect x="40" y="680" width="320" height="110" rx="12" fill="#2563eb"/>
+  <rect x="40" y="714" width="320" height="76" rx="0" fill="#fff"/>
+  <rect x="40" y="680" width="320" height="110" rx="12" fill="none" stroke="#cbd5e1"/>
+</g>
+<text x="56" y="702" class="ntitle">Watching TV</text>
+<text x="56" y="740" class="nbody">Menu hidden</text>
+<text x="56" y="760" class="nbody">MenuActivationView has focus</text>
+
+<!-- N2 Sidebar -->
+<g filter="url(#shadow)">
+  <rect x="540" y="680" width="320" height="110" rx="12" fill="#7c3aed"/>
+  <rect x="540" y="714" width="320" height="76" fill="#fff"/>
+  <rect x="540" y="680" width="320" height="110" rx="12" fill="none" stroke="#cbd5e1"/>
+</g>
+<text x="556" y="702" class="ntitle">Sidebar (focused)</text>
+<text x="556" y="740" class="nbody">TabView .sidebarAdaptable, expanded</text>
+<text x="556" y="760" class="nbody">Now Playing · Guide · Recents · Settings</text>
+
+<!-- N3 Home Screen -->
+<g filter="url(#shadow)">
+  <rect x="1040" y="680" width="320" height="110" rx="12" fill="#64748b"/>
+  <rect x="1040" y="714" width="320" height="76" fill="#fff"/>
+  <rect x="1040" y="680" width="320" height="110" rx="12" fill="none" stroke="#cbd5e1"/>
+</g>
+<text x="1056" y="702" class="ntitle">Apple TV Home Screen</text>
+<text x="1056" y="740" class="nbody">App goes to the background</text>
+<text x="1056" y="760" class="nbody">(Hold Back from anywhere does this too)</text>
+
+<!-- N4 Section content -->
+<g filter="url(#shadow)">
+  <rect x="540" y="900" width="320" height="110" rx="12" fill="#0891b2"/>
+  <rect x="540" y="934" width="320" height="76" fill="#fff"/>
+  <rect x="540" y="900" width="320" height="110" rx="12" fill="none" stroke="#cbd5e1"/>
+</g>
+<text x="556" y="922" class="ntitle">Section content</text>
+<text x="556" y="960" class="nbody">Guide · Recents · Settings</text>
+<text x="556" y="980" class="nbody">Sidebar collapsed to a pill</text>
+
+<!-- N5 Sub-screen -->
+<g filter="url(#shadow)">
+  <rect x="540" y="1120" width="320" height="110" rx="12" fill="#0e7490"/>
+  <rect x="540" y="1154" width="320" height="76" fill="#fff"/>
+  <rect x="540" y="1120" width="320" height="110" rx="12" fill="none" stroke="#cbd5e1"/>
+</g>
+<text x="556" y="1142" class="ntitle">Sub-screen</text>
+<text x="556" y="1180" class="nbody">Program carousel, Settings detail</text>
+<text x="556" y="1200" class="nbody">Each keeps its own Back handling</text>
+
+<!-- Edges -->
+<line x1="360" y1="735" x2="536" y2="735" stroke="#16a34a" stroke-width="3" marker-end="url(#arrowGreen)"/>
+<text x="448" y="725" text-anchor="middle" class="elabelg">Back (NEW)</text>
+<text x="448" y="757" text-anchor="middle" class="elabel">Select · Swipe</text>
+
+<line x1="860" y1="735" x2="1036" y2="735" stroke="#334155" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="948" y="725" text-anchor="middle" class="elabel">Back (system default)</text>
+
+<line x1="660" y1="790" x2="660" y2="896" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="650" y="848" text-anchor="end" class="elabel">Right · Select</text>
+<line x1="740" y1="900" x2="740" y2="794" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="750" y="848" class="elabel">Back (system)</text>
+
+<line x1="660" y1="1010" x2="660" y2="1116" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="650" y="1068" text-anchor="end" class="elabel">Select</text>
+<line x1="740" y1="1120" x2="740" y2="1014" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="750" y="1068" class="elabel">Back</text>
+
+<path d="M540,960 L200,960 L200,794" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="370" y="950" text-anchor="middle" class="elabel">Tune a channel · inactivity timeout</text>
+<path d="M556,790 C470,860 290,860 240,794" fill="none" stroke="#334155" stroke-width="1.8" stroke-dasharray="3 4" marker-end="url(#arrow)"/>
+<text x="400" y="868" text-anchor="middle" class="elabel">"Now Playing" (optional)</text>
+
+<!-- Open question + implementation panel -->
+<g filter="url(#shadow)">
+  <rect x="1040" y="880" width="960" height="350" rx="12" fill="#fff" stroke="#cbd5e1"/>
+</g>
+<text x="1064" y="914" class="h2" font-size="16">Open question: what should Back do on the sidebar?</text>
+<text x="1064" y="944" class="capb">A · Exit to the Home Screen (recommended)</text>
+<text x="1084" y="964" class="cap">Matches the HIG ("at the top level … the parent is the Apple TV Home Screen"), App Review 2.5.9, and the Apple TV app.</text>
+<text x="1064" y="994" class="capb">B · Close the menu and go back to TV</text>
+<text x="1084" y="1014" class="cap">Back could then never exit the app (users would have to hold Back). Rejection risk.</text>
+<text x="1064" y="1044" class="capb">C · Jump to Guide first, then exit on the next Back</text>
+<text x="1084" y="1064" class="cap">An extra step for people who opened Settings or Recents.</text>
+<line x1="1064" y1="1086" x2="1976" y2="1086" stroke="#e2e8f0"/>
+<text x="1064" y="1112" class="capb">Implementation sketch</text>
+<text x="1064" y="1136" class="mono">MenuActivationView   .onExitCommand { appState.showAppMenu = true }   // tvOS only</text>
+<text x="1064" y="1158" class="mono">MenuTabView          .tabViewStyle(.sidebarAdaptable)</text>
+<text x="1064" y="1180" class="mono">                     remove .onExitCommand so tvOS can move focus to the sidebar / exit</text>
+<text x="1064" y="1202" class="mono">ChannelProgramsCarousel  keeps its existing .onExitCommand (closes the carousel)</text>
+</svg>

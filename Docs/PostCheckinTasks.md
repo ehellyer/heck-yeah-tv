@@ -1,0 +1,127 @@
+# Post Check-in Tasks
+
+Bugs and follow-ups found while working on a feature but outside its scope. Each is fixed on its own branch after the feature lands, unless it starts to affect that feature.
+
+## Found during `feature/tvos-sidebar-navigation` (2026-12-02)
+
+### 1. Analytics: `channel_viewed` always reports `source: "guide"`
+
+- [ ] Fix
+
+**Problem:** Every `channel_viewed` event says the channel came from the Guide, wherever it was picked. A channel selected in Recents is logged as `"source": "guide"`.
+
+**Where:** The `BaseSwiftDataController.selectedChannel` setter (`BaseSwiftDataController.swift`, ~line 60) hard-codes the source:
+
+```swift
+let source: ChannelSource = .guide // Default to guide, could be enhanced to track actual source
+analytics.log(.channelViewed(channelId: channel.id, channelName: channel.title, source: source))
+```
+
+**Repro (tvOS):** Open the menu, go to Recents, select a channel. The console shows `📊 Analytics: channel_viewed - ["source": "guide", ...]`.
+
+**Idea:** Have the callers pass the source (the Guide's `GuideViewController.selectChannel` and Recents' `ChannelView`), using the existing `ChannelSource` enum in `AnalyticsEvent.swift`. Boot and restore code also sets `selectedChannel`, so decide what source those should report.
+
+**Note:** `recent_channel_selected` was deleted because `channel_viewed` with `source: "recents"` covers it, so fixing the source is now the only way Recents selections get counted. The first-launch default channel pick also logs `channel_viewed`; decide whether it should.
+
+### 2. Analytics: Settings `screen_viewed` fires 2–3 times per visit
+
+- [ ] Fix
+
+**Problem:** One visit to Settings logs `screen_viewed` with `screen_name: "Settings"` two or three times, which inflates screen-view counts.
+
+**Where:** `.trackScreen("Settings")` in `SettingsView.swift` (~line 283). The modifier is in `View+Analytics.swift`.
+
+**Repro (tvOS):** Open the menu, select Settings in the sidebar. One visit logged:
+
+```
+11:21:46.604  📊 Analytics: screen_viewed - ["screen_name": "Settings"]
+11:21:46.625  📊 Analytics: screen_viewed - ["screen_name": "Settings"]
+11:21:58.224  📊 Analytics: screen_viewed - ["screen_name": "Settings"]
+```
+
+**Suspected cause:** `trackScreen` probably logs from `onAppear`, which runs again while the TabView sets up the tab and again after popping back from a Settings detail screen. Decide what counts as one visit. Check iOS and macOS too.
+
+### 3. Player: SwiftVLC briefly loads the IPTV URL when switching from a tuner channel to IPTV
+
+- [ ] Fix
+
+**Problem:** When switching from an HDHomeRun channel (VLC) to an IPTV channel (AVPlayer), the VLC view is still on screen and starts loading the new IPTV URL. It gets TLS errors and then stops, while `UnifiedPlayerView` swaps in `AVPlayerView`. Playback ends up correct, but the two players race and VLC opens a connection it doesn't need.
+
+**Repro (tvOS):** Play WTVR-HD 6.1 (VLC), then select 3ABN English (IPTV) in the Guide:
+
+```
+10:33:42.987  SwiftVLC: Loading channel URL: https://3abn.bozztv.com/.../playlist.m3u8
+10:33:42.988  AVPlayer: Loading IPTV channel '3ABN English' from https://3abn.bozztv.com/.../playlist.m3u8
+10:33:42.990  SwiftVLC: Stop requested
+10:33:43.074  libVLC [libvlc] TLS session handshake error
+10:33:43.074  libVLC [libvlc] HTTP connection failure
+10:33:44.037  AVPlayer: Playback started for https://3abn.bozztv.com/...
+```
+
+**Suspected cause:** `VLCPlayerView` and `SwiftVLCPlayerView` watch `swiftDataController.selectedChannel` themselves. VLC reacts in the same update where `UnifiedPlayerView.usesAVPlayer(for:)` picks AVPlayer, so it starts loading before it's removed. The playback watchdog also starts and stops in this window. Related to the AVPlayer-first IPTV work (commit 52a6368).
+
+### 4. Guide: focus assert on `GuideRowCell` when focus is restored by code
+
+- [ ] Fix
+
+**Problem:** Whenever the guide moves focus by code, UIKit logs this two or three times:
+
+```
+[Assert] Ignoring attempt to add focus items in already-visited container ... GuideRowCell
+```
+
+It happens when the program carousel closes and focus returns to its program cell (an existing path), and when the new menu sidebar closes and focus is redirected to the playing channel.
+
+**Suspected cause:** `GuideRowCell.preferredFocusEnvironments` includes its own child views (favorite toggle, channel name, program collection), so the focus engine reaches the same container twice while searching. Return environments that don't overlap, or let the collection view handle its own cells.
+
+**Note:** this may be what causes the guide to scroll about 90 pt when focus is restored (see the sidebar notes on `feature/tvos-sidebar-navigation`).
+
+### 5. Visual polish seen in the tvOS simulator
+
+- [ ] Review
+
+- Titles of pushed Settings screens ("Channel Bundle", "Tuner Details") are dim grey over the video and hard to read.
+- On the Tuner Details row, the green "Online" status is hard to read when the row is focused (white background).
+- After scrolling, the top guide row is cut off sharply at the top of the guide (below the menu's section pill), with no fade.
+- While the program carousel is open, the menu's section pill shows through behind the carousel title.
+- Settings shows both the menu's section pill ("< Settings") and its own large "Settings" title. Decide whether to keep both.
+- The Settings push/pop logs `[API] cannot add handler to 0 from 0 - dropping` each time. It looks like system noise, but confirm.
+
+## Analytics audit, all platforms (2026-12-03)
+
+An audit of every `AnalyticsEvent` against its call sites on tvOS, iOS and macOS. Already done on the sidebar branch:
+- Added the missing `favorites_filter_toggled` to the iOS/macOS Favorites only toggle (`MenuPickerView`).
+- Deleted the duplicate events `recents_screen_viewed`, `settings_screen_viewed` and `recent_channel_selected`.
+
+Still to do:
+
+### 6. Analytics: events missing on some platforms
+
+- [ ] Fix
+
+- **tvOS Guide screen view:** only the SwiftUI `GuideView` (iOS/macOS) has `.trackScreen("Guide")`. The tvOS guide (`ChannelsContainer` and the UIKit `GuideViewController`) never logs `screen_viewed("Guide")`.
+- **Player controls screen view (iOS/macOS):** `PlayerOverlay`, the Player tab, has no `.trackScreen`.
+- **"Show all channels" (all platforms):** the button on the empty-favorites screen (`NoChannelsFavorites.swift`) sets `showFavoritesOnly = false` without logging `favorites_filter_toggled`.
+
+### 7. Analytics: events defined but never logged
+
+- [ ] Decide and wire up (or delete)
+
+- **`channel_favorited` / `channel_unfavorited`:** starring a channel is never logged, and there are two code paths:
+  - tvOS: `FavoriteToggleView` calls `swiftDataController.toggleIsFavorite(...)`.
+  - iOS/macOS: `FavoriteView` toggles `bundleEntry.isFavorite` directly and saves.
+  - Consider routing both through `toggleIsFavorite` and logging once.
+- **`tuner_toggled`:** `DeviceDetailView` calls `provider.isEnabled.toggle()` directly, bypassing `BaseSwiftDataController.toggleProviderChannelLineupInclusion(provider:)`. Not logged on any platform.
+- **`tuner_discovered`, `tuner_connection_failed`:** no call sites. These belong in the HDHomeRun discovery and import code (`HomeRunController` / `HomeRunImporter`), not the UI.
+- **`playback_started`, `playback_stopped`, `playback_error`:** no call sites. The players already detect these moments, so the hooks exist:
+  - `AVPlayerView`: logs "Playback started", and calls `onPlaybackFailure`.
+  - `SwiftVLCPlayerView`: the "Playing" state, and `markUnplayable()`.
+  - Decide how VLC fallback and stall recovery should count.
+
+### 8. Analytics: `screen_viewed("Player")` is noisy
+
+- [ ] Fix
+
+**Problem:** `.trackScreen("Player")` is on `VLCPlayerView` and `AVPlayerView`, so it fires every time the player view is created. That includes every channel change and every AVPlayer ↔ VLC swap, so it isn't really a screen view.
+
+**Idea:** Log the "Player" screen view when the user returns to full-screen TV (the menu closes), or remove it and rely on the playback events in #7.

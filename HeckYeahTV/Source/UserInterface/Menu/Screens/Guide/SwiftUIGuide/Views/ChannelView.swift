@@ -31,6 +31,12 @@ struct ChannelView: View {
             
             Button {
                 swiftDataController.selectedChannel = channel
+#if os(tvOS)
+                // Selecting any channel, even the one already playing, returns to full screen TV.
+                withAnimation {
+                    appState.showAppMenu = false
+                }
+#endif
             } label: {
                 ChannelName(channel: channel)
                     .frame(maxWidth: .infinity, alignment: .leading)

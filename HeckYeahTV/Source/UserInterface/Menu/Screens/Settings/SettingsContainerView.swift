@@ -17,7 +17,11 @@ struct SettingsContainerView: View {
     
     @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
     @State private var navigationPath: [SettingsDestination] = []
-    
+#if os(tvOS)
+    /// Set by the tvOS app menu (MenuTabView).  Optional, so Settings also works without it, for example in previews.
+    @Environment(MenuSidebarModel.self) private var menuSidebar: MenuSidebarModel?
+#endif
+
     var body: some View {
 #if os(macOS)
         NavigationStack(path: $navigationPath) {
@@ -38,6 +42,10 @@ struct SettingsContainerView: View {
                             .foregroundStyle(.white)
                     }
                 }
+                // Back on the Settings root opens the app menu sidebar.  Only the root gets this handler,
+                // so Back on a pushed screen still pops the navigation stack.
+                // Without the model there's no handler, so tvOS does its default.
+                .onExitCommand(perform: menuSidebar?.expand)
         }
 #elseif os(iOS)
         NavigationStack(path: $navigationPath) {

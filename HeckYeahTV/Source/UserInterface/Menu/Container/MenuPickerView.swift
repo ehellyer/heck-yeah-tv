@@ -12,7 +12,8 @@ struct MenuPickerView: View {
     
     @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
     @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
-    
+    @Injected(\.analytics) private var analytics
+
     var body: some View {
         NavigationStack {
             
@@ -58,7 +59,10 @@ struct MenuPickerView: View {
                             Toggle(isOn:
                                     Binding(
                                         get: { swiftDataController.showFavoritesOnly },
-                                        set: { swiftDataController.showFavoritesOnly = $0 })
+                                        set: {
+                                            swiftDataController.showFavoritesOnly = $0
+                                            analytics.log(.favoritesFilterToggled(isEnabled: swiftDataController.showFavoritesOnly))
+                                        })
                             ) {
                                 Label("Favorites only", systemImage: "star.fill")
                                     .tint(Color.yellow)

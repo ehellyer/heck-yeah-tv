@@ -29,30 +29,13 @@ class FavoriteToggleView: UIView {
         clipsToBounds = true
 
         self.addGestureRecognizer(longTapGesture)
-        self.addGestureRecognizer(leftSwipeGesture)
         self.configure(with: nil, isPlaying: false)
     }
-    
+
     required init?(coder: NSCoder) {
         logFatal("init(coder:) has not been implemented")
     }
-    
-    override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
-        var didHandlePress = false
-        
-        for press in presses {
-            if press.type == .leftArrow {
-                logDebug("Left arrow key detected on FavoriteToggleView - requesting focus on ShowFavorites")
-                focusCoordinator.requestFocusOnShowFavorites()
-                didHandlePress = true
-            }
-        }
-        
-        if !didHandlePress {
-            super.pressesBegan(presses, with: event)
-        }
-    }
-    
+
     //MARK: - Private API - View Lazy Binding
     
     private var width: CGFloat = 60.0
@@ -83,12 +66,6 @@ class FavoriteToggleView: UIView {
         return gesture
     }()
     
-    private lazy var leftSwipeGesture: UISwipeGestureRecognizer = {
-        let gesture = UISwipeGestureRecognizer(target: self, action: #selector(viewLeftSwipe))
-        gesture.direction = .left
-        return gesture
-    }()
-    
     private lazy var channelBundleId: ChannelBundleId = InjectedValues[\.sharedAppState].selectedChannelBundleId
     
     //MARK: - Private API - Actions and action view modifiers
@@ -113,22 +90,13 @@ class FavoriteToggleView: UIView {
         }
     }
     
-    @objc private func viewLeftSwipe(_ gesture: UISwipeGestureRecognizer) {
-        guard gesture.state == .ended else { return }
-        logDebug("Left swipe detected on FavoriteToggleView - requesting focus on ShowFavorites")
-        focusCoordinator.requestFocusOnShowFavorites()
-    }
-    
     //MARK: - Private API
 
     private var channel: Channel?
-    
+
     @Injected(\.swiftDataController)
     private var swiftDataController: BaseSwiftDataController
-    
-    @Injected(\.guideFocusCoordinator)
-    private var focusCoordinator: GuideFocusCoordinator
-    
+
     private func updateLoadingState(isLoading: Bool) {
         if isLoading {
             longTapGesture.isEnabled = false
