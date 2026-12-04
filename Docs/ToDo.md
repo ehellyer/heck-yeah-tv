@@ -9,7 +9,7 @@ Bugs are numbered `B#` and to-dos `T#`. Check an item off here when it's fixed, 
 ### Bugs
 
 - [x] **B1** Analytics: `channel_viewed` always reports `source: "guide"`
-- [ ] **B2** Analytics: Settings `screen_viewed` fires 2–3 times per visit
+- [x] **B2** Analytics: Settings `screen_viewed` fires 2–3 times per visit (closed, can't reproduce)
 - [ ] **B3** Player: SwiftVLC briefly loads the IPTV URL when switching from a tuner channel to IPTV
 - [ ] **B4** Guide: focus assert on `GuideRowCell` when focus is restored by code
 - [ ] **B5** Analytics: `screen_viewed("Player")` is noisy
@@ -68,6 +68,19 @@ analytics.log(.channelViewed(channelId: channel.id, channelName: channel.title, 
 ```
 
 **Suspected cause:** `trackScreen` probably logs from `onAppear`, which runs again while the TabView sets up the tab and again after popping back from a Settings detail screen. Decide what counts as one visit. Check iOS and macOS too.
+
+**Decision:** A visit is each time the screen becomes visible. Returning to Settings from a pushed screen is a real view and should log again (the third log above is correct). Only the two logs 21 ms apart were a bug.
+
+**Closed (2026-12-04), can't reproduce on current master (`8efa1a7`):** Temporary `onAppear`/`onDisappear` logging in `ScreenTrackingModifier`, run in the simulators:
+- **tvOS (Apple TV 4K):** menu → Settings logged once. Pushing Channel Bundle logged `onDisappear`, and Back logged Settings once more.
+- **iOS (iPhone 18 Pro Max):** five Settings logs, each a real arrival (section switch, or Back from Tuner Details / Channel Bundle). Every `onAppear` had an `onDisappear` before it, and none were 21 ms apart.
+- **macOS:** not checked.
+
+The 12-02 repro was captured while the tvOS menu was being rebuilt. The double `onAppear` likely came from the replaced `TabView(.sidebarAdaptable)` menu. No code was changed. Reopen if the double log shows up again.
+
+**Seen during the repro (not B2):**
+- iOS Guide logs no `screen_viewed` while it shows an empty state. `GuideView` attaches `.trackScreen` only to the channel scroll view, not to `NoChannelsInChannelBundle` / `NoChannelsFavorites`. (Relates to T2.)
+- tvOS: in one run, Back in the Guide scrolled the list instead of expanding the sidebar. Left did expand it. Not verified, so check whether Back-to-sidebar regressed.
 
 ### B3. Player: SwiftVLC briefly loads the IPTV URL when switching from a tuner channel to IPTV
 
