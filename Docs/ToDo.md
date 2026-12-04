@@ -13,7 +13,7 @@ Bugs are numbered `B#` and to-dos `T#`. Check an item off here when it's fixed, 
 - [ ] **B3** Player: SwiftVLC briefly loads the IPTV URL when switching from a tuner channel to IPTV
 - [ ] **B4** Guide: focus assert on `GuideRowCell` when focus is restored by code
 - [ ] **B5** Analytics: `screen_viewed("Player")` is noisy
-- [ ] **B6** Recents: unfavoriting a channel leaves its row behind, and two channels share one row
+- [x] **B6** Guide (tvOS): unfavoriting the top row with Favorites only on leaves the row behind
 - [ ] **B7** Menu: swiping all the way left opens the sidebar from screens below a section's root
 
 ### To-dos
@@ -127,27 +127,59 @@ It happens when the program carousel closes and focus returns to its program cel
 
 **Note:** B1 split the single `"Player"` screen name into `av_player` and `vlc_player` (`ScreenName.avPlayer` / `.vlcPlayer`), which names the player engine rather than the screen. Decided (2026-12-04): keep logging them separately for now. Revisit if `channel_viewed` starts recording the channel provider, which would make the split unnecessary.
 
-### B6. Recents: unfavoriting a channel leaves its row behind, and two channels share one row
+### B6. Guide (tvOS): unfavoriting the top row with Favorites only on leaves the row behind
 
-*Reported 2026-12-03.*
+*Reported 2026-12-03 as a Recents bug. Corrected 2026-12-04: it's the tvOS Guide.*
 
-**Problem:** On the Recently Viewed screen, toggling `isFavorite` off on a channel leaves that row on screen, and the row below slides up into its place, so two channels end up drawn on the same row. Toggling `isFavorite` again brings the unfavorited channel back.
+**Platform:** tvOS only. The tvOS Guide is the UIKit implementation (`GuideViewController` / `GuideRowCell`), not the SwiftUI `GuideView` that iOS and macOS use. It's UIKit on purpose. With large datasets, SwiftUI on tvOS had two problems that weeks of attempts couldn't fix: focus couldn't be made to work correctly, and performance was very poor. Neither happened on iOS or macOS. UIKit has the focus APIs the guide needs and handles the dataset well.
 
-**Where:** `RecentsView.swift`. Rows are a `ForEach(recentChannelIds, id: \.self)` of `ChannelViewLoader` in a `LazyVStack`, and the list comes from a `@Query` on `RecentlyViewedChannel`.
+**Steps to reproduce:**
+1. Mark two or more channels as favorites.
+2. Turn on Favorites only, so the guide shows only those channels.
+3. Move focus to the favorite toggle (star) on the **top row** and toggle it off.
 
-**To check first:** `RecentsView` passes `hideFavoritesView: true`, so the favorite star shouldn't show on Recents at all. Confirm which platform and control toggles it. `ChannelViewLoader` and `ChannelView` take `hideFavoritesView` as `@State var`, which only uses the first value passed in.
+**What happened:** The unfavorited row is left behind, and the rows below move up one row. The top row is then drawn twice, with two channels in the same row.
 
-**Suspected cause:** Changing `isFavorite` saves the model, which re-runs the `@Query` and `onChange(of: recentChannelIds)` (that scrolls and moves focus). Recents shouldn't filter by favorite at all, so either the list briefly changes and the `LazyVStack` gets its layout wrong, or a row's identity changes while its old view stays on screen.
+**What was expected:** The unfavorited row is removed from the list, and all the rows below shift up to fill the space.
 
-**Analysis (2026-12-04, `bugfix/unfavorite-row-overlap`, no code changes yet). Blocked on which screen and platform:**
-- **Recents has no favorite control on any platform.** `RecentsView` has passed `hideFavoritesView: true` since 5001a97 (2026-02-20). In the tvOS simulator, each Recents row is a single button with no star.
-- **The symptom matches the Guide with "Favorites only" ON**, where unfavoriting a channel removes its row. In the tvOS simulator, with FOX, ROAR and Comet starred, unfavoriting ROAR removed the row cleanly. Comet moved up to ROAR's y, with no visible overlap.
-- **One oddity matches "left behind".** After unfavoriting ROAR while it was playing, the focused element was drawn as Comet's name, but Select acted like ROAR. It closed the menu without playing or logging, which is the "channel already playing" path in `GuideViewController.selectChannel`. That run was noisy (the menu timed out between presses), so this needs a clean repro.
-- **Possible cause to check:**
-  - The toggle path: `FavoriteToggleView` → `toggleIsFavorite` (save) → `reloadVisibleRows()`, which reconfigures the visible cells with their *old* channel IDs. The didSave observer then rebuilds `channelBundleMap` after a debounce, and `GuideViewController`'s observation calls `reloadData()` after another one.
-  - Between those steps, `numberOfRows` and `cellForRowAt` read the *new* map while the table still holds the old rows. The focused star's cell is the one being removed, and tvOS may keep the focused cell on screen while the next row's cell takes its place.
-  - Possible fix: when Favorites only is on, delete the row with `deleteRows`/`insertRows`, or a diffable data source, instead of `reloadData()`, and move focus to a neighbor first.
-- **Need from Ed:** which screen and platform showed the two channels on one row (tvOS Guide with Favorites only? iOS/macOS?), and whether the unfavorited channel was the one playing.
+**Where:**
+- `GuideViewController.swift`:
+  - `toggleFavoriteChannel` → `toggleFavorite(id:)` → `reloadVisibleRows()`.
+  - The `channelBundleMap` observation in `setupSwiftDataObservation()`, which calls `reloadData()`.
+  - The data source (`numberOfRows` / `cellForRowAt`).
+- `FavoriteToggleView.swift`: `viewTapped` calls `toggleIsFavorite`, then the delegate.
+- `BaseSwiftDataController.swift`: `toggleIsFavorite` saves, and the didSave observer then rebuilds `channelBundleMap` after a debounce.
+
+**Notes from the 2026-12-04 simulator runs (before the corrected steps):**
+- **Recents has no favorite control on any platform.** `RecentsView` has passed `hideFavoritesView: true` since 5001a97 (2026-02-20).
+- **The second row redrew cleanly.** In the tvOS Guide with Favorites only on, unfavoriting the *second* of three favorites (ROAR) removed the row cleanly, with no visible overlap. The report is about the *top* row, which wasn't tested.
+- **One oddity fits "left behind."** After unfavoriting the playing channel, the focused element was drawn as the next channel's name, but Select acted on the removed channel. It closed the menu without playing, which is the "already playing" path in `GuideViewController.selectChannel`. That run was noisy, because the menu timed out between presses.
+
+**Suspected cause (unconfirmed):**
+- After the save, `reloadVisibleRows()` reconfigures the visible cells with their *old* channel IDs.
+- The map is then rebuilt and `reloadData()` runs, after two debounces. Until then, `numberOfRows` and `cellForRowAt` read the *new* map while the table still holds the old rows.
+- The focused cell is the one being removed. tvOS keeps the focused cell on screen, so the stale focused cell can stay drawn where the next row's cell now sits. For the top row there's no row above for focus to fall back to.
+
+**Possible fix:**
+- Move focus to a neighbor first: the row below, or above if it was the last row.
+- Then remove the row with `deleteRows(at:)`, or a diffable data source, instead of `reloadData()`.
+- Don't have `reloadVisibleRows()` reconfigure cells with old IDs once the map has changed.
+
+**Cause (confirmed 2026-12-04):**
+- On tvOS, `reloadData()` doesn't recycle the cell holding focus. When that cell's row is gone, the old cell stays in the table, drawn over the cell that now shows that row, until focus leaves it. `cellForRow(at:)` even returns the old cell for its old index path.
+- When the removed row was the playing channel, `targetFocusView` (its channel name) was inside the old cell. `preferredFocusEnvironments` sent focus straight back into it, so the overlap persisted.
+
+**Fix (`bugfix/unfavorite-row-overlap`):**
+- **Before `reloadData()`:** `GuideViewController.noteIfFocusedRowIsRemoved()` records whether the focused row is going away.
+- **On the next focus update:** `didUpdateFocus(in:with:)` sees focus in or leaving the old cell and calls `focusAfterRowRemoval(removedCell:)`. That moves focus to the favorite star of the row that took its place, which lets the table drop the old cell.
+- **No rows left:** focus goes to the "Turn Off Favorites Only" button in the no favorites view.
+- **Other changes:**
+  - `GuideRowCell.favoriteButtonView` is now `private(set)`.
+  - `toggleFavorite(id:)` only calls `reloadVisibleRows()` when Favorites only is off. When it's on, the observer's reload redraws the rows.
+
+**Verified (tvOS simulator, 2026-12-04):** removing the top row (playing and not playing), a middle row, the last row, and the only favorite. Every case redrew cleanly, with focus on the next row's star, or on the no favorites button.
+
+**Seen during the test (not B6):** the menu didn't auto-close while the "no favorite channels" view was showing (about 30 s with no dismiss), though it closes normally on the Guide. Check whether the inactivity timer resets on that view.
 
 ### B7. Menu: swiping all the way left opens the sidebar from screens below a section's root
 
