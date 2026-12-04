@@ -14,7 +14,8 @@ Bugs are numbered `B#` and to-dos `T#`. Check an item off here when it's fixed, 
 - [ ] **B4** Guide: focus assert on `GuideRowCell` when focus is restored by code
 - [ ] **B5** Analytics: `screen_viewed("Player")` is noisy
 - [x] **B6** Guide (tvOS): unfavoriting the top row with Favorites only on leaves the row behind
-- [ ] **B7** Menu: swiping all the way left opens the sidebar from screens below a section's root
+- [x] **B7** Menu: swiping all the way left opens the sidebar from screens below a section's root
+- [ ] **B8** Settings: Tuner Details opens with focus on Delete Tuner (tvOS)
 
 ### To-dos
 
@@ -198,6 +199,22 @@ It happens when the program carousel closes and focus returns to its program cel
 **Where:** `MenuTabView.expandSidebarWhenLeftMovementFails()` (`MenuTabView.swift`, ~line 143) opens the sidebar on any `UIFocusSystem.movementDidFailNotification` heading left. Its only exception is the program carousel. It doesn't know whether Settings' `navigationPath` (owned by `SettingsContainerView`) is empty.
 
 **Idea:** Let sections report whether they're at their root, for example a flag on `MenuSidebarModel` that `SettingsContainerView` updates from `navigationPath`, and check it in the guard.
+
+**Fix (`bugfix/sidebar-swipe-below-root`):** `MenuSidebarModel` tracks which sections are below their root (`setIsAtRoot(_:for:)` / `isAtRoot(_:)`), and the Left-movement guard in `expandSidebarWhenLeftMovementFails()` checks the selected section. Settings reports from the root `SettingsView`'s `onAppear` / `onDisappear`, not from `navigationPath`. Tuner Details and the Channel Bundle sub-screens are pushed with destination `NavigationLink`s that never touch the path, but the root disappears on every push. The flag is kept per section, so leaving Settings can't block Left in the Guide.
+
+**Verified (tvOS simulator, 2026-12-04):** Left opens the sidebar on the Settings root and the Guide root, and doesn't open it on Channel Bundle or Tuner Details. Back from either still pops to the Settings root with the sidebar closed. The section pill (Select) still opens the sidebar from any screen; that's unchanged.
+
+**Seen during the test (not B7):** on Tuner Details, the initial focus lands on **Delete Tuner**. Logged as B8.
+
+### B8. Settings: Tuner Details opens with focus on Delete Tuner (tvOS)
+
+*Found while verifying B7 (2026-12-04).*
+
+**Problem:** Pushing Tuner Details from Settings → Network Tuners puts the initial focus on the destructive **Delete Tuner** button. A `confirmationDialog` still has to be accepted (`DeviceDetailView.swift` ~line 156), so one stray Select doesn't delete the tuner. But a destructive action shouldn't be the default focus.
+
+**Where:** `DeviceDetailView.swift`. Delete Tuner (~line 36) is probably the first focusable control.
+
+**Idea:** Use `.defaultFocus` to put initial focus on a harmless control, such as the enable toggle, or move Delete Tuner below the other controls.
 
 ---
 

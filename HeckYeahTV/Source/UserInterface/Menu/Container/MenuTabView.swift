@@ -18,6 +18,7 @@ import UIKit
 ///
 /// Siri Remote behavior:
 /// - Back in the content, or Left when focus can't move any further left, expands the sidebar and focuses the current section.
+///   Both only on a section's root view; on a pushed screen (Settings) Back pops and Left does nothing.
 /// - Select on a sidebar item switches to that section, hides the sidebar, and focuses the content.  Now Playing closes the menu.
 /// - Right in the sidebar hides it and returns focus to the content, without switching sections.
 /// - Back in the sidebar exits to the Home Screen.  There's deliberately no exit handler on the sidebar, so tvOS does its default.
@@ -139,10 +140,14 @@ struct MenuTabView: View {
     /// Expands the sidebar when the user presses Left and focus can't move any further left in the content
     /// (for example from the favorite star at the start of a guide row).
     ///
+    /// Only from a section's root view.  Below the root (for example a pushed Settings screen) Left does nothing,
+    /// and Back pops back toward the root.
+    ///
     /// Runs for the life of the menu.  The task is cancelled when the menu closes.
     private func expandSidebarWhenLeftMovementFails() async {
         for await notification in NotificationCenter.default.notifications(named: UIFocusSystem.movementDidFailNotification) {
             guard not(sidebar.isExpanded),
+                  sidebar.isAtRoot(appState.selectedTab),
                   appState.showProgramDetailCarousel == nil, // The carousel has its own focus handling.
                   let context = notification.userInfo?[UIFocusSystem.focusUpdateContextUserInfoKey] as? UIFocusUpdateContext,
                   context.focusHeading.contains(.left) else {
@@ -167,6 +172,23 @@ final class MenuSidebarModel {
 
     /// Tracked apart from `isExpanded` so the content can be re-enabled one update before the sidebar is removed.
     private(set) var isContentDisabled = false
+
+    /// Sections showing a screen below their root view.  The sidebar is only reachable by moving Left from a section's
+    /// root, so a section with pushed screens (Settings) reports when its root view disappears and reappears.
+    /// Kept per section, so a section left below its root can't block Left in the others.
+    @ObservationIgnored private var sectionsBelowRoot: Set<AppSection> = []
+
+    func setIsAtRoot(_ isAtRoot: Bool, for section: AppSection) {
+        if isAtRoot {
+            sectionsBelowRoot.remove(section)
+        } else {
+            sectionsBelowRoot.insert(section)
+        }
+    }
+
+    func isAtRoot(_ section: AppSection) -> Bool {
+        not(sectionsBelowRoot.contains(section))
+    }
 
     func expand() {
         guard not(isExpanded) else { return }

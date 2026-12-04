@@ -46,6 +46,10 @@ struct SettingsContainerView: View {
                 // so Back on a pushed screen still pops the navigation stack.
                 // Without the model there's no handler, so tvOS does its default.
                 .onExitCommand(perform: menuSidebar?.expand)
+                // Left from a pushed screen mustn't open the sidebar.  The root disappears on every push (path-based
+                // or destination NavigationLink, e.g. Tuner Details) and reappears on pop.
+                .onAppear { menuSidebar?.setIsAtRoot(true, for: .settings) }
+                .onDisappear { menuSidebar?.setIsAtRoot(false, for: .settings) }
         }
 #elseif os(iOS)
         NavigationStack(path: $navigationPath) {
