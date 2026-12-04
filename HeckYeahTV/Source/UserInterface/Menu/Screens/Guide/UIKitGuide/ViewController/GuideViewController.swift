@@ -60,6 +60,9 @@ class GuideViewController: UIViewController {
     /// True for a moment after the program carousel closes, while focus goes back to its program cell.
     private var isRestoringCarouselFocus = false
 
+    /// True from a reload that removed the focused row until didUpdateFocus moves focus off its old cell.
+    private var isFocusedRowRemoved = false
+
     private lazy var tableView: UITableView = {
         let _tableView = UITableView()
         _tableView.translatesAutoresizingMaskIntoConstraints = false
@@ -198,11 +201,13 @@ class GuideViewController: UIViewController {
                     //Debounce the observation.
                     try? await Task.sleep(nanoseconds: codeDebounceNanoseconds)
                     guard !Task.isCancelled else { return }
+                    self?.noteIfFocusedRowIsRemoved()
                     self?.tableView.reloadData()
                     self?.scrollToSelectedChannel()
                     self?.updateShowNoChannels()
                     self?.updateShowNoFavoriteChannels()
                     self?.setupSwiftDataObservation()
+                    logDebug("Reload TableView - row count \(self?.swiftDataController.channelBundleMap.mapCount ?? 0)")
                 }
             }
         })
@@ -237,7 +242,12 @@ class GuideViewController: UIViewController {
     }
     
     private func toggleFavorite(id: ChannelId) throws {
-        reloadVisibleRows()
+        // This is here because if showFavoritesOnly == false, then we need to redraw the row.
+        // but if showFavoritesOnly == true, then the tableView we ultimately get reloaded by
+        // the observer in the func setupSwiftDataObservation() in this class.
+        if showFavoritesOnly == false {
+            reloadVisibleRows()
+        }
     }
 
     private func reloadVisibleRows() {
@@ -315,6 +325,56 @@ extension GuideViewController {
         environments.append(self.tableView)
         return environments
     }
+
+    // Dev Note: - Focused row removed by reloadData (B6)
+    // On tvOS, `reloadData()` doesn't recycle the cell holding focus.  When that cell's row is gone (for example
+    // unfavoriting a channel with Favorites only on), the old cell stays on screen, drawn over the cell that now shows
+    // that row, until focus leaves it.  `cellForRow(at:)` even returns the old cell for its old index path.
+    // Before the reload, noteIfFocusedRowIsRemoved() records that the focused row is going away.  The focus update that
+    // follows the reload reaches didUpdateFocus, which calls focusAfterRowRemoval(removedCell:) to move focus off the
+    // old cell, which lets the table drop it.
+
+    /// Records whether the reload about to happen removes the row that has focus.
+    private func noteIfFocusedRowIsRemoved() {
+        guard let focusedView = UIFocusSystem.focusSystem(for: view)?.focusedItem as? UIView,
+              let channelId = rowCell(containing: focusedView)?.channelId else {
+            isFocusedRowRemoved = false
+            return
+        }
+        isFocusedRowRemoved = not(swiftDataController.channelBundleMap.channelIds.contains(channelId))
+    }
+
+    /// Focus goes to the favorite star of the row that moved into the removed row's place (the nearest visible row).
+    /// With no rows left, it goes to the button in the no favorites view.
+    private func focusAfterRowRemoval(removedCell: GuideRowCell?) {
+        tableView.layoutIfNeeded()
+        let candidates = (tableView.visibleCells as? [GuideRowCell] ?? []).filter { $0 !== removedCell }
+        let removedY = removedCell?.frame.minY ?? 0
+        if let replacement = candidates.min(by: { abs($0.frame.minY - removedY) < abs($1.frame.minY - removedY) }) {
+            requestFocus(on: replacement.favoriteButtonView)
+        } else if noFavoriteChannelsHostingController.parent != nil {
+            // The hosting view itself can't take focus, so requestFocus(on:) won't do.  As a preferred environment,
+            // the focus system finds its only focusable view, the "Turn Off Favorites Only" button.
+            targetFocusView = noFavoriteChannelsHostingController.view
+            setNeedsFocusUpdate()
+            updateFocusIfNeeded()
+        }
+    }
+
+    /// True when the view is inside a GuideRowCell the table no longer shows (see focusAfterRowRemoval(removedCell:)).
+    private func isInRemovedRow(_ view: UIView) -> Bool {
+        guard let cell = rowCell(containing: view) else { return false }
+        return not(tableView.visibleCells.contains(cell))
+    }
+
+    /// Recurse up the view hierarchy to find the `GuideRowCell` that is containing the view, or return nil if not found.
+    private func rowCell(containing view: UIView) -> GuideRowCell? {
+        var ancestor = view.superview
+        while let current = ancestor, not(current is GuideRowCell) {
+            ancestor = current.superview
+        }
+        return ancestor as? GuideRowCell
+    }
     
     override func shouldUpdateFocus(in context: UIFocusUpdateContext) -> Bool {
         return (appState.showProgramDetailCarousel == nil)
@@ -322,6 +382,22 @@ extension GuideViewController {
 
     override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
         super.didUpdateFocus(in: context, with: coordinator)
+
+        // A reload removed the focused row: the first focus update after it moves focus off the old cell
+        // (see the "Focused row removed by reloadData" Dev Note).
+        if isFocusedRowRemoved {
+            let removedRowView = [context.nextFocusedView, context.previouslyFocusedView]
+                .compactMap { $0 }
+                .first { isInRemovedRow($0) }
+            if let removedRowView {
+                isFocusedRowRemoved = false
+                let removedCell = rowCell(containing: removedRowView)
+                DispatchQueue.main.async { [weak self] in
+                    self?.focusAfterRowRemoval(removedCell: removedCell)
+                }
+                return
+            }
+        }
 
         // Only care about focus entering the guide from outside it.
         guard let nextView = context.nextFocusedView, nextView.isDescendant(of: view) else { return }

@@ -112,7 +112,7 @@ class GuideRowCell: UITableViewCell {
     
     private(set) lazy var channelNameView: ChannelNameView = ChannelNameView()
     
-    private lazy var favoriteButtonView: FavoriteToggleView = FavoriteToggleView()
+    private(set) lazy var favoriteButtonView: FavoriteToggleView = FavoriteToggleView()
 
     private lazy var emptyProgramView: EmptyProgramView = {
         let _emptyProgramView = EmptyProgramView(frame: CGRect.zero)

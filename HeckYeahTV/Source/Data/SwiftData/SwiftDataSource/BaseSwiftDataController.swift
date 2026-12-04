@@ -295,6 +295,7 @@ class BaseSwiftDataController: SwiftDataProvider {
             let bundleEntry = bundleEntry(for: channelId, channelBundleId: channelBundleId)
             bundleEntry?.isFavorite.toggle()
             try viewContext.saveChangesIfNeeded()
+            logDebug("isFavorite toggled on \(bundleEntry?.channel?.title ?? "🚨 <Channel Not Found> 🚨") for channelId \(channelId)")
         } catch {
             logError("Failed to save favorite toggle for channelId: \(channelId), channelBundleId: \(channelBundleId). Error: \(error)")
         }
