@@ -15,22 +15,22 @@ extension View {
     /// ```
     /// var body: some View {
     ///     YourView()
-    ///         .trackScreen("Settings")
+    ///         .trackScreen(.settings)
     /// }
     /// ```
-    func trackScreen(_ screenName: String) -> some View {
+    func trackScreen(_ screenName: ScreenName) -> some View {
         modifier(ScreenTrackingModifier(screenName: screenName))
     }
 }
 
 private struct ScreenTrackingModifier: ViewModifier {
-    let screenName: String
+    let screenName: ScreenName
     @Injected(\.analytics) private var analytics
     
     func body(content: Content) -> some View {
         content
             .onAppear {
-                analytics.log(.screenViewed(screenName: screenName))
+                analytics.log(.screenViewed(screenName: screenName.rawValue))
             }
     }
 }

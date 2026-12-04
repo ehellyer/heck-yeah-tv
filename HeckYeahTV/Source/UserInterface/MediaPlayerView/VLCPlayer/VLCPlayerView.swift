@@ -39,7 +39,7 @@ struct VLCPlayerView: View {
                 StreamSwitchingActivity()
             }
         }
-        .trackScreen("Player")
+        .trackScreen(.vlcPlayer)
         .onChange(of: scenePhase) { oldPhase, newPhase in
             // Resets flags when resuming from BG.
             if newPhase == .active {

@@ -22,6 +22,8 @@ struct RecentsView: View {
         _recentlyViewed = Query(descriptor)
     }
     
+    private let screenName = ScreenName.recents
+
     private var recentChannelIds: [ChannelId] {
         // Get top 10 channel IDs from recently viewed
         recentlyViewed.prefix(10).compactMap { $0.channel.id }
@@ -44,7 +46,8 @@ struct RecentsView: View {
                     LazyVStack(alignment: .leading, spacing: AppStyle.GuideView.rowSpacing) {
                         ForEach(recentChannelIds, id: \.self) { channelId in
                             ChannelViewLoader(channelId: channelId,
-                                              hideFavoritesView: true)
+                                              hideFavoritesView: true,
+                                              screenName: screenName)
                             .id(channelId)
                         }
                     }
@@ -54,7 +57,7 @@ struct RecentsView: View {
                 .contentMargins(.top, 5)
                 .contentMargins(.bottom, 5)
                 .scrollIndicators(.visible)
-                .trackScreen("Recents")
+                .trackScreen(screenName)
                 .onAppear() {
                     scrollToTopOfRecents(using: proxy)
                 }

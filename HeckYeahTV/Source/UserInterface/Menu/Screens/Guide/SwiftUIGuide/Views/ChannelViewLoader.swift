@@ -14,12 +14,16 @@ struct ChannelViewLoader: View {
     let channelId: ChannelId
     @State var hideFavoritesView: Bool = false
     
+    /// The screen this row is on, reported in `channel_viewed` when the channel is picked.
+    var screenName: ScreenName
+
     @StateObject private var loader = ChannelRowLoader()
-    
+
     var body: some View {
         let channel = loader.channelResult?.channel
         ChannelView(channel: channel,
-                    hideFavoritesView: hideFavoritesView)
+                    hideFavoritesView: hideFavoritesView,
+                    screenName: screenName)
             .modifier(RedactedIfNeeded(type: channel))
             .onAppear {
                 loader.load(channelId: channelId)
@@ -42,6 +46,6 @@ struct ChannelViewLoader: View {
     let channelId = swiftDataController.channelBundleMap.channelIds[2]
     
     return TVPreviewView() {
-        ChannelViewLoader(channelId: channelId)
+        ChannelViewLoader(channelId: channelId, screenName: .guide)
     }
 }

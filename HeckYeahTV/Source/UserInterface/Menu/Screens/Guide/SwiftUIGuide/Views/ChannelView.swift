@@ -16,7 +16,10 @@ struct ChannelView: View {
     @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
     @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
     @FocusState private var focusedButton: FocusedButton?
-    
+
+    /// The screen this row is on, reported in `channel_viewed` when the channel is picked.
+    var screenName: ScreenName
+
     private var isPlaying: Bool {
         let selectedChannel = swiftDataController.selectedChannel
         return selectedChannel != nil && selectedChannel == channel
@@ -30,7 +33,7 @@ struct ChannelView: View {
             }
             
             Button {
-                swiftDataController.selectedChannel = channel
+                swiftDataController.selectChannel(channel, screenName: screenName)
 #if os(tvOS)
                 // Selecting any channel, even the one already playing, returns to full screen TV.
                 withAnimation {
@@ -71,11 +74,11 @@ struct ChannelView: View {
     return TVPreviewView() {
         VStack {
 
-            ChannelView(channel: channel1)
+            ChannelView(channel: channel1, screenName: .guide)
             
-            ChannelView(channel: channel2)
+            ChannelView(channel: channel2, screenName: .guide)
             
-            ChannelView(channel: channel3)
+            ChannelView(channel: channel3, screenName: .guide)
             
         }
         .onAppear {

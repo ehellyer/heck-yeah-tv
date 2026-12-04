@@ -27,7 +27,14 @@ protocol ChannelManageable {
 
     /// The most recently viewed channel, so it's the one that plays at launch.  Setting it records a new view,
     /// so your history picks up every channel you flip to.
+    ///
+    /// Setting it directly doesn't log analytics, so app code (boot, reset) can set it without counting as a view.
+    /// When the user picks a channel, call `selectChannel(_:screenName:)` instead.
     var selectedChannel: Channel? { get set }
+
+    /// Plays the channel the user picked and logs `channel_viewed` with the screen it was picked from.
+    /// Passing `nil` clears the selection and logs nothing.
+    func selectChannel(_ channel: Channel?, screenName: ScreenName)
     
     /// A no-nonsense flag: `true` if the catalog has even one IPTV channel.
     var hasIPTVChannelsInStore: Bool { get }

@@ -15,7 +15,7 @@ enum AnalyticsEvent: Sendable {
     // MARK: - Channel Events
     
     /// User viewed a channel
-    case channelViewed(channelId: String, channelName: String, source: ChannelSource)
+    case channelViewed(channelId: String, channelName: String, screenName: ScreenName)
     
     /// User favorited a channel
     case channelFavorited(channelId: String, channelName: String)
@@ -153,11 +153,11 @@ enum AnalyticsEvent: Sendable {
     var parameters: [String: Any] {
         switch self {
         // Channel Events
-        case .channelViewed(let id, let name, let source):
+        case .channelViewed(let id, let name, let screenName):
             return [
                 "channel_id": id,
                 "channel_name": name,
-                "source": source.rawValue
+                "screen_name": screenName.rawValue
             ]
             
         case .channelFavorited(let id, let name),
@@ -284,11 +284,14 @@ enum AnalyticsEvent: Sendable {
 
 // MARK: - Supporting Types
 
-/// Channel source for analytics tracking
-enum ChannelSource: String, Sendable {
+/// ScreenName used for analytics tracking at a screen level.
+enum ScreenName: String, Sendable {
     case guide = "guide"
     case recents = "recents"
-    case favorites = "favorites"
-    case search = "search"
-    case directInput = "direct_input"
+    case settings = "settings"
+    case bundleEdit = "bundle_edit"
+    case bundleAdd = "bundle_add"
+    case tunerDetails = "tuner_details"
+    case vlcPlayer = "vlc_player"
+    case avPlayer = "av_player"
 }

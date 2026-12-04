@@ -33,7 +33,7 @@ struct AVPlayerView: View {
                 StreamSwitchingActivity()
             }
         }
-        .trackScreen("Player")
+        .trackScreen(.avPlayer)
         .onAppear {
             controller.onPlaybackFailure = onPlaybackFailure
             controller.setVolume(appState.playerVolume)

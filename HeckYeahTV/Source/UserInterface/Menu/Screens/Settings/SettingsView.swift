@@ -280,7 +280,7 @@ struct SettingsView: View {
             }
         }
                   
-        .trackScreen("Settings")
+        .trackScreen(.settings)
         .onAppear() {
             reloadIPTVChannelCount()
         }

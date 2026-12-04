@@ -160,7 +160,9 @@ class GuideViewController: UIViewController {
     }
     
     //MARK: - Private API
-    
+
+    private let screenName = ScreenName.guide
+
     @Injected(\.swiftDataController)
     private var swiftDataController: BaseSwiftDataController
     
@@ -228,8 +230,9 @@ class GuideViewController: UIViewController {
     }
 
     private func setPlayingChannel(id: ChannelId) throws {
-        let channel = swiftDataController.channel(for: id)
-        swiftDataController.selectedChannel = channel
+        if let channel = swiftDataController.channel(for: id) {
+            swiftDataController.selectChannel(channel, screenName: screenName)
+        }
         reloadVisibleRows()
     }
     

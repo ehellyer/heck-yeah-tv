@@ -8,7 +8,7 @@ Bugs are numbered `B#` and to-dos `T#`. Check an item off here when it's fixed, 
 
 ### Bugs
 
-- [ ] **B1** Analytics: `channel_viewed` always reports `source: "guide"`
+- [x] **B1** Analytics: `channel_viewed` always reports `source: "guide"`
 - [ ] **B2** Analytics: Settings `screen_viewed` fires 2–3 times per visit
 - [ ] **B3** Player: SwiftVLC briefly loads the IPTV URL when switching from a tuner channel to IPTV
 - [ ] **B4** Guide: focus assert on `GuideRowCell` when focus is restored by code
@@ -44,6 +44,12 @@ analytics.log(.channelViewed(channelId: channel.id, channelName: channel.title, 
 **Idea:** Have the callers pass the source (the Guide's `GuideViewController.selectChannel` and Recents' `ChannelView`), using the existing `ChannelSource` enum in `AnalyticsEvent.swift`. Boot and restore code also sets `selectedChannel`, so decide what source those should report.
 
 **Note:** `recent_channel_selected` was deleted because `channel_viewed` with `source: "recents"` covers it, so fixing the source is now the only way Recents selections get counted. The first-launch default channel pick also logs `channel_viewed`; decide whether it should.
+
+**Fix (`bugfix/channel-source-analytics`):** The `selectedChannel` setter no longer logs. User picks go through the new `selectChannel(_:screenName:)`, which logs `channel_viewed` with the screen the channel was picked from. Passing `nil` clears the selection and logs nothing. `ChannelSource` was replaced by a typed `ScreenName` enum, which `trackScreen` also uses.
+- The tvOS Guide and the SwiftUI `GuideView` pass `.guide`. `ChannelView` and `ChannelViewLoader` take a required `screenName`, and Recents passes `.recents`.
+- Boot and reset set `selectedChannel` directly, so the first-launch default channel isn't logged, because it isn't a user choice.
+- Picks made with the Favorites only filter on still report `guide`.
+- **Analytics data change:** the `channel_viewed` parameter `source` is renamed `screen_name`. Screen names are snake_case (`guide`, `recents`, `settings`, `av_player`, `vlc_player`). `screen_viewed` used to send `"Guide"`, `"Recents"`, `"Settings"` and `"Player"`, so reports will show the old and new values as different screens.
 
 ### B2. Analytics: Settings `screen_viewed` fires 2–3 times per visit
 
@@ -105,6 +111,8 @@ It happens when the program carousel closes and focus returns to its program cel
 **Problem:** `.trackScreen("Player")` is on `VLCPlayerView` and `AVPlayerView`, so it fires every time the player view is created. That includes every channel change and every AVPlayer ↔ VLC swap, so it isn't really a screen view.
 
 **Idea:** Log the "Player" screen view when the user returns to full-screen TV (the menu closes), or remove it and rely on the playback events in T3.
+
+**Note:** B1 split the single `"Player"` screen name into `av_player` and `vlc_player` (`ScreenName.avPlayer` / `.vlcPlayer`), which names the player engine rather than the screen. Decided (2026-12-04): keep logging them separately for now. Revisit if `channel_viewed` starts recording the channel provider, which would make the split unnecessary.
 
 ### B6. Recents: unfavoriting a channel leaves its row behind, and two channels share one row
 

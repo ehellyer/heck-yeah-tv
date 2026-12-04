@@ -55,15 +55,20 @@ class BaseSwiftDataController: SwiftDataProvider {
                     if let channel = newValue {
                         addRecentlyViewedChannel(channel: channel)
                         try viewContext.saveChangesIfNeeded()
-
-                        // Log analytics for channel viewing
-                        let source: ChannelSource = .guide // Default to guide, could be enhanced to track actual source
-                        analytics.log(.channelViewed(channelId: channel.id, channelName: channel.title, source: source))
                     }
                 } catch {
                     logError("Failed to save selectedChannel: \(error)")
                 }
             }
+        }
+    }
+
+    /// Plays the channel the user picked and logs `channel_viewed` with the screen it was picked from.
+    /// Passing `nil` clears the selection and logs nothing.
+    func selectChannel(_ channel: Channel?, screenName: ScreenName) {
+        selectedChannel = channel
+        if let channel {
+            analytics.log(.channelViewed(channelId: channel.id, channelName: channel.title, screenName: screenName))
         }
     }
     

@@ -19,7 +19,8 @@ struct GuideView: View {
     
     private let corner: CGFloat = 14
     private let hideGuideInfo: Bool = false
-    
+    private let screenName = ScreenName.guide
+
     private func isHorizontallyCompact(width: CGFloat) -> Bool {
         // Behave as compact when showing recents view.  This prevents the guide info to the right.
         if hideGuideInfo {
@@ -48,7 +49,7 @@ struct GuideView: View {
                             ForEach(swiftDataController.channelBundleMap.channelIds, id: \.self) { channelId in
                                 HStack(alignment: .top,
                                        spacing: AppStyle.GuideView.programSpacing) {
-                                    ChannelViewLoader(channelId: channelId)
+                                    ChannelViewLoader(channelId: channelId, screenName: screenName)
                                         .id(channelId)
                                         .frame(minWidth: combinedFCWidth)
                                         .frame(width: (compact) ? nil : combinedFCWidth)
@@ -76,7 +77,7 @@ struct GuideView: View {
 #if os(tvOS)
                     .focusSection()
 #endif
-                    .trackScreen("Guide")
+                    .trackScreen(screenName)
                     .onAppear {
                         swiftDataController.deletePastChannelPrograms()
                         
