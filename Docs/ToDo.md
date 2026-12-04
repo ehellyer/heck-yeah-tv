@@ -117,6 +117,12 @@ It happens when the program carousel closes and focus returns to its program cel
 
 **Note:** this may be what causes the guide to scroll about 90 pt when focus is restored (see the sidebar notes on `feature/tvos-sidebar-navigation`).
 
+**Analysis (2026-12-04, `bugfix/guide-row-focus-assert`, no code changes). The suspected cause is ruled out:**
+- **Reproduced on master** in the tvOS simulator: 4 asserts in one short run, at the focus restore when the menu opens and around the program carousel opening and closing. They don't happen on every sidebar close.
+- **Experiment:** with `GuideRowCell.preferredFocusEnvironments` removed entirely, the same run still logged 4 asserts. Focus still ended in the right place (the playing channel's name after the sidebar closes, and the program cell after the carousel closes). The override isn't the cause, and it was restored.
+- **Next suspect:** the assert names a `_UIFocusRegionContainerProxy` for the cell. Each row is a horizontal `UICollectionView`, a focus item container and scroll view, nested inside a `UITableView` cell. UIKit's focus search may reach the cell's region twice, once from the table and once from the nested collection view's coordinate space. It could be harmless UIKit noise for nested scroll views. Next step: a minimal repro, a table cell holding a horizontal collection view, to see whether UIKit logs it with no app code involved.
+- **Scroll jump (likely separate):** the first sidebar close after the menu opens moved the playing row about 104 pt (FOX's name went from y=640 to y=744). Later closes didn't move it, and the carousel close and Up/Down didn't scroll. The jump happened during a run with no assert, so the two may not be related.
+
 ### B5. Analytics: `screen_viewed("Player")` is noisy
 
 *Found in the analytics audit (2026-12-03).*
