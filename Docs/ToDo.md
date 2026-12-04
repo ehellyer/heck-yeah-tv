@@ -139,6 +139,16 @@ It happens when the program carousel closes and focus returns to its program cel
 
 **Suspected cause:** Changing `isFavorite` saves the model, which re-runs the `@Query` and `onChange(of: recentChannelIds)` (that scrolls and moves focus). Recents shouldn't filter by favorite at all, so either the list briefly changes and the `LazyVStack` gets its layout wrong, or a row's identity changes while its old view stays on screen.
 
+**Analysis (2026-12-04, `bugfix/unfavorite-row-overlap`, no code changes yet). Blocked on which screen and platform:**
+- **Recents has no favorite control on any platform.** `RecentsView` has passed `hideFavoritesView: true` since 5001a97 (2026-02-20). In the tvOS simulator, each Recents row is a single button with no star.
+- **The symptom matches the Guide with "Favorites only" ON**, where unfavoriting a channel removes its row. In the tvOS simulator, with FOX, ROAR and Comet starred, unfavoriting ROAR removed the row cleanly. Comet moved up to ROAR's y, with no visible overlap.
+- **One oddity matches "left behind".** After unfavoriting ROAR while it was playing, the focused element was drawn as Comet's name, but Select acted like ROAR. It closed the menu without playing or logging, which is the "channel already playing" path in `GuideViewController.selectChannel`. That run was noisy (the menu timed out between presses), so this needs a clean repro.
+- **Possible cause to check:**
+  - The toggle path: `FavoriteToggleView` → `toggleIsFavorite` (save) → `reloadVisibleRows()`, which reconfigures the visible cells with their *old* channel IDs. The didSave observer then rebuilds `channelBundleMap` after a debounce, and `GuideViewController`'s observation calls `reloadData()` after another one.
+  - Between those steps, `numberOfRows` and `cellForRowAt` read the *new* map while the table still holds the old rows. The focused star's cell is the one being removed, and tvOS may keep the focused cell on screen while the next row's cell takes its place.
+  - Possible fix: when Favorites only is on, delete the row with `deleteRows`/`insertRows`, or a diffable data source, instead of `reloadData()`, and move focus to a neighbor first.
+- **Need from Ed:** which screen and platform showed the two channels on one row (tvOS Guide with Favorites only? iOS/macOS?), and whether the unfavorited channel was the one playing.
+
 ### B7. Menu: swiping all the way left opens the sidebar from screens below a section's root
 
 *Reported 2026-12-03.*
