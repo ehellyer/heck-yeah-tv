@@ -13,16 +13,18 @@ struct VLCPlayerView: View {
     
     @Environment(\.scenePhase) private var scenePhase
     @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
-    @State private var swiftDataController: SwiftDataProvider = InjectedValues[\.swiftDataController]
     @State private var isStreamUnplayable = false
     @State private var isSwitchingStreams = false
-    
-    private var selectedChannel: Channel? { swiftDataController.selectedChannel }
-    
+
+    /// The channel to play, handed in by UnifiedPlayerView only when VLC is the chosen player.
+    /// (Not read from `selectedChannel` here: this view would see an IPTV channel in the same update that
+    /// UnifiedPlayerView swaps it out for AVPlayer, and start loading it before it's removed.)
+    let channel: Channel?
+
     var body: some View {
         ZStack {
             SwiftVLCPlayerView(
-                selectedChannel: selectedChannel,
+                selectedChannel: channel,
                 shouldPause: appState.isPlayerPaused,
                 scenePhase: scenePhase,
                 playerVolume: appState.playerVolume,

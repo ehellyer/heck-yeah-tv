@@ -10,7 +10,7 @@ Bugs are numbered `B#` and to-dos `T#`. Check an item off here when it's fixed, 
 
 - [x] **B1** Analytics: `channel_viewed` always reports `source: "guide"`
 - [x] **B2** Analytics: Settings `screen_viewed` fires 2–3 times per visit (closed, can't reproduce)
-- [ ] **B3** Player: SwiftVLC briefly loads the IPTV URL when switching from a tuner channel to IPTV
+- [x] **B3** Player: SwiftVLC briefly loads the IPTV URL when switching from a tuner channel to IPTV
 - [ ] **B4** Guide: focus assert on `GuideRowCell` when focus is restored by code
 - [ ] **B5** Analytics: `screen_viewed("Player")` is noisy
 - [ ] **B6** Recents: unfavoriting a channel leaves its row behind, and two channels share one row
@@ -100,6 +100,12 @@ The 12-02 repro was captured while the tvOS menu was being rebuilt. The double `
 ```
 
 **Suspected cause:** `VLCPlayerView` and `SwiftVLCPlayerView` watch `swiftDataController.selectedChannel` themselves. VLC reacts in the same update where `UnifiedPlayerView.usesAVPlayer(for:)` picks AVPlayer, so it starts loading before it's removed. The playback watchdog also starts and stops in this window. Related to the AVPlayer-first IPTV work (commit 52a6368).
+
+**Fix (`bugfix/vlc-loads-iptv-url`):** Confirmed cause: `VLCPlayerView` read `selectedChannel` itself, so it re-rendered with the IPTV channel in the same update that `UnifiedPlayerView` swapped it for `AVPlayerView`. Its `onChange(of: url)` loaded the URL before `onDisappear` stopped it. Now `VLCPlayerView` takes `let channel: Channel?` from `UnifiedPlayerView`, like `AVPlayerView`, so only `UnifiedPlayerView` reads `selectedChannel`, and VLC only ever gets a channel it should play.
+
+**Verified (tvOS simulator, 2026-12-04):** FOX 35.1 (VLC) → 30A The Beach Show (IPTV) logged only `AVPlayer: Loading` and `SwiftVLC: Stop requested`. VLC didn't load the IPTV URL, and libVLC logged no TLS or HTTP errors. Switching back to FOX 35.1 played in VLC. Not tested: the AVPlayer → VLC fallback path (it creates `VLCPlayerView` with the failed channel, so its logic is unchanged).
+
+**Seen during the test (not B3):** WRIC-TV 108.1 failed in VLC with `HTTP connection failure` from the tuner and was marked unplayable. That's likely the tuner or channel, not the app.
 
 ### B4. Guide: focus assert on `GuideRowCell` when focus is restored by code
 

@@ -31,6 +31,10 @@ import SwiftUI
 /// The URL is added to avPlayerFailedURLs, the view re-renders, and VLCPlayerView plays that stream instead.
 /// VLC's own watchdog then handles stalls (reload) and, as the last resort, shows the unplayable overlay.
 /// avPlayerFailedURLs lives in @State, so it lasts for this view's lifetime (the app session), not across launches.
+///
+/// Only this view reads `selectedChannel`, and it hands the channel to whichever player it picks. If a player read
+/// `selectedChannel` itself, it would see a channel meant for the other player in the same update that swaps it out,
+/// and start loading it before it's removed (VLC used to open IPTV URLs this way).
 struct UnifiedPlayerView: View {
 
     @State private var swiftDataController: SwiftDataProvider = InjectedValues[\.swiftDataController]
@@ -47,7 +51,7 @@ struct UnifiedPlayerView: View {
                 }
             } else {
                 // HDHomeRun channels, IPTV fallback, and no channel selected (VLC handles a nil channel).
-                VLCPlayerView()
+                VLCPlayerView(channel: swiftDataController.selectedChannel)
             }
         }
 #if DEBUG
