@@ -11,11 +11,11 @@ Bugs are numbered `B#` and to-dos `T#`. Check an item off here when it's fixed, 
 - [x] **B1** Analytics: `channel_viewed` always reports `source: "guide"`
 - [x] **B2** Analytics: Settings `screen_viewed` fires 2–3 times per visit (closed, can't reproduce)
 - [x] **B3** Player: SwiftVLC briefly loads the IPTV URL when switching from a tuner channel to IPTV
-- [ ] **B4** Guide: focus assert on `GuideRowCell` when focus is restored by code
-- [ ] **B5** Analytics: `screen_viewed("Player")` is noisy
+- [ ] **B4** Guide: focus assert on `GuideRowCell` when focus is restored by code (deferred)
+- [ ] **B5** Analytics: `screen_viewed("Player")` is noisy (deferred)
 - [x] **B6** Guide (tvOS): unfavoriting the top row with Favorites only on leaves the row behind
 - [x] **B7** Menu: swiping all the way left opens the sidebar from screens below a section's root
-- [ ] **B8** Settings: Tuner Details opens with focus on Delete Tuner (tvOS)
+- [ ] **B8** Settings: Tuner Details opens with focus on Delete Tuner (tvOS) (deferred)
 
 ### To-dos
 
@@ -112,6 +112,8 @@ The 12-02 repro was captured while the tvOS menu was being rebuilt. The double `
 
 *Found during `feature/tvos-sidebar-navigation` (2026-12-02).*
 
+**Status:** Deferred (2026-12-04).
+
 **Problem:** Whenever the guide moves focus by code, UIKit logs this two or three times:
 
 ```
@@ -127,6 +129,8 @@ It happens when the program carousel closes and focus returns to its program cel
 ### B5. Analytics: `screen_viewed("Player")` is noisy
 
 *Found in the analytics audit (2026-12-03).*
+
+**Status:** Deferred (2026-12-04).
 
 **Problem:** `.trackScreen("Player")` is on `VLCPlayerView` and `AVPlayerView`, so it fires every time the player view is created. That includes every channel change and every AVPlayer ↔ VLC swap, so it isn't really a screen view.
 
@@ -209,6 +213,8 @@ It happens when the program carousel closes and focus returns to its program cel
 ### B8. Settings: Tuner Details opens with focus on Delete Tuner (tvOS)
 
 *Found while verifying B7 (2026-12-04).*
+
+**Status:** Deferred (2026-12-04).
 
 **Problem:** Pushing Tuner Details from Settings → Network Tuners puts the initial focus on the destructive **Delete Tuner** button. A `confirmationDialog` still has to be accepted (`DeviceDetailView.swift` ~line 156), so one stray Select doesn't delete the tuner. But a destructive action shouldn't be the default focus.
 
