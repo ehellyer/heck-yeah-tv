@@ -64,7 +64,7 @@ struct MenuPickerView: View {
                                             analytics.log(.favoritesFilterToggled(isEnabled: swiftDataController.showFavoritesOnly))
                                         })
                             ) {
-                                Label("Favorites only", systemImage: "star.fill")
+                                Label("Favorites Only", systemImage: "star.fill")
                                     .tint(Color.yellow)
                                     .labelStyle(.titleAndIcon)
                             }

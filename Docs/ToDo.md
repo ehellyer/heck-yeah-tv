@@ -236,6 +236,8 @@ It happens when the program carousel closes and focus returns to its program cel
 - While the program carousel is open, the menu's section pill shows through behind the carousel title.
 - Settings shows both the menu's section pill ("< Settings") and its own large "Settings" title. Decide whether to keep both.
 - The Settings push/pop logs `[API] cannot add handler to 0 from 0 - dropping` each time. It looks like system noise, but confirm.
+- [x] Capitalize both words of "Favorites Only" in the UI on all platforms (added 2026-12-04): the tvOS sidebar toggle, the iOS/macOS menu toggle, and the no favorites view text.
+- [x] tvOS sidebar: the "Favorites Only" star is yellow whenever the row isn't focused, on or off (added 2026-12-04). Before, it was white when off. On the focused (white) row it stays black, for contrast.
 
 ### Analytics audit, all platforms (2026-12-03)
 

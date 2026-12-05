@@ -20,7 +20,7 @@ struct NoChannelsFavorites: View {
             Text("You have no favorite channels")
                 .font(.headline)
                 .foregroundStyle(.guideForegroundNoFocus)
-            Text("Turn off the show favorites only filter, then add some channels as your favorites by tapping the star icon.")
+            Text("Turn off the Favorites Only filter, then add some channels as your favorites by tapping the star icon.")
                 .font(.subheadline)
                 .foregroundStyle(.guideForegroundNoFocus)
             
