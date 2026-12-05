@@ -58,7 +58,7 @@ struct CountryPickerView: View {
                 }
             }
         }
-        .navigationTitle("Country")
+        .settingsNavigationTitle("Country")
 #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
 #endif

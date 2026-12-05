@@ -45,7 +45,7 @@ struct AddBundleView: View {
 
             Spacer()
         }
-        .navigationTitle("Add Bundle")
+        .settingsNavigationTitle("Add Bundle")
 #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
 #endif

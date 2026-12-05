@@ -38,8 +38,9 @@ struct MenuTabView: View {
                 // Keeps its row while the sidebar is open so the content doesn't shift.
                 HStack {
                     MenuSidebarPill(section: appState.selectedTab, action: expandSidebar)
-                        .opacity(sidebar.isExpanded ? 0 : 1)
-                        .disabled(not(isPillEnabled))
+                        // Also hidden while the program carousel is open, so it doesn't show through behind the carousel title.
+                        .opacity(sidebar.isExpanded || appState.showProgramDetailCarousel != nil ? 0 : 1)
+                        .disabled(not(isPillEnabled) || appState.showProgramDetailCarousel != nil)
                     Spacer()
                 }
                 // Full-width focus section, so Up from anywhere below (for example a program cell to the right of the pill)

@@ -49,7 +49,7 @@ struct DeviceSelectionView: View {
 #if os(iOS)
         .listStyle(.insetGrouped)
 #endif
-        .navigationTitle("Channel Provider Selection")
+        .settingsNavigationTitle("Channel Provider Selection")
 #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
 #endif

@@ -125,7 +125,7 @@ struct DeviceDetailView: View {
         .clipped()
         .focusSection()
 #endif
-        .navigationTitle("Tuner Details")
+        .settingsNavigationTitle("Tuner Details")
 #if !os(tvOS)
         .scrollContentBackground(.hidden)
 #endif
