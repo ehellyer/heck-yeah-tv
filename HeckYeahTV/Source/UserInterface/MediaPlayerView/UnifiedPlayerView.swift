@@ -94,3 +94,42 @@ struct UnifiedPlayerView: View {
     }
 #endif
 }
+
+//MARK: - PlaybackAnalytics
+
+/// Logs `playback_started`, `playback_stopped` and `playback_error` for one player view.  Each player view owns one as @State.
+///
+/// - Started: once per stream, the first time the player actually plays it.  Stall reloads, error retries and
+///   resuming from pause don't count.
+/// - Stopped: when a stream that started goes away (channel change, background, the player giving up, or the view
+///   leaving).  `duration` runs from start to stop, pauses included.
+/// - Error: when a player gives up on a stream.
+@MainActor
+final class PlaybackAnalytics {
+
+    @Injected(\.analytics) private var analytics
+
+    /// The channel playing since `startDate`, or nil when nothing has started.
+    private var startedChannelId: ChannelId?
+    private var startDate: Date?
+
+    func started(_ channel: Channel?) {
+        guard let channel, startedChannelId == nil else { return }
+        startedChannelId = channel.id
+        startDate = Date()
+        analytics.log(.playbackStarted(channelId: channel.id, streamQuality: channel.quality.name ?? "unknown"))
+    }
+
+    /// Does nothing if the stream never started, so it's safe to call on every way out.
+    func stopped() {
+        guard let channelId = startedChannelId, let startDate else { return }
+        startedChannelId = nil
+        self.startDate = nil
+        analytics.log(.playbackStopped(channelId: channelId, duration: Date().timeIntervalSince(startDate)))
+    }
+
+    func error(_ channel: Channel?, _ message: String) {
+        guard let channel else { return }
+        analytics.log(.playbackError(channelId: channel.id, error: message))
+    }
+}

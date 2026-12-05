@@ -41,6 +41,7 @@ struct SwiftVLCPlayerView: View {
 
     @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
     @State private var controller = SwiftVLCPlaybackController()
+    @State private var playbackAnalytics = PlaybackAnalytics()
 
     var body: some View {
         VideoView(controller.player)
@@ -49,11 +50,25 @@ struct SwiftVLCPlayerView: View {
                 reconcile()
             }
             .onDisappear {
+                playbackAnalytics.stopped()
                 controller.stop()
             }
-            .onChange(of: selectedChannel?.url) { reconcile() }
+            .onChange(of: selectedChannel?.url) {
+                playbackAnalytics.stopped()
+                reconcile()
+            }
             .onChange(of: shouldPause) { reconcile() }
-            .onChange(of: scenePhase) { reconcile() }
+            .onChange(of: scenePhase) { _, newPhase in
+                if newPhase != .active {
+                    playbackAnalytics.stopped()
+                }
+                reconcile()
+            }
+            .onChange(of: controller.hasReachedPlaying) { _, hasReached in
+                if hasReached {
+                    playbackAnalytics.started(selectedChannel)
+                }
+            }
             .onChange(of: isStreamUnplayable) { reconcile() }
             .onChange(of: playerVolume) { _, volume in
                 controller.setVolume(volume)
@@ -66,6 +81,10 @@ struct SwiftVLCPlayerView: View {
             }
             // Publish the controller's status to VLCPlayerView's overlay flags.
             .onChange(of: controller.isStreamUnplayable) { _, isUnplayable in
+                if isUnplayable {
+                    playbackAnalytics.error(selectedChannel, "vlc_unplayable")
+                    playbackAnalytics.stopped()
+                }
                 isStreamUnplayable = isUnplayable
             }
             .onChange(of: controller.isSwitchingStreams) { _, isSwitching in
@@ -116,7 +135,9 @@ final class SwiftVLCPlaybackController {
     @ObservationIgnored private var lastErrorDate: Date?
 
     // Stall recovery - see the "VLC playback watchdog" Dev Note at the top of this file.
-    @ObservationIgnored private var hasReachedPlaying = false
+    /// Observable so SwiftVLCPlayerView can log `playback_started` when it flips to true.  Only `load(url:)` resets it,
+    /// so stall reloads and error retries don't count as new starts.
+    private(set) var hasReachedPlaying = false
     @ObservationIgnored private var stallRecoveryCount = 0
     @ObservationIgnored private let maxStallRecoveries = 3
     @ObservationIgnored private var lastStallRecoveryDate: Date?
@@ -280,7 +301,9 @@ final class SwiftVLCPlaybackController {
                         isSwitchingStreams = true
                     case .playing:
                         logDebug("SwiftVLC State: Playing")
-                        hasReachedPlaying = true
+                        if not(hasReachedPlaying) {
+                            hasReachedPlaying = true
+                        }
                         errorRetryCount = 0
                         isSwitchingStreams = false
                         isStreamUnplayable = false

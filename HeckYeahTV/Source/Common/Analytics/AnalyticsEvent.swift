@@ -60,13 +60,13 @@ enum AnalyticsEvent: Sendable {
     
     // MARK: - Playback Events
     
-    /// Pictures are moving.  Victory.  (Not sent yet.  See T3.)
+    /// Pictures are moving.  Victory.  Once per stream, when the player first actually plays it (see `PlaybackAnalytics`).
     case playbackStarted(channelId: String, streamQuality: String)
     
-    /// Pictures stopped moving, and how long they moved for.  (Not sent yet.  See T3.)
+    /// Pictures stopped moving, and how long they moved for.  Pauses don't stop the clock.
     case playbackStopped(channelId: String, duration: TimeInterval)
     
-    /// The stream threw a tantrum.  (Not sent yet.  See T3.)
+    /// A player gave up on the stream: `avplayer_fallback: <reason>` (off to VLC) or `vlc_unplayable` (the end of the road).
     case playbackError(channelId: String, error: String)
     
     // MARK: - Subtitle Events

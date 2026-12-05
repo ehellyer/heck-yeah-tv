@@ -17,12 +17,13 @@ Bugs are numbered `B#` and to-dos `T#`. Check an item off here when it's fixed, 
 - [x] **B7** Menu: swiping all the way left opens the sidebar from screens below a section's root
 - [ ] **B8** Settings: Tuner Details opens with focus on Delete Tuner (tvOS) (deferred)
 - [x] **B9** Player: changing channel while paused leaves the new channel paused
+- [ ] **B10** Guide (tvOS): selecting a channel sometimes doesn't close the menu
 
 ### To-dos
 
 - [x] **T1** Visual polish seen in the tvOS simulator
 - [x] **T2** Analytics: events missing on some platforms
-- [ ] **T3** Analytics: events defined but never logged
+- [x] **T3** Analytics: events defined but never logged
 
 ---
 
@@ -239,6 +240,16 @@ It happens when the program carousel closes and focus returns to its program cel
 
 **Verified (tvOS simulator, 2026-12-05):** Paused on FOX 35.1, then selected Comet 35.3 from the Guide. VLC loaded and played Comet with no Paused badge. (That run used an earlier version that kept re-selecting the playing channel paused. The condition has since been removed and not re-run.) Only tuner channels (VLC) were tested. The IPTV path (AVPlayer) reads the same pause state when it loads, but it wasn't run.
 
+### B10. Guide (tvOS): selecting a channel sometimes doesn't close the menu
+
+*Reported 2026-12-05.*
+
+**Problem:** Selecting a channel in the Guide sometimes plays it but leaves the menu (guide) open, until the inactivity timer closes it. Most of the time the menu closes right away.
+
+**Seen:** in the tvOS simulator during the T3 playback test, picking the IPTV channel "30A The Beach Show" while a tuner channel (VLC) was playing played the channel, but the menu stayed up until auto-dismiss. Tuner picks in the same run closed the menu right away. Ed has seen it happen too. It's not yet known whether it's tied to switching from VLC to AVPlayer.
+
+**Where to start:** `GuideViewController.selectChannel(_:)` sets `appState.showAppMenu = false` inside `withAnimation` on every pick, after `setPlayingChannel`. Check whether something reopens the menu or blocks the change, for example the player swap in `UnifiedPlayerView`, a focus change, or `MenuInactivityMonitor`.
+
 ---
 
 ## To-dos
@@ -317,4 +328,9 @@ Decide and wire up (or delete):
 - **`tuner_connection_failed`:** logged in `HomeRunController.fetchAll` when a found tuner fails its details or lineup fetch. These two run on actors, so they hop to the main actor with `MainActor.run`.
 - **`favorites_filter_toggled`:** moved into the `showFavoritesOnly` setter, so it's logged once per real change. The three UI call sites were removed: the sidebar, the menu toggle, and the no favorites button.
 - **Screen views:** `bundle_add`, `bundle_edit` and `tuner_details` now log from their screens.
-- **Still open: `playback_started` / `playback_stopped` / `playback_error`.** Waiting on decisions: what counts as a start, whether the AVPlayer→VLC fallback is an error, and whether pause ends playback.
+- **Playback (`todo/playback-analytics`, 2026-12-05):** `PlaybackAnalytics` (in `UnifiedPlayerView.swift`) is owned by `AVPlayerView` and `SwiftVLCPlayerView`.
+  - **`playback_started`:** once per stream, the first time the player actually plays it: AVPlayer's `hasStartedPlaying`, or VLC's first `.playing`. Stall reloads, error retries and resuming from pause don't count.
+  - **`playback_stopped`:** when a started stream goes away (channel change, background, the player giving up, or the view leaving). `duration` includes pauses; pause is ignored for now (Ed's decision).
+  - **`playback_error`:** `avplayer_fallback: <reason>` when AVPlayer gives up and hands the stream to VLC, and `vlc_unplayable` when VLC gives up.
+  - **Verified (tvOS simulator):** tuner → tuner → IPTV → tuner logged a started/stopped pair for each channel, with SD/HD quality. The IPTV channel stalled in AVPlayer and logged `playback_error` (`avplayer_fallback: stalled…`), then stopped, then a new `playback_started` from VLC.
+  - **AVPlayer → VLC fallback:** one channel shows up as two start/stop pairs, one per player. That's fine (Ed, 2026-12-05).

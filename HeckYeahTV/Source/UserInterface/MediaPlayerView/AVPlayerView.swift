@@ -24,6 +24,7 @@ struct AVPlayerView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
     @State private var controller = AVPlaybackController()
+    @State private var playbackAnalytics = PlaybackAnalytics()
 
     var body: some View {
         ZStack {
@@ -35,14 +36,19 @@ struct AVPlayerView: View {
         }
         .trackScreen(.avPlayer)
         .onAppear {
-            controller.onPlaybackFailure = onPlaybackFailure
+            controller.onPlaybackFailure = { url in
+                playbackAnalytics.error(channel, "avplayer_fallback: \(controller.failureReason ?? "unknown")")
+                onPlaybackFailure(url)
+            }
             controller.setVolume(appState.playerVolume)
             loadChannel(url: channel.url)
         }
         .onDisappear {
+            playbackAnalytics.stopped()
             controller.stop()
         }
         .onChange(of: channel.url) { _, newURL in
+            playbackAnalytics.stopped()
             loadChannel(url: newURL)
         }
         .onChange(of: scenePhase) { _, newPhase in
@@ -50,7 +56,13 @@ struct AVPlayerView: View {
                 // Live stream: reload to rejoin at the live edge when returning to the foreground.
                 loadChannel(url: channel.url)
             } else {
+                playbackAnalytics.stopped()
                 controller.stop()
+            }
+        }
+        .onChange(of: controller.hasStartedPlaying) { _, hasStarted in
+            if hasStarted {
+                playbackAnalytics.started(channel)
             }
         }
         .onChange(of: appState.isPlayerPaused) { _, isPaused in
@@ -123,8 +135,11 @@ final class AVPlaybackController {
     @ObservationIgnored private let watchdog = Watchdog()
     @ObservationIgnored private var currentURL: URL?
     @ObservationIgnored private var shouldPlay = true
-    @ObservationIgnored private var hasStartedPlaying = false
+    /// Observable so AVPlayerView can log `playback_started` when it flips to true.  Reset on every load.
+    private(set) var hasStartedPlaying = false
     @ObservationIgnored private var hasReportedFailure = false
+    /// Why AVPlayer gave up, set just before `onPlaybackFailure` is called.
+    @ObservationIgnored private(set) var failureReason: String?
     @ObservationIgnored private var lastPlaybackTime: CMTime?
     @ObservationIgnored private var lastProgressDate = Date()
     @ObservationIgnored private var playbackStartDate: Date?
@@ -363,6 +378,7 @@ final class AVPlaybackController {
     private func reportFailure(url: URL, reason: String) {
         guard not(hasReportedFailure) else { return }
         hasReportedFailure = true
+        failureReason = reason
         logError("AVPlayer: Unable to play \(url.absoluteString) (\(reason)) - falling back to VLC")
 #if DEBUG
         PlayerDebugInfo.shared.lastAVPlayerFailure = "\(reason) - \(url.absoluteString)"
