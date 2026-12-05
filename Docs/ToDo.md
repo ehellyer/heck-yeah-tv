@@ -19,7 +19,7 @@ Bugs are numbered `B#` and to-dos `T#`. Check an item off here when it's fixed, 
 
 ### To-dos
 
-- [ ] **T1** Visual polish seen in the tvOS simulator
+- [x] **T1** Visual polish seen in the tvOS simulator
 - [x] **T2** Analytics: events missing on some platforms
 - [ ] **T3** Analytics: events defined but never logged
 
@@ -230,12 +230,28 @@ It happens when the program carousel closes and focus returns to its program cel
 
 *Found during `feature/tvos-sidebar-navigation` (2026-12-02).*
 
-- Titles of pushed Settings screens ("Channel Bundle", "Tuner Details") are dim grey over the video and hard to read.
-- On the Tuner Details row, the green "Online" status is hard to read when the row is focused (white background).
-- After scrolling, the top guide row is cut off sharply at the top of the guide (below the menu's section pill), with no fade.
-- While the program carousel is open, the menu's section pill shows through behind the carousel title.
-- Settings shows both the menu's section pill ("< Settings") and its own large "Settings" title. Decide whether to keep both.
-- The Settings push/pop logs `[API] cannot add handler to 0 from 0 - dropping` each time. It looks like system noise, but confirm.
+- [x] Titles of pushed Settings screens ("Channel Bundle", "Tuner Details") are dim grey over the video and hard to read.
+  - Fixed with a new `settingsNavigationTitle(_:)` (in `SettingsContainerView.swift`). On tvOS it draws the title white in the toolbar's principal slot, like the Settings root; other platforms use `navigationTitle`. Every Settings screen uses it.
+- [x] On the Tuner Details row, the green "Online" status is hard to read when the row is focused (white background).
+  - Fixed with `TunerStatusColor` in `SettingsView.swift`: darker green and red on the focused tvOS row, for both the text and the antenna icon.
+  - "Not Used" on the same row was invisible when focused (a fixed `.gray`). It's now `.secondary`.
+- [x] After scrolling, the top guide row is cut off sharply at the top of the guide (below the menu's section pill), with no fade.
+  - Done (2026-12-05). A gradient mask was tried and then removed, because it interfered with the edge style the guide already has. No code change.
+- [x] While the program carousel is open, the menu's section pill shows through behind the carousel title.
+  - Fixed: the pill is hidden and disabled while the carousel is open (`MenuTabView`).
+- [x] Settings shows both the menu's section pill ("< Settings") and its own large "Settings" title. Decide whether to keep both.
+  - Decided (2026-12-05): keep both for now.
+- [x] The Settings push/pop logs `[API] cannot add handler to 0 from 0 - dropping` each time. It looks like system noise, but confirm.
+  - Confirmed system noise (2026-12-05). It's logged once per push and once per pop, from the system `[API]` category rather than the app. No effect was seen on navigation, focus or Back.
+- [x] Capitalize both words of "Favorites Only" in the UI on all platforms (added 2026-12-04): the tvOS sidebar toggle, the iOS/macOS menu toggle, and the no favorites view text.
+- [x] tvOS sidebar: the "Favorites Only" star is yellow whenever the row isn't focused, on or off (added 2026-12-04). Before, it was white when off. On the focused (white) row it stays black, for contrast.
+
+**Seen while verifying (2026-12-05), deferred to the Settings design update:**
+
+The whole Settings screen needs a design update. These are left for that work, not fixed here:
+- Channel Bundle shows its "Channel Bundle" title, then a form section header that also reads "Channel Bundle" right below it.
+- On Tuner Details, the "Paused" badge overlaps the "Firmware" section text.
+- Tuner Details opened with focus on "Deactivate" this time (B8 saw "Delete Tuner"). B8 is deferred.
 
 ### Analytics audit, all platforms (2026-12-03)
 

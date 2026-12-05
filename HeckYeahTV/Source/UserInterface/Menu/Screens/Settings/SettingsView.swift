@@ -183,10 +183,10 @@ struct SettingsView: View {
                             HStack(spacing: 20) {
                                 if provider.isOffline {
                                     Image(systemName: "antenna.radiowaves.left.and.right.slash")
-                                        .foregroundStyle(.red)
+                                        .modifier(TunerStatusColor(isOffline: true))
                                 } else {
                                     Image(systemName: "antenna.radiowaves.left.and.right")
-                                        .foregroundStyle(.green)
+                                        .modifier(TunerStatusColor(isOffline: false))
                                 }
                                 
                                 VStack(alignment: .leading, spacing: 4) {
@@ -204,7 +204,7 @@ struct SettingsView: View {
                                         
                                         Text(provider.isOffline ? "Offline" : "Online")
                                             .font(.caption)
-                                            .foregroundStyle(provider.isOffline ? .red : .green)
+                                            .modifier(TunerStatusColor(isOffline: provider.isOffline))
                                         
                                         // Deactivated by the user (or 'Not Now' on the new tuner prompt).  Gray, because red is Offline's color.
                                         if not(provider.isEnabled) {
@@ -212,9 +212,10 @@ struct SettingsView: View {
                                                 .font(.caption)
                                                 .foregroundStyle(.secondary)
                                             
+                                            // Secondary rather than a fixed gray, which vanished on the focused (white) tvOS row.
                                             Text("Not Used")
                                                 .font(.caption)
-                                                .foregroundStyle(.gray)
+                                                .foregroundStyle(.secondary)
                                         }
                                     }
                                 }
@@ -353,7 +354,30 @@ struct SettingsView: View {
     }
 }
 
+//MARK: - Tuner status color
 
+/// Green for Online, red for Offline.  On tvOS the focused row turns white, where bright green and red are hard to read,
+/// so the focused row uses darker shades.
+private struct TunerStatusColor: ViewModifier {
+
+    let isOffline: Bool
+
+    /// Whether the nearest focusable ancestor (the tuner row's NavigationLink) has focus.
+    @Environment(\.isFocused) private var isFocused
+
+    func body(content: Content) -> some View {
+        content.foregroundStyle(color)
+    }
+
+    private var color: Color {
+#if os(tvOS)
+        if isFocused {
+            return isOffline ? Color(red: 0.75, green: 0.0, blue: 0.0) : Color(red: 0.0, green: 0.5, blue: 0.0)
+        }
+#endif
+        return isOffline ? .red : .green
+    }
+}
 
 //MARK: - Previews
 

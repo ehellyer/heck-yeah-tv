@@ -62,7 +62,7 @@ struct MenuPickerView: View {
                                             swiftDataController.showFavoritesOnly = $0
                                         })
                             ) {
-                                Label("Favorites only", systemImage: "star.fill")
+                                Label("Favorites Only", systemImage: "star.fill")
                                     .tint(Color.yellow)
                                     .labelStyle(.titleAndIcon)
                             }

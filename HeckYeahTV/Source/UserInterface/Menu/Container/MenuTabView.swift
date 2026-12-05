@@ -39,8 +39,9 @@ struct MenuTabView: View {
                 // Keeps its row while the sidebar is open so the content doesn't shift.
                 HStack {
                     MenuSidebarPill(section: appState.selectedTab, action: expandSidebar)
-                        .opacity(sidebar.isExpanded ? 0 : 1)
-                        .disabled(not(isPillEnabled))
+                        // Also hidden while the program carousel is open, so it doesn't show through behind the carousel title.
+                        .opacity(sidebar.isExpanded || appState.showProgramDetailCarousel != nil ? 0 : 1)
+                        .disabled(not(isPillEnabled) || appState.showProgramDetailCarousel != nil)
                     Spacer()
                 }
                 // Full-width focus section, so Up from anywhere below (for example a program cell to the right of the pill)
@@ -264,7 +265,7 @@ private struct MenuSidebar: View {
             Spacer()
         }
         .padding(30)
-        .frame(width: 520) // Wide enough for "★ Favorites only   Off" on one line.
+        .frame(width: 520) // Wide enough for "★ Favorites Only   Off" on one line.
         .frame(maxHeight: .infinity, alignment: .top)
         .glassEffect(.regular, in: .rect(cornerRadius: 40))
         .focusSection()
@@ -324,7 +325,7 @@ private struct SidebarDivider: View {
     }
 }
 
-/// "★ Favorites only" with On/Off on the trailing edge.  The star is filled when on.
+/// "★ Favorites Only" with On/Off on the trailing edge.  The star is filled when on.
 private struct FavoritesOnlyLabel: View {
 
     let isOn: Bool
@@ -333,17 +334,16 @@ private struct FavoritesOnlyLabel: View {
     var body: some View {
         HStack {
             Label {
-                Text("Favorites only")
+                Text("Favorites Only")
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             } icon: {
                 Image(systemName: isOn ? "star.fill" : "star")
-                    // Yellow when on, except on the white focused row, where yellow is hard to read.
-                    .foregroundStyle(isOn && not(isFocused) ? Color.yellow : (isFocused ? Color.black : Color.white))
+                    // Yellow, except on the white focused row, where yellow is hard to read.
+                    .foregroundStyle(isFocused ? Color.black : Color.yellow)
             }
             Spacer(minLength: 12)
             Text(isOn ? "On" : "Off")
-                .font(.callout.weight(.semibold))
                 .lineLimit(1)
                 .fixedSize()
         }

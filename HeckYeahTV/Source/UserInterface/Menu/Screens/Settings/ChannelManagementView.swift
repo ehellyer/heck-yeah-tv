@@ -39,7 +39,7 @@ struct ChannelManagementView: View {
                 channelList
             }
         }
-        .navigationTitle("Manage Channels")
+        .settingsNavigationTitle("Manage Channels")
 #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
 #endif

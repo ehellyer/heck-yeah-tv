@@ -79,7 +79,7 @@ struct CategoryPickerView: View {
                 }
             }
         }
-        .navigationTitle("Category")
+        .settingsNavigationTitle("Category")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif

@@ -34,14 +34,7 @@ struct SettingsContainerView: View {
 #elseif os(tvOS)
         NavigationStack(path: $navigationPath) {
             SettingsView(navigationPath: $navigationPath)
-                .toolbar {
-                    ToolbarItem(placement: .principal) {
-                        Text("Settings")
-                            .font(.title2)
-                            .bold()
-                            .foregroundStyle(.white)
-                    }
-                }
+                .settingsNavigationTitle("Settings")
                 // Back on the Settings root opens the app menu sidebar.  Only the root gets this handler,
                 // so Back on a pushed screen still pops the navigation stack.
                 // Without the model there's no handler, so tvOS does its default.
@@ -57,6 +50,30 @@ struct SettingsContainerView: View {
         }
 #endif
         
+    }
+}
+
+// MARK: - Navigation title
+
+extension View {
+
+    /// Sets the title of a Settings screen.
+    ///
+    /// On tvOS the system navigation title is drawn dim grey, which is hard to read over the video behind the menu,
+    /// so the title is drawn white in the toolbar's principal slot instead.  Other platforms use `navigationTitle`.
+    func settingsNavigationTitle(_ title: String) -> some View {
+#if os(tvOS)
+        toolbar {
+            ToolbarItem(placement: .principal) {
+                Text(title)
+                    .font(.title2)
+                    .bold()
+                    .foregroundStyle(.white)
+            }
+        }
+#else
+        navigationTitle(title)
+#endif
     }
 }
 
