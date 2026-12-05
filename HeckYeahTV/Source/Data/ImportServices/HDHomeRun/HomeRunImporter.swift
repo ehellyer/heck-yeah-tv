@@ -189,6 +189,14 @@ actor HomeRunImporter {
                 )
                 // Save now so the next new device gets the next provider id, not a copy of this one.
                 try modelContext.save()
+
+                // Only brand-new tuners count as discovered.  Known tuners show up on every scan, and that's not news.
+                let channelCount = homeRunDiscovery.channels.filter { $0.deviceId == src.deviceId }.count
+                let deviceId = src.deviceId
+                let deviceName = src.friendlyName
+                await MainActor.run {
+                    InjectedValues[\.analytics].log(.tunerDiscovered(deviceId: deviceId, deviceName: deviceName, channelCount: channelCount))
+                }
             }
         }
         

@@ -23,6 +23,8 @@ struct ChannelsContainer: View {
                 isGuideFocused = true
             }
             .background(Color.clear)
+            // The tvOS guide is UIKit, so the screen view is logged here, on its SwiftUI host.
+            .trackScreen(.guide)
     }
 }
 

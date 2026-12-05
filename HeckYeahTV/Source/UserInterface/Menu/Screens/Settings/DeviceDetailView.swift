@@ -47,7 +47,8 @@ struct DeviceDetailView: View {
                         }
                         
                         Button(action: {
-                            provider.isEnabled.toggle()
+                            // Through the controller, so the save and the tuner_toggled analytics happen in one place.
+                            swiftDataController.toggleProviderChannelLineupInclusion(provider: provider)
                         }) {
                             
                             if provider.isEnabled {
@@ -126,6 +127,7 @@ struct DeviceDetailView: View {
         .focusSection()
 #endif
         .navigationTitle("Tuner Details")
+        .trackScreen(.tunerDetails)
 #if !os(tvOS)
         .scrollContentBackground(.hidden)
 #endif

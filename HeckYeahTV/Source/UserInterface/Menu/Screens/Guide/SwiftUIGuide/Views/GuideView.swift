@@ -77,7 +77,6 @@ struct GuideView: View {
 #if os(tvOS)
                     .focusSection()
 #endif
-                    .trackScreen(screenName)
                     .onAppear {
                         swiftDataController.deletePastChannelPrograms()
                         
@@ -99,7 +98,8 @@ struct GuideView: View {
                 }
             }
         }
-        
+        // On the whole Guide, so it's logged even when the Guide is empty (NoChannelsFavorites also logs "guide_empty").
+        .trackScreen(screenName)
     }
 }
 

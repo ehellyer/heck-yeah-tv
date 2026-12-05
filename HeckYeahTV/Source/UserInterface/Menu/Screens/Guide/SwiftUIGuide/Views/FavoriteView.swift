@@ -29,12 +29,8 @@ struct FavoriteView: View {
     
     var body: some View {
         Button {
-            bundleEntry?.isFavorite.toggle()
-            do {
-                try swiftDataController.viewContext.saveChangesIfNeeded()
-            } catch {
-                logError("Failed to save favorite state: \(error)")
-            }
+            // Same path as the tvOS guide's star, so the save and the favorite analytics happen in one place.
+            swiftDataController.toggleIsFavorite(channelId: channelId, channelBundleId: appState.selectedChannelBundleId)
         } label: {
             let isFavorite: Bool = bundleEntry?.isFavorite ?? false
             

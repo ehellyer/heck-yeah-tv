@@ -157,6 +157,7 @@ struct PlayerOverlay: View {
         }
 #endif
         .toastContainer()
+        .trackScreen(.playerControls)
     }
     
     // MARK: - Track selection bindings

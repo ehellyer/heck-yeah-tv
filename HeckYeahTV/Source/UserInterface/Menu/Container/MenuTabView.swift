@@ -26,6 +26,7 @@ struct MenuTabView: View {
 
     @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
     @State private var sidebar = MenuSidebarModel()
+    @Injected(\.analytics) private var analytics
     /// The pill only becomes focusable once focus has settled in the content, so it never takes the initial focus.
     @State private var isPillEnabled = false
     @FocusState private var focusedSidebarItem: SidebarFocus?
@@ -127,6 +128,7 @@ struct MenuTabView: View {
     private func select(_ section: AppSection) {
         if section == .playerControls {
             // Now Playing closes the menu.  The current section is kept, so MenuActivationView's reopen rule still applies.
+            analytics.log(.screenViewed(screenName: ScreenName.nowPlaying.rawValue))
             collapseSidebar()
             withAnimation {
                 appState.showAppMenu = false
@@ -233,7 +235,6 @@ private struct MenuSidebar: View {
     let onDismiss: () -> Void
 
     @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
-    @Injected(\.analytics) private var analytics
 
     /// Now Playing first, then the sections.
     private let items: [AppSection] = [.playerControls, .guide, .recents, .settings]
@@ -292,7 +293,6 @@ private struct MenuSidebar: View {
                 Button {
                     // Stays open, with focus on this button, while the guide updates behind the sidebar.
                     swiftDataController.showFavoritesOnly.toggle()
-                    analytics.log(.favoritesFilterToggled(isEnabled: swiftDataController.showFavoritesOnly))
                 } label: {
                     FavoritesOnlyLabel(isOn: swiftDataController.showFavoritesOnly,
                                        isFocused: focusedItem == .favoritesOnly)

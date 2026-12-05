@@ -151,6 +151,9 @@ class BaseSwiftDataController: SwiftDataProvider {
         do {
             provider.isEnabled.toggle()
             try viewContext.saveChangesIfNeeded()
+            if let deviceId = provider.homeRunDevice?.deviceId {
+                analytics.log(.tunerToggled(deviceId: deviceId, isEnabled: provider.isEnabled))
+            }
         } catch {
             logError("Unable to toggle ChannelProvider isEnabled property. Error: \(error)")
         }
@@ -295,6 +298,12 @@ class BaseSwiftDataController: SwiftDataProvider {
             let bundleEntry = bundleEntry(for: channelId, channelBundleId: channelBundleId)
             bundleEntry?.isFavorite.toggle()
             try viewContext.saveChangesIfNeeded()
+            if let bundleEntry {
+                let channelName = bundleEntry.channel?.title ?? ""
+                analytics.log(bundleEntry.isFavorite
+                              ? .channelFavorited(channelId: channelId, channelName: channelName)
+                              : .channelUnfavorited(channelId: channelId, channelName: channelName))
+            }
             logDebug("isFavorite toggled on \(bundleEntry?.channel?.title ?? "🚨 <Channel Not Found> 🚨") for channelId \(channelId)")
         } catch {
             logError("Failed to save favorite toggle for channelId: \(channelId), channelBundleId: \(channelBundleId). Error: \(error)")
@@ -389,6 +398,7 @@ class BaseSwiftDataController: SwiftDataProvider {
         set {
             if showFavoritesOnly != newValue {
                 scheduleChannelBundleMapRebuild()
+                analytics.log(.favoritesFilterToggled(isEnabled: newValue))
             }
             withMutation(keyPath: \.showFavoritesOnly) {
                 UserDefaults.showFavoritesOnly = newValue

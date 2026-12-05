@@ -206,6 +206,7 @@ struct ChannelBundleFilterView: View {
         .listStyle(.insetGrouped)
 #endif
         .navigationTitle("Channel Bundle")
+        .trackScreen(.bundleEdit)
 #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)

@@ -66,6 +66,14 @@ actor HomeRunController {
     
     //MARK: - Internal API
 
+    /// Logs a tuner that was found but wouldn't answer.  Analytics lives on the main actor, so hop over first.
+    private func logTunerConnectionFailed(deviceId: HDHomeRunDeviceId, error: Error) async {
+        let message = error.localizedDescription
+        await MainActor.run {
+            InjectedValues[\.analytics].log(.tunerConnectionFailed(deviceId: deviceId, error: message))
+        }
+    }
+
     /// Scans the network for HDHomeRun tuner devices like a digital metal detector.
     ///
     /// This function sends out discovery broadcasts to find HDHomeRun tuners lurking on your network.
@@ -229,6 +237,7 @@ actor HomeRunController {
                 let message = "Error obtaining device details for \(discoveredDevice.deviceId).  Error: \(error.localizedDescription)"
                 summary.addFailure(forKey: .homeRunDeviceInterrogation, value: message)
                 logError(message)
+                await logTunerConnectionFailed(deviceId: discoveredDevice.deviceId, error: error)
             }
         }
         
@@ -244,6 +253,7 @@ actor HomeRunController {
                 let message = "Error obtaining deviceId: \(device.deviceId) details.  Error: \(error.localizedDescription)"
                 summary.addFailure(forKey: .homeRunChannels, value: message)
                 logError(message)
+                await logTunerConnectionFailed(deviceId: device.deviceId, error: error)
             }
         }
 

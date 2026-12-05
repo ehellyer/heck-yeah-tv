@@ -11,7 +11,7 @@ import SwiftUI
 struct NoChannelsFavorites: View {
     
     @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
-    
+
     var body: some View {
         VStack(spacing: 15) {
             Image(systemName: "star.slash.fill")
@@ -40,6 +40,8 @@ struct NoChannelsFavorites: View {
         .focusSection()
 #endif
         .background(Color.clear)
+        // Counts how often the no favorites screen is seen, on all platforms (the Guide itself logs "guide").
+        .trackScreen(.guideEmpty)
     }
 }
 

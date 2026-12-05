@@ -20,7 +20,7 @@ Bugs are numbered `B#` and to-dos `T#`. Check an item off here when it's fixed, 
 ### To-dos
 
 - [ ] **T1** Visual polish seen in the tvOS simulator
-- [ ] **T2** Analytics: events missing on some platforms
+- [x] **T2** Analytics: events missing on some platforms
 - [ ] **T3** Analytics: events defined but never logged
 
 ---
@@ -251,6 +251,17 @@ The rest is T2, T3 and B5.
 - **Player controls screen view (iOS/macOS):** `PlayerOverlay`, the Player tab, has no `.trackScreen`.
 - **"Show all channels" (all platforms):** the button on the empty-favorites screen (`NoChannelsFavorites.swift`) sets `showFavoritesOnly = false` without logging `favorites_filter_toggled`.
 
+**Done (`todo/analytics-missing-events`, 2026-12-05):**
+- **tvOS Guide:** `ChannelsContainer` (the SwiftUI host of the UIKit guide) logs `screen_viewed("guide")`.
+- **iOS/macOS Guide:** `GuideView` now logs `guide` from its outer `ZStack`, so it's logged once per visit, empty or not. Before, it was logged only from the channel scroll view.
+- **No favorites screen:** `NoChannelsFavorites` logs a new `guide_empty` screen view on all platforms, to count how often it's seen. The Guide itself still logs `guide`.
+- **Player tab (iOS/macOS):** `PlayerOverlay` logs a new `player_controls` screen view.
+- **Now Playing (tvOS sidebar):** picking it logs a new `now_playing` screen view. It closes the menu and returns to the full-screen player.
+- **"Turn Off Favorites Only" button:** logs `favorites_filter_toggled(is_enabled: false)`.
+- New `ScreenName` cases: `guideEmpty` (`guide_empty`), `playerControls` (`player_controls`), `nowPlaying` (`now_playing`).
+- Not tracked: `NoChannelsInChannelBundle`, the empty bundle screen.
+- **Verified (tvOS simulator):** opening the menu logged `guide`, and Now Playing logged `now_playing`, once each. `guide_empty`, `player_controls` and the button event were not run in the simulator.
+
 ### T3. Analytics: events defined but never logged
 
 Decide and wire up (or delete):
@@ -265,3 +276,12 @@ Decide and wire up (or delete):
   - `AVPlayerView`: logs "Playback started", and calls `onPlaybackFailure`.
   - `SwiftVLCPlayerView`: the "Playing" state, and `markUnplayable()`.
   - Decide how VLC fallback and stall recovery should count.
+
+**Progress (`todo/analytics-missing-events`, 2026-12-05):** everything except playback is wired up.
+- **Favorites:** `toggleIsFavorite` logs `channel_favorited` / `channel_unfavorited`. The iOS/macOS `FavoriteView` now calls it too, so every platform logs once.
+- **`tuner_toggled`:** logged by `toggleProviderChannelLineupInclusion`, for HDHomeRun tuners only. Tuner Details' Activate/Deactivate button now calls it, which also saves.
+- **`tuner_discovered`:** logged in `HomeRunImporter` only for a never-seen tuner, the same moment the new tuner prompt is queued.
+- **`tuner_connection_failed`:** logged in `HomeRunController.fetchAll` when a found tuner fails its details or lineup fetch. These two run on actors, so they hop to the main actor with `MainActor.run`.
+- **`favorites_filter_toggled`:** moved into the `showFavoritesOnly` setter, so it's logged once per real change. The three UI call sites were removed: the sidebar, the menu toggle, and the no favorites button.
+- **Screen views:** `bundle_add`, `bundle_edit` and `tuner_details` now log from their screens.
+- **Still open: `playback_started` / `playback_stopped` / `playback_error`.** Waiting on decisions: what counts as a start, whether the AVPlayer→VLC fallback is an error, and whether pause ends playback.

@@ -8,102 +8,103 @@
 
 import Foundation
 
-/// Strongly-typed analytics events for HeckYeahTV.
-/// Add new events here to maintain type safety and documentation.
+/// Every analytics event the app can send, strongly typed so nobody fat-fingers `"chanel_veiwed"` into Firebase.
+/// New event?  Add it here, give it a `name` and its `parameters`, and the compiler nags you about the rest.
 enum AnalyticsEvent: Sendable {
     
     // MARK: - Channel Events
     
-    /// User viewed a channel
+    /// The user picked a channel to watch, and from which screen.  Boot-time auto picks don't count; we only track humans.
     case channelViewed(channelId: String, channelName: String, screenName: ScreenName)
     
-    /// User favorited a channel
+    /// A channel earned a gold star.
     case channelFavorited(channelId: String, channelName: String)
     
-    /// User unfavorited a channel
+    /// A channel lost its gold star.  Harsh, but fair.
     case channelUnfavorited(channelId: String, channelName: String)
     
     // MARK: - Tuner Events
     
-    /// HDHomeRun tuner discovered
+    /// A brand-new HDHomeRun showed up, plus how many channels it brought to the party.  Old friends rejoining don't count.
     case tunerDiscovered(deviceId: String, deviceName: String, channelCount: Int)
     
-    /// HDHomeRun tuner connection failed
+    /// Found an HDHomeRun, asked it for details or its lineup, and got the silent treatment.
     case tunerConnectionFailed(deviceId: String, error: String)
     
-    /// HDHomeRun device enabled/disabled
+    /// An HDHomeRun was switched into or out of the lineup (Activate/Deactivate on Tuner Details).
     case tunerToggled(deviceId: String, isEnabled: Bool)
     
     // MARK: - Import/Refresh Events
     
-    /// User manually refreshed IPTV channels
+    /// The user hit "reload IPTV channels" and waited patiently.  Probably.
     case iptvRefreshRequested(channelCount: Int, success: Bool)
     
-    /// User manually refreshed HDHomeRun tuners
+    /// The user asked us to go look for tuners again, just in case one wandered in.
     case homeRunRefreshRequested(deviceCount: Int, success: Bool)
     
     // MARK: - Filter Events
     
-    /// User toggled "Show Favorites Only" filter
+    /// Favorites Only went on or off.  Logged by the `showFavoritesOnly` setter, so every switch counts once, whichever button did it.
     case favoritesFilterToggled(isEnabled: Bool)
     
-    /// User filtered by country
+    /// A bundle got a country filter.  Armchair travel, IPTV edition.
     case countryFilterApplied(countryCode: String, countryName: String)
     
-    /// User filtered by category
+    /// A bundle got a category filter.  Sports?  News?  Twelve cooking channels?  No judgment.
     case categoryFilterApplied(categoryId: String, categoryName: String)
     
     // MARK: - Navigation Events
 
-    /// Screen view for any view
+    /// Somebody looked at a screen.  Usually sent by `.trackScreen(_:)`; the name comes from `ScreenName`.
     case screenViewed(screenName: String)
     
     // MARK: - Playback Events
     
-    /// Playback started
+    /// Pictures are moving.  Victory.  (Not sent yet.  See T3.)
     case playbackStarted(channelId: String, streamQuality: String)
     
-    /// Playback stopped
+    /// Pictures stopped moving, and how long they moved for.  (Not sent yet.  See T3.)
     case playbackStopped(channelId: String, duration: TimeInterval)
     
-    /// Playback error occurred
+    /// The stream threw a tantrum.  (Not sent yet.  See T3.)
     case playbackError(channelId: String, error: String)
     
     // MARK: - Subtitle Events
     
-    /// User enabled subtitles
+    /// Subtitles on.  For the hard of hearing, the noisy living room, and the mumblers on screen.
     case subtitlesEnabled(channelId: String, trackName: String)
     
-    /// User disabled subtitles
+    /// Subtitles off.  Back to reading lips.
     case subtitlesDisabled(channelId: String)
     
-    /// User changed subtitle track
+    /// Swapped one subtitle track for another.  Same show, different words.
     case subtitleTrackChanged(channelId: String, trackName: String)
     
     // MARK: - Audio Track Events
     
-    /// User changed audio track
+    /// Picked a different audio track: another language, or the commentary nobody asked for.
     case audioTrackChanged(channelId: String, trackName: String)
     
     // MARK: - Bundle Events
     
-    /// User created a channel bundle
+    /// A brand new channel bundle is born.  Mazel tov.
     case bundleCreated(bundleName: String, channelCount: Int)
     
-    /// User deleted a channel bundle
+    /// A channel bundle has left the building.
     case bundleDeleted(bundleName: String, channelCount: Int)
     
-    /// User switched active bundle
+    /// Switched to a different bundle, i.e. a whole different guide.
     case bundleSwitched(bundleName: String, channelCount: Int)
     
-    /// User added a channel to a bundle
+    /// A channel made the cut for a bundle.
     case channelAddedToBundle(channelId: String, channelName: String, bundleName: String)
     
-    /// User removed a channel from a bundle
+    /// A channel got voted off the bundle.
     case channelRemovedFromBundle(channelId: String, channelName: String, bundleName: String)
     
     // MARK: - Event Properties
     
+    /// The snake_case event name Firebase sees.  Rename one and last month's charts stop making sense, so don't.
     var name: String {
         switch self {
         // Channel Events
@@ -150,6 +151,7 @@ enum AnalyticsEvent: Sendable {
         }
     }
     
+    /// The details that ride along with the event, snake_case keys and all.
     var parameters: [String: Any] {
         switch self {
         // Channel Events
@@ -284,14 +286,29 @@ enum AnalyticsEvent: Sendable {
 
 // MARK: - Supporting Types
 
-/// ScreenName used for analytics tracking at a screen level.
+/// Where the user was when something happened.  Sent as `screen_name` by `screen_viewed` and `channel_viewed`.
+/// Raw values are snake_case and live forever in the analytics, so pick names like you'd pick a tattoo.
 enum ScreenName: String, Sendable {
+    /// The channel guide, on every platform.  The main event.
     case guide = "guide"
+    /// The "You have no favorite channels" screen: Favorites Only is on and nothing's been starred.  Awkward.
+    case guideEmpty = "guide_empty"
+    /// Recently Viewed, where channels you flipped past come to be remembered.
     case recents = "recents"
+    /// The Player tab on iOS and macOS (`PlayerOverlay`).  Play, pause, volume, and the buttons nobody reads.
+    case playerControls = "player_controls"
+    /// "Now Playing" picked in the tvOS sidebar: menu closes, back to the couch.
+    case nowPlaying = "now_playing"
+    /// The Settings root.  Where the knobs live.
     case settings = "settings"
+    /// Editing a channel bundle.  Where filters go to be fiddled with.
     case bundleEdit = "bundle_edit"
+    /// Making a new channel bundle.  Naming it is the hard part.
     case bundleAdd = "bundle_add"
+    /// One tuner's details page.  Firmware versions: thrilling stuff.
     case tunerDetails = "tuner_details"
+    /// The full screen player while VLC is doing the heavy lifting (tuner channels, and IPTV that AVPlayer gave up on).
     case vlcPlayer = "vlc_player"
+    /// The full screen player while AVPlayer is in charge (IPTV, HLS and friends).
     case avPlayer = "av_player"
 }
