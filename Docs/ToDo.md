@@ -16,6 +16,7 @@ Bugs are numbered `B#` and to-dos `T#`. Check an item off here when it's fixed, 
 - [x] **B6** Guide (tvOS): unfavoriting the top row with Favorites only on leaves the row behind
 - [x] **B7** Menu: swiping all the way left opens the sidebar from screens below a section's root
 - [ ] **B8** Settings: Tuner Details opens with focus on Delete Tuner (tvOS) (deferred)
+- [x] **B9** Player: changing channel while paused leaves the new channel paused
 
 ### To-dos
 
@@ -221,6 +222,16 @@ It happens when the program carousel closes and focus returns to its program cel
 **Where:** `DeviceDetailView.swift`. Delete Tuner (~line 36) is probably the first focusable control.
 
 **Idea:** Use `.defaultFocus` to put initial focus on a harmless control, such as the enable toggle, or move Delete Tuner below the other controls.
+
+### B9. Player: changing channel while paused leaves the new channel paused
+
+*Reported 2026-12-05.*
+
+**Problem:** With playback paused, selecting a different channel loads it paused. Changing channel should turn pause off first, then set the selected channel, so the new channel plays.
+
+**Fix (`bugfix/unpause-on-channel-change`):** `BaseSwiftDataController.selectChannel(_:screenName:)`, which every user channel pick goes through (the tvOS Guide, the iOS/macOS Guide, and Recents), sets `isPlayerPaused` to false before it changes `selectedChannel`, when the pick is a different channel. Both players read the pause state when loading a channel (VLC through `reconcile()`, AVPlayer through `load(url:shouldPlay:)`), so the order matters. Re-selecting the channel that's already playing isn't a change, so it stays paused. Boot and reset set `selectedChannel` directly and don't touch pause.
+
+**Verified (tvOS simulator, 2026-12-05):** Paused on FOX 35.1, then selected Comet 35.3 from the Guide. VLC loaded and played Comet with no Paused badge. Pausing and then re-selecting the channel already playing (Comet) left it paused. Only tuner channels (VLC) were tested. The IPTV path (AVPlayer) reads the same pause state when it loads, but it wasn't run.
 
 ---
 
