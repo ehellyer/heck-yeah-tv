@@ -33,13 +33,11 @@ struct ChannelView: View {
             }
             
             Button {
+                // Selecting any channel, even the one already playing, turns pause off (in selectChannel) and closes the menu.
                 swiftDataController.selectChannel(channel, screenName: screenName)
-#if os(tvOS)
-                // Selecting any channel, even the one already playing, returns to full screen TV.
                 withAnimation {
                     appState.showAppMenu = false
                 }
-#endif
             } label: {
                 ChannelName(channel: channel)
                     .frame(maxWidth: .infinity, alignment: .leading)

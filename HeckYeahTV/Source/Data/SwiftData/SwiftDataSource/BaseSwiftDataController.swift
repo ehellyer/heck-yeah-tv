@@ -65,7 +65,14 @@ class BaseSwiftDataController: SwiftDataProvider {
 
     /// Plays the channel the user picked and logs `channel_viewed` with the screen it was picked from.
     /// Passing `nil` clears the selection and logs nothing.
+    ///
+    /// Turns pause off first, so the picked channel plays.  The players read the pause state when they load a channel,
+    /// so it has to be cleared before `selectedChannel` changes.
     func selectChannel(_ channel: Channel?, screenName: ScreenName) {
+        var appState: AppStateProvider = InjectedValues[\.sharedAppState]
+        if appState.isPlayerPaused {
+            appState.isPlayerPaused = false
+        }
         selectedChannel = channel
         if let channel {
             analytics.log(.channelViewed(channelId: channel.id, channelName: channel.title, screenName: screenName))

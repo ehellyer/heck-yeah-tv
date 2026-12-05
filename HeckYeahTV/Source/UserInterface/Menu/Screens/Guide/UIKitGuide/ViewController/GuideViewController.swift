@@ -443,10 +443,8 @@ extension GuideViewController {
 extension GuideViewController: GuideViewDelegate {
         
     func selectChannel(_ channelId: ChannelId) {
-        if channelId != swiftDataController.selectedChannel?.id {
-            try? self.setPlayingChannel(id: channelId)
-        }
-        // Selecting any channel, even the one already playing, returns to full screen TV.
+        // Selecting any channel, even the one already playing, turns pause off (in selectChannel) and returns to full screen TV.
+        try? self.setPlayingChannel(id: channelId)
         withAnimation {
             appState.showAppMenu = false
         }
