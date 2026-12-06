@@ -1,0 +1,350 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2260" height="1010" viewBox="0 0 2260 1010">
+<defs>
+  <filter id="lift" x="-10%" y="-40%" width="120%" height="180%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#000" flood-opacity="0.55"/></filter>
+  <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.18"/></filter>
+  <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0f14" stop-opacity="0"/><stop offset="1" stop-color="#0d0f14" stop-opacity="1"/></linearGradient>
+  <linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14171e"/><stop offset="1" stop-color="#0d0f14"/></linearGradient>
+  <linearGradient id="appicon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f97316"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
+  <style>text { font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; }</style>
+  
+<symbol id="ic-tv" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="3.5" width="16" height="11" rx="2"/><path d="M7 17.5h6"/></g></symbol>
+<symbol id="ic-stack" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="9" width="14" height="8" rx="2"/><path d="M5 6h10M7 3.2h6"/></g></symbol>
+<symbol id="ic-globe" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7.5"/><ellipse cx="10" cy="10" rx="3.2" ry="7.5"/><path d="M2.5 10h15"/></g></symbol>
+<symbol id="ic-antenna" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="1.6" fill="currentColor"/><path d="M6.6 6.6a4.8 4.8 0 0 0 0 6.8M13.4 6.6a4.8 4.8 0 0 1 0 6.8M4 4a8.5 8.5 0 0 0 0 12M16 4a8.5 8.5 0 0 1 0 12"/></g></symbol>
+<symbol id="ic-antennaOff" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="1.6" fill="currentColor"/><path d="M6.6 6.6a4.8 4.8 0 0 0 0 6.8M13.4 6.6a4.8 4.8 0 0 1 0 6.8M4 4a8.5 8.5 0 0 0 0 12M16 4a8.5 8.5 0 0 1 0 12M3 17L17 3"/></g></symbol>
+<symbol id="ic-plus" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="currentColor"/><path d="M10 5.8v8.4M5.8 10h8.4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="ic-add" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="ic-minus" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="currentColor"/><path d="M5.8 10h8.4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="ic-search" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6l4.4 4.4"/></g></symbol>
+<symbol id="ic-refresh" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10a6 6 0 1 1-1.8-4.3"/><path d="M15 2.6v3.6h-3.6"/></g></symbol>
+<symbol id="ic-trash" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5h13M8 5.5V3.5h4v2M5.5 5.5l1 11h7l1-11M8.5 8.5v5M11.5 8.5v5"/></g></symbol>
+<symbol id="ic-chev" viewBox="0 0 20 20"><path d="M7.5 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-back" viewBox="0 0 20 20"><path d="M12.5 3.5l-6.5 6.5 6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-updown" viewBox="0 0 20 20"><path d="M6.5 8l3.5-3.5L13.5 8M6.5 12l3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-down" viewBox="0 0 20 20"><path d="M5.5 8l4.5 4.5L14.5 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-check" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="currentColor"/><path d="M6 10.3l2.7 2.7L14 7.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-tick" viewBox="0 0 20 20"><path d="M4.5 10.5l3.6 3.6L15.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-ring" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+<symbol id="ic-info" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M10 9v5"/></g><circle cx="10" cy="6.2" r="1.1" fill="currentColor"/></symbol>
+<symbol id="ic-power" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 2.5v7"/><path d="M6 5.2a6.5 6.5 0 1 0 8 0"/></g></symbol>
+<symbol id="ic-lock" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></g></symbol>
+<symbol id="ic-heart" viewBox="0 0 20 20"><path d="M10 16.5s-6.5-4-6.5-8.5a3.5 3.5 0 0 1 6.5-1.8A3.5 3.5 0 0 1 16.5 8c0 4.5-6.5 8.5-6.5 8.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="ic-mail" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2.5" y="4.5" width="15" height="11" rx="1.5"/><path d="M3 5.5l7 5.5 7-5.5"/></g></symbol>
+<symbol id="ic-doc" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 2.5h7l3.5 3.5v11.5h-10.5z"/><path d="M12 2.5V6h3.5M7.5 10h5M7.5 13h5"/></g></symbol>
+<symbol id="ic-play" viewBox="0 0 20 20"><path d="M6.5 4 L16 10 L6.5 16 Z" fill="currentColor"/></symbol>
+<symbol id="ic-key" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2" y="5" width="16" height="10" rx="2"/><path d="M5 8.2h.5M8 8.2h.5M11 8.2h.5M14 8.2h.5M6.5 11.8h7"/></g></symbol>
+<symbol id="ic-gear" viewBox="0 0 20 20"><g fill="none" stroke="currentColor"><circle cx="10" cy="10" r="6.5" stroke-width="3.5" stroke-dasharray="2.6 2.5"/><circle cx="10" cy="10" r="3" stroke-width="2"/></g></symbol>
+<symbol id="ic-slider" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 5.5h14M3 10h14M3 14.5h14"/><circle cx="7" cy="5.5" r="1.8" fill="#000"/><circle cx="13" cy="10" r="1.8" fill="#000"/><circle cx="9" cy="14.5" r="1.8" fill="#000"/></g></symbol>
+
+  
+</defs>
+<rect width="100%" height="100%" fill="#f8fafc"/><text x="40.0" y="50.0" font-size="26" fill="#0f172a" font-weight="700" text-anchor="start">Heck Yeah TV — Settings Redesign · iOS / iPadOS</text><text x="40.0" y="76.0" font-size="14" fill="#64748b" font-weight="400" text-anchor="start">feature/settings-refactor · forced dark mode, solid background · same structure as tvOS Layout A · iPad uses the same screens in a wider column</text>
+<g transform="translate(40,110)" filter="url(#shadow)"><rect x="0.0" y="0.0" width="330.0" height="700.0" rx="46" fill="#000" stroke="#3a3a3c" stroke-width="3" />
+<rect x="6.0" y="6.0" width="318.0" height="688.0" rx="40" fill="#000" />
+<text x="40.0" y="34.0" font-size="13" fill="#f2f2f7" font-weight="600" text-anchor="start">9:41</text>
+<rect x="115.0" y="16.0" width="100.0" height="26.0" rx="13" fill="#111" />
+<use href="#ic-slider" x="22.0" y="54.0" width="18" height="18" style="color:#0a84ff"/>
+<text x="44.0" y="68.0" font-size="15" fill="#0a84ff" font-weight="400" text-anchor="start">Menu</text>
+<text x="308.0" y="68.0" font-size="15" fill="#0a84ff" font-weight="600" text-anchor="end">Done</text>
+<text x="20.0" y="112.0" font-size="30" fill="#f2f2f7" font-weight="800" text-anchor="start">Settings</text>
+<text x="30.0" y="140.0" font-size="10.5" fill="#8e939c" font-weight="500" text-anchor="start" letter-spacing="0.5">NOW WATCHING</text>
+<rect x="16.0" y="148.0" width="298.0" height="38.0" rx="11" fill="#1c1c1e" />
+<rect x="28.0" y="155.0" width="24.0" height="24.0" rx="6" fill="#0a84ff" />
+<use href="#ic-play" x="32.0" y="159.0" width="16" height="16" style="color:#fff"/>
+<text x="64.0" y="172.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Family Room</text>
+<use href="#ic-updown" x="290.0" y="161.0" width="12" height="12" style="color:#8e939c"/>
+<text x="286.0" y="172.0" font-size="14" fill="#8e939c" font-weight="400" text-anchor="end">Change</text>
+<text x="30.0" y="210.0" font-size="10.5" fill="#8e939c" font-weight="500" text-anchor="start" letter-spacing="0.5">CHANNEL BUNDLES</text>
+<rect x="16.0" y="218.0" width="298.0" height="176.0" rx="11" fill="#1c1c1e" />
+<rect x="28.0" y="229.0" width="24.0" height="24.0" rx="6" fill="#5e5ce6" />
+<use href="#ic-stack" x="32.0" y="233.0" width="16" height="16" style="color:#fff"/>
+<text x="64.0" y="239.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Family Room</text>
+<text x="64.0" y="254.0" font-size="11" text-anchor="start"><tspan fill="#8e939c" font-weight="400">98 Internet · 44 Antenna</tspan></text>
+<rect x="154.5" y="230.5" width="54.0" height="14.5" rx="7.25" fill="#1f8f3a" /><text x="181.5" y="240.5" font-size="7.5" fill="#fff" font-weight="700" text-anchor="middle" letter-spacing="0.4">WATCHING</text>
+<use href="#ic-chev" x="292.0" y="236.0" width="10" height="10" style="color:#5a5a5f"/>
+<line x1="64.0" y1="264.0" x2="314.0" y2="264.0" stroke="#38383a" stroke-width="0.8"/>
+<rect x="28.0" y="275.0" width="24.0" height="24.0" rx="6" fill="#5e5ce6" />
+<use href="#ic-stack" x="32.0" y="279.0" width="16" height="16" style="color:#fff"/>
+<text x="64.0" y="285.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Sports</text>
+<text x="64.0" y="300.0" font-size="11" text-anchor="start"><tspan fill="#8e939c" font-weight="400">31 Internet · 44 Antenna</tspan></text>
+<use href="#ic-chev" x="292.0" y="282.0" width="10" height="10" style="color:#5a5a5f"/>
+<line x1="64.0" y1="310.0" x2="314.0" y2="310.0" stroke="#38383a" stroke-width="0.8"/>
+<rect x="28.0" y="321.0" width="24.0" height="24.0" rx="6" fill="#5e5ce6" />
+<use href="#ic-stack" x="32.0" y="325.0" width="16" height="16" style="color:#fff"/>
+<text x="64.0" y="331.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Kids</text>
+<text x="64.0" y="346.0" font-size="11" text-anchor="start"><tspan fill="#8e939c" font-weight="400">12 Internet</tspan></text>
+<use href="#ic-chev" x="292.0" y="328.0" width="10" height="10" style="color:#5a5a5f"/>
+<line x1="64.0" y1="356.0" x2="314.0" y2="356.0" stroke="#38383a" stroke-width="0.8"/>
+<rect x="28.0" y="363.0" width="24.0" height="24.0" rx="6" fill="#0a84ff" />
+<use href="#ic-add" x="32.0" y="367.0" width="16" height="16" style="color:#fff"/>
+<text x="64.0" y="380.0" font-size="14" fill="#0a84ff" font-weight="400" text-anchor="start">New Bundle</text>
+<text x="30.0" y="418.0" font-size="10.5" fill="#8e939c" font-weight="500" text-anchor="start" letter-spacing="0.5">CHANNEL SOURCES</text>
+<rect x="16.0" y="426.0" width="298.0" height="176.0" rx="11" fill="#1c1c1e" />
+<rect x="28.0" y="437.0" width="24.0" height="24.0" rx="6" fill="#0a84ff" />
+<use href="#ic-globe" x="32.0" y="441.0" width="16" height="16" style="color:#fff"/>
+<text x="64.0" y="447.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Internet TV</text>
+<text x="64.0" y="462.0" font-size="11" text-anchor="start"><tspan fill="#8e939c" font-weight="400">11,482 channels · Updated 2h ago</tspan></text>
+<use href="#ic-chev" x="292.0" y="444.0" width="10" height="10" style="color:#5a5a5f"/>
+<line x1="64.0" y1="472.0" x2="314.0" y2="472.0" stroke="#38383a" stroke-width="0.8"/>
+<rect x="28.0" y="483.0" width="24.0" height="24.0" rx="6" fill="#248a3d" />
+<use href="#ic-antenna" x="32.0" y="487.0" width="16" height="16" style="color:#fff"/>
+<text x="64.0" y="493.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">HDHomeRun FLEX 4K</text>
+<text x="64.0" y="508.0" font-size="11" text-anchor="start"><tspan fill="#8e939c" font-weight="400">44 channels · </tspan><tspan fill="#30d158" font-weight="400">Online</tspan></text>
+<use href="#ic-chev" x="292.0" y="490.0" width="10" height="10" style="color:#5a5a5f"/>
+<line x1="64.0" y1="518.0" x2="314.0" y2="518.0" stroke="#38383a" stroke-width="0.8"/>
+<rect x="28.0" y="529.0" width="24.0" height="24.0" rx="6" fill="#d70015" />
+<use href="#ic-antennaOff" x="32.0" y="533.0" width="16" height="16" style="color:#fff"/>
+<text x="64.0" y="539.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">CONNECT Duo</text>
+<text x="64.0" y="554.0" font-size="11" text-anchor="start"><tspan fill="#ff453a" font-weight="400">Offline</tspan><tspan fill="#8e939c" font-weight="400"> · Turned Off</tspan></text>
+<use href="#ic-chev" x="292.0" y="536.0" width="10" height="10" style="color:#5a5a5f"/>
+<line x1="64.0" y1="564.0" x2="314.0" y2="564.0" stroke="#38383a" stroke-width="0.8"/>
+<rect x="28.0" y="571.0" width="24.0" height="24.0" rx="6" fill="#636366" />
+<use href="#ic-search" x="32.0" y="575.0" width="16" height="16" style="color:#fff"/>
+<text x="64.0" y="588.0" font-size="14" fill="#0a84ff" font-weight="400" text-anchor="start">Scan Network for Tuners</text>
+<rect x="16.0" y="624.0" width="298.0" height="38.0" rx="11" fill="#1c1c1e" />
+<rect x="28.0" y="631.0" width="24.0" height="24.0" rx="6" fill="#636366" />
+<use href="#ic-info" x="32.0" y="635.0" width="16" height="16" style="color:#fff"/>
+<text x="64.0" y="648.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">About Heck Yeah TV</text>
+<use href="#ic-chev" x="292.0" y="638.0" width="10" height="10" style="color:#5a5a5f"/>
+<rect x="105.0" y="682.0" width="120.0" height="5.0" rx="2.5" fill="#ffffff" /></g>
+<text x="40.0" y="844.0" font-size="17" fill="#0f172a" font-weight="700" text-anchor="start">I1 · Settings</text>
+<text x="40.0" y="868.0" font-size="12.5" fill="#334155" font-weight="700" text-anchor="start">•</text>
+<text x="54.0" y="868.0" font-size="12.5" fill="#334155" font-weight="400" text-anchor="start">Same groups as tvOS. The menu&#x27;s Menu/Done</text>
+<text x="54.0" y="886.5" font-size="12.5" fill="#334155" font-weight="400" text-anchor="start">toolbar is unchanged.</text>
+<text x="40.0" y="908.0" font-size="12.5" fill="#334155" font-weight="700" text-anchor="start">•</text>
+<text x="54.0" y="908.0" font-size="12.5" fill="#334155" font-weight="400" text-anchor="start">Solid black background with standard iOS</text>
+<text x="54.0" y="926.5" font-size="12.5" fill="#334155" font-weight="400" text-anchor="start">dark-mode grouped cards.</text>
+<g transform="translate(410,110)" filter="url(#shadow)"><rect x="0.0" y="0.0" width="330.0" height="700.0" rx="46" fill="#000" stroke="#3a3a3c" stroke-width="3" />
+<rect x="6.0" y="6.0" width="318.0" height="688.0" rx="40" fill="#000" />
+<text x="40.0" y="34.0" font-size="13" fill="#f2f2f7" font-weight="600" text-anchor="start">9:41</text>
+<rect x="115.0" y="16.0" width="100.0" height="26.0" rx="13" fill="#111" />
+<use href="#ic-back" x="14.0" y="54.0" width="18" height="18" style="color:#0a84ff"/>
+<text x="32.0" y="68.0" font-size="15" fill="#0a84ff" font-weight="400" text-anchor="start">Settings</text>
+<text x="165.0" y="68.0" font-size="15" fill="#f2f2f7" font-weight="600" text-anchor="middle">Family Room</text>
+<text x="30.0" y="104.0" font-size="10.5" fill="#8e939c" font-weight="500" text-anchor="start" letter-spacing="0.5">BUNDLE</text>
+<rect x="16.0" y="112.0" width="298.0" height="76.0" rx="11" fill="#1c1c1e" />
+<text x="30.0" y="136.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Name</text>
+<text x="302.0" y="136.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="end">Family Room</text>
+<line x1="30.0" y1="150.0" x2="314.0" y2="150.0" stroke="#38383a" stroke-width="0.8"/>
+<text x="30.0" y="174.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Watch This Bundle</text>
+<text x="302.0" y="174.0" font-size="14" fill="#30d158" font-weight="400" text-anchor="end">Watching</text>
+<text x="30.0" y="212.0" font-size="10.5" fill="#8e939c" font-weight="500" text-anchor="start" letter-spacing="0.5">SOURCES</text>
+<rect x="16.0" y="220.0" width="298.0" height="92.0" rx="11" fill="#1c1c1e" />
+<rect x="28.0" y="231.0" width="24.0" height="24.0" rx="6" fill="#248a3d" />
+<use href="#ic-antenna" x="32.0" y="235.0" width="16" height="16" style="color:#fff"/>
+<text x="64.0" y="241.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">HDHomeRun FLEX 4K</text>
+<text x="64.0" y="256.0" font-size="11" text-anchor="start"><tspan fill="#8e939c" font-weight="400">Whole lineup · 44 channels</tspan></text>
+<rect x="262.0" y="231.0" width="40.0" height="24.0" rx="12" fill="#30d158" /><circle cx="290" cy="243.0" r="10" fill="#fff"/>
+<line x1="64.0" y1="266.0" x2="314.0" y2="266.0" stroke="#38383a" stroke-width="0.8"/>
+<rect x="28.0" y="277.0" width="24.0" height="24.0" rx="6" fill="#0a84ff" />
+<use href="#ic-globe" x="32.0" y="281.0" width="16" height="16" style="color:#fff"/>
+<text x="64.0" y="287.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Internet TV</text>
+<text x="64.0" y="302.0" font-size="11" text-anchor="start"><tspan fill="#8e939c" font-weight="400">Channels you choose</tspan></text>
+<rect x="262.0" y="277.0" width="40.0" height="24.0" rx="12" fill="#30d158" /><circle cx="290" cy="289.0" r="10" fill="#fff"/>
+<text x="30.0" y="328.0" font-size="10.5" fill="#8e939c" font-weight="400" text-anchor="start">Turned-off tuners aren&#x27;t listed. Turn them on in</text>
+<text x="30.0" y="341.0" font-size="10.5" fill="#8e939c" font-weight="400" text-anchor="start">Channel Sources.</text>
+<text x="30.0" y="372.0" font-size="10.5" fill="#8e939c" font-weight="500" text-anchor="start" letter-spacing="0.5">CHANNELS</text>
+<rect x="16.0" y="380.0" width="298.0" height="38.0" rx="11" fill="#1c1c1e" />
+<rect x="28.0" y="387.0" width="24.0" height="24.0" rx="6" fill="#ff9f0a" />
+<use href="#ic-tv" x="32.0" y="391.0" width="16" height="16" style="color:#fff"/>
+<text x="64.0" y="404.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Choose Internet TV Channels</text>
+<use href="#ic-chev" x="292.0" y="394.0" width="10" height="10" style="color:#5a5a5f"/>
+<text x="286.0" y="404.0" font-size="14" fill="#8e939c" font-weight="400" text-anchor="end">98</text>
+<rect x="16.0" y="448.0" width="298.0" height="38.0" rx="11" fill="#1c1c1e" />
+<text x="165.0" y="472.0" font-size="14" fill="#ff453a" font-weight="500" text-anchor="middle">Delete Bundle</text>
+<rect x="105.0" y="682.0" width="120.0" height="5.0" rx="2.5" fill="#ffffff" /></g>
+<text x="410.0" y="844.0" font-size="17" fill="#0f172a" font-weight="700" text-anchor="start">I2 · Bundle editor</text>
+<text x="410.0" y="868.0" font-size="12.5" fill="#334155" font-weight="700" text-anchor="start">•</text>
+<text x="424.0" y="868.0" font-size="12.5" fill="#334155" font-weight="400" text-anchor="start">Name is edited in place (saved as you type,</text>
+<text x="424.0" y="886.5" font-size="12.5" fill="#334155" font-weight="400" text-anchor="start">like today).</text>
+<text x="410.0" y="908.0" font-size="12.5" fill="#334155" font-weight="700" text-anchor="start">•</text>
+<text x="424.0" y="908.0" font-size="12.5" fill="#334155" font-weight="400" text-anchor="start">Switches replace the provider selection</text>
+<text x="424.0" y="926.5" font-size="12.5" fill="#334155" font-weight="400" text-anchor="start">screen.</text>
+<g transform="translate(780,110)" filter="url(#shadow)"><rect x="0.0" y="0.0" width="330.0" height="700.0" rx="46" fill="#000" stroke="#3a3a3c" stroke-width="3" />
+<rect x="6.0" y="6.0" width="318.0" height="688.0" rx="40" fill="#000" />
+<text x="40.0" y="34.0" font-size="13" fill="#f2f2f7" font-weight="600" text-anchor="start">9:41</text>
+<rect x="115.0" y="16.0" width="100.0" height="26.0" rx="13" fill="#111" />
+<use href="#ic-back" x="14.0" y="54.0" width="18" height="18" style="color:#0a84ff"/>
+<text x="32.0" y="68.0" font-size="15" fill="#0a84ff" font-weight="400" text-anchor="start">Back</text>
+<text x="165.0" y="68.0" font-size="15" fill="#f2f2f7" font-weight="600" text-anchor="middle">Choose Channels</text>
+<rect x="16.0" y="90.0" width="298.0" height="34.0" rx="10" fill="#1c1c1e" />
+<use href="#ic-search" x="26.0" y="99.0" width="16" height="16" style="color:#8e939c"/>
+<text x="48.0" y="112.0" font-size="14" fill="#8e939c" font-weight="400" text-anchor="start">Search channels</text>
+<rect x="16.0" y="134.0" width="150.0" height="30.0" rx="15" fill="#2c2c2e" />
+<text x="28.0" y="154.0" font-size="12.5" fill="#f2f2f7" font-weight="600" text-anchor="start">🇺🇸 United States</text>
+<use href="#ic-down" x="146.0" y="143.0" width="12" height="12" style="color:#8e939c"/>
+<rect x="174.0" y="134.0" width="140.0" height="30.0" rx="15" fill="#2c2c2e" />
+<text x="186.0" y="154.0" font-size="12.5" fill="#f2f2f7" font-weight="600" text-anchor="start">All Categories</text>
+<use href="#ic-down" x="294.0" y="143.0" width="12" height="12" style="color:#8e939c"/>
+<rect x="16.0" y="174.0" width="298.0" height="30.0" rx="9" fill="#2c2c2e" />
+<rect x="18.0" y="176.0" width="147.0" height="26.0" rx="7" fill="#636366" />
+<text x="90.5" y="194.0" font-size="12.5" fill="#f2f2f7" font-weight="600" text-anchor="middle">All 312</text>
+<text x="239.5" y="194.0" font-size="12.5" fill="#f2f2f7" font-weight="500" text-anchor="middle">In Bundle 98</text>
+<rect x="16.0" y="214.0" width="298.0" height="368.0" rx="11" fill="#1c1c1e" />
+<rect x="28.0" y="224.0" width="26.0" height="26.0" rx="5" fill="#1f6feb" /><text x="41.0" y="241.4" font-size="10.92" fill="#fff" font-weight="700" text-anchor="middle">AB</text>
+<text x="64.0" y="235.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">ABC News Live</text>
+<text x="64.0" y="250.0" font-size="11" text-anchor="start"><tspan fill="#8e939c" font-weight="400">News · 1080p</tspan></text>
+<use href="#ic-check" x="282.0" y="227.0" width="20" height="20" style="color:#0a84ff"/>
+<line x1="64.0" y1="260.0" x2="314.0" y2="260.0" stroke="#38383a" stroke-width="0.8"/>
+<rect x="28.0" y="270.0" width="26.0" height="26.0" rx="5" fill="#6e40c9" /><text x="41.0" y="287.4" font-size="10.92" fill="#fff" font-weight="700" text-anchor="middle">BL</text>
+<text x="64.0" y="281.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Bloomberg Television</text>
+<text x="64.0" y="296.0" font-size="11" text-anchor="start"><tspan fill="#8e939c" font-weight="400">Business · 720p</tspan></text>
+<use href="#ic-ring" x="282.0" y="273.0" width="20" height="20" style="color:#5a5a5f"/>
+<line x1="64.0" y1="306.0" x2="314.0" y2="306.0" stroke="#38383a" stroke-width="0.8"/>
+<rect x="28.0" y="316.0" width="26.0" height="26.0" rx="5" fill="#0f766e" /><text x="41.0" y="333.4" font-size="10.92" fill="#fff" font-weight="700" text-anchor="middle">CB</text>
+<text x="64.0" y="327.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">CBS News 24/7</text>
+<text x="64.0" y="342.0" font-size="11" text-anchor="start"><tspan fill="#8e939c" font-weight="400">News · 1080p</tspan></text>
+<use href="#ic-check" x="282.0" y="319.0" width="20" height="20" style="color:#0a84ff"/>
+<line x1="64.0" y1="352.0" x2="314.0" y2="352.0" stroke="#38383a" stroke-width="0.8"/>
+<rect x="28.0" y="362.0" width="26.0" height="26.0" rx="5" fill="#b45309" /><text x="41.0" y="379.4" font-size="10.92" fill="#fff" font-weight="700" text-anchor="middle">CT</text>
+<text x="64.0" y="373.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Court TV</text>
+<text x="64.0" y="388.0" font-size="11" text-anchor="start"><tspan fill="#8e939c" font-weight="400">Legal · 720p</tspan></text>
+<use href="#ic-ring" x="282.0" y="365.0" width="20" height="20" style="color:#5a5a5f"/>
+<line x1="64.0" y1="398.0" x2="314.0" y2="398.0" stroke="#38383a" stroke-width="0.8"/>
+<rect x="28.0" y="408.0" width="26.0" height="26.0" rx="5" fill="#2563eb" /><text x="41.0" y="425.4" font-size="10.92" fill="#fff" font-weight="700" text-anchor="middle">FW</text>
+<text x="64.0" y="419.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">FOX Weather</text>
+<text x="64.0" y="434.0" font-size="11" text-anchor="start"><tspan fill="#8e939c" font-weight="400">Weather · 1080p</tspan></text>
+<use href="#ic-check" x="282.0" y="411.0" width="20" height="20" style="color:#0a84ff"/>
+<line x1="64.0" y1="444.0" x2="314.0" y2="444.0" stroke="#38383a" stroke-width="0.8"/>
+<rect x="28.0" y="454.0" width="26.0" height="26.0" rx="5" fill="#be185d" /><text x="41.0" y="471.4" font-size="10.92" fill="#fff" font-weight="700" text-anchor="middle">NB</text>
+<text x="64.0" y="465.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">NBC News NOW</text>
+<text x="64.0" y="480.0" font-size="11" text-anchor="start"><tspan fill="#8e939c" font-weight="400">News · 1080p</tspan></text>
+<use href="#ic-check" x="282.0" y="457.0" width="20" height="20" style="color:#0a84ff"/>
+<line x1="64.0" y1="490.0" x2="314.0" y2="490.0" stroke="#38383a" stroke-width="0.8"/>
+<rect x="28.0" y="500.0" width="26.0" height="26.0" rx="5" fill="#15803d" /><text x="41.0" y="517.4" font-size="10.92" fill="#fff" font-weight="700" text-anchor="middle">PK</text>
+<text x="64.0" y="511.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">PBS Kids</text>
+<text x="64.0" y="526.0" font-size="11" text-anchor="start"><tspan fill="#8e939c" font-weight="400">Kids · 720p</tspan></text>
+<use href="#ic-ring" x="282.0" y="503.0" width="20" height="20" style="color:#5a5a5f"/>
+<line x1="64.0" y1="536.0" x2="314.0" y2="536.0" stroke="#38383a" stroke-width="0.8"/>
+<rect x="28.0" y="546.0" width="26.0" height="26.0" rx="5" fill="#c2410c" /><text x="41.0" y="563.4" font-size="10.92" fill="#fff" font-weight="700" text-anchor="middle">RE</text>
+<text x="64.0" y="557.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Reuters</text>
+<text x="64.0" y="572.0" font-size="11" text-anchor="start"><tspan fill="#8e939c" font-weight="400">News · 720p</tspan></text>
+<use href="#ic-ring" x="282.0" y="549.0" width="20" height="20" style="color:#5a5a5f"/>
+<rect x="6.0" y="600.0" width="318.0" height="76.0" rx="0" fill="#121214" />
+<line x1="6.0" y1="600.0" x2="324.0" y2="600.0" stroke="#38383a" stroke-width="1"/>
+<use href="#ic-plus" x="24.0" y="616.0" width="18" height="18" style="color:#0a84ff"/>
+<text x="48.0" y="630.0" font-size="14" fill="#0a84ff" font-weight="600" text-anchor="start">Add All 312</text>
+<text x="306.0" y="630.0" font-size="14" fill="#ff453a" font-weight="600" text-anchor="end">Remove 41</text>
+<rect x="105.0" y="682.0" width="120.0" height="5.0" rx="2.5" fill="#ffffff" /></g>
+<text x="780.0" y="844.0" font-size="17" fill="#0f172a" font-weight="700" text-anchor="start">I3 · Choose Channels</text>
+<text x="780.0" y="868.0" font-size="12.5" fill="#334155" font-weight="700" text-anchor="start">•</text>
+<text x="794.0" y="868.0" font-size="12.5" fill="#334155" font-weight="400" text-anchor="start">Search field, Country/Category menus and All</text>
+<text x="794.0" y="886.5" font-size="12.5" fill="#334155" font-weight="400" text-anchor="start">/ In Bundle at the top.</text>
+<text x="780.0" y="908.0" font-size="12.5" fill="#334155" font-weight="700" text-anchor="start">•</text>
+<text x="794.0" y="908.0" font-size="12.5" fill="#334155" font-weight="400" text-anchor="start">Bulk actions in a bottom toolbar. Remove</text>
+<text x="794.0" y="926.5" font-size="12.5" fill="#334155" font-weight="400" text-anchor="start">asks first.</text>
+<g transform="translate(1150,110)" filter="url(#shadow)"><rect x="0.0" y="0.0" width="330.0" height="700.0" rx="46" fill="#000" stroke="#3a3a3c" stroke-width="3" />
+<rect x="6.0" y="6.0" width="318.0" height="688.0" rx="40" fill="#000" />
+<text x="40.0" y="34.0" font-size="13" fill="#f2f2f7" font-weight="600" text-anchor="start">9:41</text>
+<rect x="115.0" y="16.0" width="100.0" height="26.0" rx="13" fill="#111" />
+<use href="#ic-back" x="14.0" y="54.0" width="18" height="18" style="color:#0a84ff"/>
+<text x="32.0" y="68.0" font-size="15" fill="#0a84ff" font-weight="400" text-anchor="start">Settings</text>
+<text x="165.0" y="68.0" font-size="15" fill="#f2f2f7" font-weight="600" text-anchor="middle">Internet TV</text>
+<rect x="16.0" y="100.0" width="298.0" height="38.0" rx="11" fill="#1c1c1e" />
+<rect x="28.0" y="107.0" width="24.0" height="24.0" rx="6" fill="#0a84ff" />
+<use href="#ic-power" x="32.0" y="111.0" width="16" height="16" style="color:#fff"/>
+<text x="64.0" y="124.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Use Internet TV</text>
+<rect x="262.0" y="107.0" width="40.0" height="24.0" rx="12" fill="#30d158" /><circle cx="290" cy="119.0" r="10" fill="#fff"/>
+<text x="30.0" y="154.0" font-size="10.5" fill="#8e939c" font-weight="400" text-anchor="start">Turning off Internet TV removes its channels from</text>
+<text x="30.0" y="167.0" font-size="10.5" fill="#8e939c" font-weight="400" text-anchor="start">the guide. Your bundle choices are kept and come</text>
+<text x="30.0" y="180.0" font-size="10.5" fill="#8e939c" font-weight="400" text-anchor="start">back when you turn it on again.</text>
+<text x="30.0" y="216.0" font-size="10.5" fill="#8e939c" font-weight="500" text-anchor="start" letter-spacing="0.5">CATALOG</text>
+<rect x="16.0" y="224.0" width="298.0" height="46.0" rx="11" fill="#1c1c1e" />
+<text x="30.0" y="245.0" font-size="14" fill="#0a84ff" font-weight="400" text-anchor="start">Refresh Channel Catalog</text>
+<text x="30.0" y="260.0" font-size="11" text-anchor="start"><tspan fill="#8e939c" font-weight="400">Last updated today at 9:14 AM</tspan></text>
+<text x="30.0" y="294.0" font-size="10.5" fill="#8e939c" font-weight="500" text-anchor="start" letter-spacing="0.5">DETAILS</text>
+<rect x="16.0" y="302.0" width="298.0" height="152.0" rx="11" fill="#1c1c1e" />
+<text x="30.0" y="326.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Channels</text>
+<text x="302.0" y="326.0" font-size="14" fill="#8e939c" font-weight="400" text-anchor="end">11,482</text>
+<line x1="30.0" y1="340.0" x2="314.0" y2="340.0" stroke="#38383a" stroke-width="0.8"/>
+<text x="30.0" y="364.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Countries</text>
+<text x="302.0" y="364.0" font-size="14" fill="#8e939c" font-weight="400" text-anchor="end">196</text>
+<line x1="30.0" y1="378.0" x2="314.0" y2="378.0" stroke="#38383a" stroke-width="0.8"/>
+<text x="30.0" y="402.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Categories</text>
+<text x="302.0" y="402.0" font-size="14" fill="#8e939c" font-weight="400" text-anchor="end">29</text>
+<line x1="30.0" y1="416.0" x2="314.0" y2="416.0" stroke="#38383a" stroke-width="0.8"/>
+<text x="30.0" y="440.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Data Source</text>
+<text x="302.0" y="440.0" font-size="14" fill="#8e939c" font-weight="400" text-anchor="end">iptv-org</text>
+<rect x="105.0" y="682.0" width="120.0" height="5.0" rx="2.5" fill="#ffffff" /></g>
+<text x="1150.0" y="844.0" font-size="17" fill="#0f172a" font-weight="700" text-anchor="start">I4 · Internet TV</text>
+<text x="1150.0" y="868.0" font-size="12.5" fill="#334155" font-weight="700" text-anchor="start">•</text>
+<text x="1164.0" y="868.0" font-size="12.5" fill="#334155" font-weight="400" text-anchor="start">Works like turning off a tuner: channels</text>
+<text x="1164.0" y="886.5" font-size="12.5" fill="#334155" font-weight="400" text-anchor="start">deleted, bundle entries kept.</text>
+<g transform="translate(1520,110)" filter="url(#shadow)"><rect x="0.0" y="0.0" width="330.0" height="700.0" rx="46" fill="#000" stroke="#3a3a3c" stroke-width="3" />
+<rect x="6.0" y="6.0" width="318.0" height="688.0" rx="40" fill="#000" />
+<text x="40.0" y="34.0" font-size="13" fill="#f2f2f7" font-weight="600" text-anchor="start">9:41</text>
+<rect x="115.0" y="16.0" width="100.0" height="26.0" rx="13" fill="#111" />
+<use href="#ic-back" x="14.0" y="54.0" width="18" height="18" style="color:#0a84ff"/>
+<text x="32.0" y="68.0" font-size="15" fill="#0a84ff" font-weight="400" text-anchor="start">Settings</text>
+<text x="165.0" y="68.0" font-size="15" fill="#f2f2f7" font-weight="600" text-anchor="middle">Tuner</text>
+<rect x="16.0" y="96.0" width="298.0" height="74.0" rx="11" fill="#1c1c1e" />
+<use href="#ic-antennaOff" x="30.0" y="115.0" width="36" height="36" style="color:#ff453a"/>
+<text x="78.0" y="126.0" font-size="17" fill="#f2f2f7" font-weight="700" text-anchor="start">CONNECT Duo</text>
+<text x="78.0" y="146.0" font-size="12" text-anchor="start"><tspan fill="#ff453a" font-weight="600">Offline</tspan><tspan fill="#8e939c" font-weight="400"> · HDHR4-2US</tspan></text>
+<text x="78.0" y="162.0" font-size="12" fill="#8e939c" font-weight="400" text-anchor="start">2 tuners · 38 channels</text>
+<rect x="16.0" y="186.0" width="298.0" height="38.0" rx="11" fill="#1c1c1e" />
+<rect x="28.0" y="193.0" width="24.0" height="24.0" rx="6" fill="#0a84ff" />
+<use href="#ic-power" x="32.0" y="197.0" width="16" height="16" style="color:#fff"/>
+<text x="64.0" y="210.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Use This Tuner</text>
+<rect x="262.0" y="193.0" width="40.0" height="24.0" rx="12" fill="#39393d" /><circle cx="274" cy="205.0" r="10" fill="#fff"/>
+<text x="30.0" y="240.0" font-size="10.5" fill="#8e939c" font-weight="400" text-anchor="start">Turn off a tuner whose channels duplicate another</text>
+<text x="30.0" y="253.0" font-size="10.5" fill="#8e939c" font-weight="400" text-anchor="start">tuner. It stays known, so it isn&#x27;t offered as a new</text>
+<text x="30.0" y="266.0" font-size="10.5" fill="#8e939c" font-weight="400" text-anchor="start">tuner again.</text>
+<rect x="16.0" y="292.0" width="298.0" height="38.0" rx="11" fill="#1c1c1e" />
+<text x="30.0" y="316.0" font-size="14" fill="#0a84ff" font-weight="400" text-anchor="start">Refresh Channel Lineup</text>
+<text x="30.0" y="354.0" font-size="10.5" fill="#8e939c" font-weight="500" text-anchor="start" letter-spacing="0.5">DETAILS</text>
+<rect x="16.0" y="362.0" width="298.0" height="152.0" rx="11" fill="#1c1c1e" />
+<text x="30.0" y="386.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Model</text>
+<text x="302.0" y="386.0" font-size="14" fill="#8e939c" font-weight="400" text-anchor="end">HDHR4-2US</text>
+<line x1="30.0" y1="400.0" x2="314.0" y2="400.0" stroke="#38383a" stroke-width="0.8"/>
+<text x="30.0" y="424.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Device ID</text>
+<text x="302.0" y="424.0" font-size="14" fill="#8e939c" font-weight="400" text-anchor="end">10A2B3C4</text>
+<line x1="30.0" y1="438.0" x2="314.0" y2="438.0" stroke="#38383a" stroke-width="0.8"/>
+<text x="30.0" y="462.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Firmware</text>
+<text x="302.0" y="462.0" font-size="14" fill="#8e939c" font-weight="400" text-anchor="end">20231214</text>
+<line x1="30.0" y1="476.0" x2="314.0" y2="476.0" stroke="#38383a" stroke-width="0.8"/>
+<text x="30.0" y="500.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Address</text>
+<text x="302.0" y="500.0" font-size="14" fill="#8e939c" font-weight="400" text-anchor="end">192.168.1.48</text>
+<rect x="16.0" y="536.0" width="298.0" height="38.0" rx="11" fill="#1c1c1e" />
+<text x="165.0" y="560.0" font-size="14" fill="#ff453a" font-weight="500" text-anchor="middle">Forget Tuner</text>
+<rect x="105.0" y="682.0" width="120.0" height="5.0" rx="2.5" fill="#ffffff" /></g>
+<text x="1520.0" y="844.0" font-size="17" fill="#0f172a" font-weight="700" text-anchor="start">I5 · Tuner details</text>
+<text x="1520.0" y="868.0" font-size="12.5" fill="#334155" font-weight="700" text-anchor="start">•</text>
+<text x="1534.0" y="868.0" font-size="12.5" fill="#334155" font-weight="400" text-anchor="start">Status card at the top. Use This Tuner is a</text>
+<text x="1534.0" y="886.5" font-size="12.5" fill="#334155" font-weight="400" text-anchor="start">switch.</text>
+<text x="1520.0" y="908.0" font-size="12.5" fill="#334155" font-weight="700" text-anchor="start">•</text>
+<text x="1534.0" y="908.0" font-size="12.5" fill="#334155" font-weight="400" text-anchor="start">Forget Tuner only while offline.</text>
+<g transform="translate(1890,110)" filter="url(#shadow)"><rect x="0.0" y="0.0" width="330.0" height="700.0" rx="46" fill="#000" stroke="#3a3a3c" stroke-width="3" />
+<rect x="6.0" y="6.0" width="318.0" height="688.0" rx="40" fill="#000" />
+<text x="40.0" y="34.0" font-size="13" fill="#f2f2f7" font-weight="600" text-anchor="start">9:41</text>
+<rect x="115.0" y="16.0" width="100.0" height="26.0" rx="13" fill="#111" />
+<use href="#ic-back" x="14.0" y="54.0" width="18" height="18" style="color:#0a84ff"/>
+<text x="32.0" y="68.0" font-size="15" fill="#0a84ff" font-weight="400" text-anchor="start">Settings</text>
+<text x="165.0" y="68.0" font-size="15" fill="#f2f2f7" font-weight="600" text-anchor="middle">About</text>
+<rect x="125.0" y="100.0" width="80.0" height="80.0" rx="18" fill="url(#appicon)" />
+<text x="165.0" y="150.0" font-size="28" fill="#fff" font-weight="800" text-anchor="middle">HY</text>
+<text x="165.0" y="210.0" font-size="20" fill="#f2f2f7" font-weight="700" text-anchor="middle">Heck Yeah TV</text>
+<text x="165.0" y="230.0" font-size="12.5" fill="#8e939c" font-weight="400" text-anchor="middle">Version 1.4 (20261206.1)</text>
+<rect x="16.0" y="256.0" width="298.0" height="114.0" rx="11" fill="#1c1c1e" />
+<rect x="28.0" y="263.0" width="24.0" height="24.0" rx="6" fill="#636366" />
+<use href="#ic-lock" x="32.0" y="267.0" width="16" height="16" style="color:#fff"/>
+<text x="64.0" y="280.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Privacy Policy</text>
+<use href="#ic-chev" x="292.0" y="270.0" width="10" height="10" style="color:#5a5a5f"/>
+<line x1="64.0" y1="294.0" x2="314.0" y2="294.0" stroke="#38383a" stroke-width="0.8"/>
+<rect x="28.0" y="301.0" width="24.0" height="24.0" rx="6" fill="#ff375f" />
+<use href="#ic-heart" x="32.0" y="305.0" width="16" height="16" style="color:#fff"/>
+<text x="64.0" y="318.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Acknowledgements</text>
+<use href="#ic-chev" x="292.0" y="308.0" width="10" height="10" style="color:#5a5a5f"/>
+<line x1="64.0" y1="332.0" x2="314.0" y2="332.0" stroke="#38383a" stroke-width="0.8"/>
+<rect x="28.0" y="339.0" width="24.0" height="24.0" rx="6" fill="#30b0c7" />
+<use href="#ic-mail" x="32.0" y="343.0" width="16" height="16" style="color:#fff"/>
+<text x="64.0" y="356.0" font-size="14" fill="#f2f2f7" font-weight="400" text-anchor="start">Contact Support</text>
+<use href="#ic-chev" x="292.0" y="346.0" width="10" height="10" style="color:#5a5a5f"/>
+<text x="165.0" y="396.0" font-size="11" fill="#8e939c" font-weight="400" text-anchor="middle">© 2026 Hellyer Multimedia</text>
+<rect x="105.0" y="682.0" width="120.0" height="5.0" rx="2.5" fill="#ffffff" /></g>
+<text x="1890.0" y="844.0" font-size="17" fill="#0f172a" font-weight="700" text-anchor="start">I6 · About</text>
+<text x="1890.0" y="868.0" font-size="12.5" fill="#334155" font-weight="700" text-anchor="start">•</text>
+<text x="1904.0" y="868.0" font-size="12.5" fill="#334155" font-weight="400" text-anchor="start">Contact Support opens a Mail draft to</text>
+<text x="1904.0" y="886.5" font-size="12.5" fill="#334155" font-weight="400" text-anchor="start">support@hellyer.multimedia.com (placeholder</text>
+<text x="1904.0" y="905.0" font-size="12.5" fill="#334155" font-weight="400" text-anchor="start">address).</text>
+</svg>
