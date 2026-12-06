@@ -9,305 +9,331 @@
 import SwiftUI
 import SwiftData
 
+// MARK: - Sections
+
+/// The parts of Settings.  On tvOS they're the list on the left of the split; each one's contents show on the right.
+enum SettingsSection: String, CaseIterable, Identifiable {
+    case bundles
+    case internetTV
+    case tuners
+    case about
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+            case .bundles: return "Channel Bundles"
+            case .internetTV: return "Internet TV"
+            case .tuners: return "Tuners"
+            case .about: return "About"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+            case .bundles: return "square.stack.3d.up"
+            case .internetTV: return "globe"
+            case .tuners: return "antenna.radiowaves.left.and.right"
+            case .about: return "info.circle"
+        }
+    }
+}
+
+// MARK: - Settings root (iOS and macOS)
+
+/// The Settings root on iOS and macOS: every section in one list.  tvOS uses the split in SettingsContainerView instead.
 struct SettingsView: View {
-    
-    @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
-    @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
-    @Injected(\.analytics) private var analytics
+
     @Binding var navigationPath: [SettingsDestination]
-    @State private var iptvChannelCount: Int = 0
-    
-    @Query(sort: \ChannelBundle.name)
-    private var channelBundles: [ChannelBundle]
-    
-    @Query(sort: \ChannelProvider.name)
-    private var channelProviders: [ChannelProvider]
-    
-    // This query triggers view updates when provider associations change
-    @Query
-    private var providerAssociations: [ChannelBundleProvider]
-    
-    /// The HDHomeRun tuner providers.
-    private var homeRunProviders: [ChannelProvider] {
-        channelProviders.filter { $0.providerType == .hdHomeRun }
-    }
-    
-    private func channelCount(for providerId: ChannelProviderId) -> Int {
-        let count = swiftDataController.channelCountFor(providerId: providerId)
-        return count
-    }
-    
+
     var body: some View {
-        
         List {
-            
-            // MARK: - Active Bundle
-            if channelBundles.count > 1 {
-                Section {
-                    let selectedName = channelBundles.first(where: { $0.id == appState.selectedChannelBundleId })?.name ?? ""
-                    Menu {
-                        ForEach(channelBundles) { bundle in
-                            Button {
-                                appState.selectedChannelBundleId = bundle.id
-                                analytics.log(.bundleSwitched(bundleName: bundle.name, channelCount: bundle.bundleChannelCount))
-                            } label: {
-                                HStack {
-                                    Text(bundle.name)
-                                    if bundle.id == appState.selectedChannelBundleId {
-                                        Spacer()
-                                        Image(systemName: "checkmark")
-                                    }
-                                }
-                            }
-                        }
-                    } label: {
-                        HStack {
-                            Text(selectedName)
-                            Spacer()
-                            Image(systemName: "chevron.up.chevron.down")
-                                .foregroundStyle(.secondary)
-                        }
-                        .foregroundStyle(.primary)
+            NowWatchingSection()
+            BundleListSection(navigationPath: $navigationPath)
+
+            Section("Channel Sources") {
+                NavigationLink {
+                    List {
+                        InternetTVSettingsContent()
                     }
-                } header: {
-                    Text("Active Bundle")
-                        .fontWeight(.bold)
-                        .foregroundStyle(.white)
-                } footer: {
-                    Text("The active bundle determines which channels appear in the guide.")
-                        .foregroundStyle(.white)
-                }
-            }
-            
-            
-            // MARK: - Manage Bundles
-            Section {
-                ForEach(channelBundles) { bundle in
-                    NavigationLink(value: SettingsDestination.bundleDetail(bundleId: bundle.id)) {
-                        
-                        HStack(spacing: 20) {
-                            Image(systemName: "pencil")
-                                .foregroundStyle(.blue)
-                            
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(bundle.name)
-                                    .font(.body)
-                                
-                                Text(subtext(for: bundle))
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                }
-                
-                Button {
-                    navigationPath.append(.addBundle)
+                    .settingsNavigationTitle("Internet TV")
+                    .trackScreen(.internetTV)
                 } label: {
-                    HStack(spacing: 20) {
-                        Image(systemName: "plus.circle.fill")
-                            .foregroundStyle(.blue)
-                        Text("Add Channel Bundle")
-                            .font(.body)
-                    }
+                    InternetTVRowLabel()
                 }
-                .buttonStyle(.glass)
-                .foregroundStyle(.primary)
-                
-            } header: {
-                Text("Manage Bundles")
-                    .fontWeight(.bold)
-                    .foregroundStyle(.white)
-            } footer: {
-                Text("Tap a bundle to edit its name, filters, and channels.")
-                    .foregroundStyle(.white)
+                TunerRows()
             }
-            
-            
-            // MARK: - IPTV Section
+
             Section {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Available Channels")
-                    Text("\(iptvChannelCount)")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .foregroundStyle(.primary)
-                
-                Button {
-                    reloadIPTVChannels()
+                NavigationLink {
+                    List {
+                        AboutSettingsContent()
+                    }
+                    .settingsNavigationTitle("About")
+                    .trackScreen(.about)
                 } label: {
-                    HStack(spacing: 20) {
-                        if appState.isReloadingIPTV {
-                            ProgressView()
-                                .frame(width: 20, height: 20)
-                        } else {
-                            Image(systemName: "arrow.clockwise")
-                                .foregroundStyle(.blue)
-                        }
-                        Text("Reload IPTV Channels")
-                            .font(.body)
-                    }
-                }
-                .buttonStyle(.glass)
-                .foregroundStyle(.primary)
-                .disabled(appState.isReloadingIPTV)
-            } header: {
-                Text("IPTV")
-                    .fontWeight(.bold)
-                    .foregroundStyle(.white)
-            } footer: {
-                if appState.isReloadingIPTV {
-                    Text("Reloading channels, this may take up to a minute...")
-                        .foregroundStyle(.white)
-                }
-            }
-           
-            
-            
-            // MARK: - Network Tuners Section
-            Section {
-                if homeRunProviders.isEmpty {
-                    HStack(spacing: 20) {
-                        Image(systemName: "antenna.radiowaves.left.and.right.slash")
-                            .foregroundStyle(.blue)
-                        Text("No tuners found")
-                        Spacer()
-                    }
-                    .foregroundStyle(.secondary)
-                } else {
-                    ForEach(homeRunProviders) { provider in
-                        NavigationLink {
-                            DeviceDetailView(provider: provider)
-                        } label: {
-                            HStack(spacing: 20) {
-                                if provider.isOffline {
-                                    Image(systemName: "antenna.radiowaves.left.and.right.slash")
-                                        .modifier(TunerStatusColor(isOffline: true))
-                                } else {
-                                    Image(systemName: "antenna.radiowaves.left.and.right")
-                                        .modifier(TunerStatusColor(isOffline: false))
-                                }
-                                
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(provider.displayName)
-                                        .font(.body)
-                                    
-                                    HStack(spacing: 8) {
-                                        Text("\(channelCount(for: provider.id)) channels")
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                        
-                                        Text("•")
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                        
-                                        Text(provider.isOffline ? "Offline" : "Online")
-                                            .font(.caption)
-                                            .modifier(TunerStatusColor(isOffline: provider.isOffline))
-                                        
-                                        // Deactivated by the user (or 'Not Now' on the new tuner prompt).  Gray, because red is Offline's color.
-                                        if not(provider.isEnabled) {
-                                            Text("•")
-                                                .font(.caption)
-                                                .foregroundStyle(.secondary)
-                                            
-                                            // Secondary rather than a fixed gray, which vanished on the focused (white) tvOS row.
-                                            Text("Not Used")
-                                                .font(.caption)
-                                                .foregroundStyle(.secondary)
-                                        }
-                                    }
-                                }
-                            }
-                            .foregroundStyle(.primary)
-                        }
-                    }
-                }
-                
-                
-                Button {
-                    reloadTunerDevices()
-                } label: {
-                    HStack(spacing: 20) {
-                        if appState.isReloadingHomeRun {
-                            ProgressView()
-                                .frame(width: 20, height: 20)
-                        } else {
-                            Image(systemName: "arrow.clockwise")
-                                .foregroundStyle(.blue)
-                        }
-                        Text("Refresh Tuners")
-                            .font(.body)
-                    }
-                }
-                .buttonStyle(.glass)
-                .foregroundStyle(.primary)
-                .disabled(appState.isReloadingHomeRun)
-            } header: {
-                Text("Network Tuners")
-                    .fontWeight(.bold)
-                    .foregroundStyle(.white)
-            } footer: {
-                if appState.isReloadingHomeRun {
-                    Text("Searching your network for tuners...")
-                        .foregroundStyle(.white)
+                    SettingsRowLabel("About Heck Yeah TV", systemImage: SettingsSection.about.systemImage, tint: .muted)
                 }
             }
         }
-
 #if !os(tvOS)
         .scrollContentBackground(.hidden)
 #endif
-#if os(macOS)
-        .listRowSeparator(.hidden)
-        .listSectionSeparator(.hidden)
-#endif
-        .navigationDestination(for: SettingsDestination.self) { destination in
-            switch destination {
-                case .addBundle:
-                    AddBundleView(navigationPath: $navigationPath, onAdd: { bundle in
-                        // Copy path, edit copy to prevent redraws and strange animations, then set back.
-                        var navPath = navigationPath
-                        navPath.removeAll(where: { $0 == .addBundle })
-                        navPath.append(.bundleDetail(bundleId: bundle.id))
-                        navigationPath = navPath
-                    })
-                case .bundleDetail(let bundleId):
-                    if let bundle = channelBundles.first(where: { $0.id == bundleId }) {
-                        ChannelBundleFilterView(navigationPath: $navigationPath,
-                                                bundle: bundle)
+        .settingsDestinations(navigationPath: $navigationPath)
+        .trackScreen(.settings)
+    }
+}
+
+// MARK: - Destinations
+
+extension View {
+
+    /// The screens pushed by value from Settings: adding a bundle, and editing one.
+    func settingsDestinations(navigationPath: Binding<[SettingsDestination]>) -> some View {
+        navigationDestination(for: SettingsDestination.self) { destination in
+            SettingsDestinationView(destination: destination, navigationPath: navigationPath)
+        }
+    }
+}
+
+private struct SettingsDestinationView: View {
+
+    let destination: SettingsDestination
+    @Binding var navigationPath: [SettingsDestination]
+
+    @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
+
+    var body: some View {
+        switch destination {
+            case .addBundle:
+                AddBundleView(navigationPath: $navigationPath, onAdd: { bundle in
+                    // Copy path, edit copy to prevent redraws and strange animations, then set back.
+                    var navPath = navigationPath
+                    navPath.removeAll(where: { $0 == .addBundle })
+                    navPath.append(.bundleDetail(bundleId: bundle.id))
+                    navigationPath = navPath
+                })
+            case .bundleDetail(let bundleId):
+                if let bundle = swiftDataController.channelBundle(for: bundleId) {
+                    ChannelBundleFilterView(navigationPath: $navigationPath, bundle: bundle)
+                }
+        }
+    }
+}
+
+// MARK: - Now Watching
+
+/// The bundle the guide is showing, with a menu to switch to another one.
+struct NowWatchingSection: View {
+
+    @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
+    @Injected(\.analytics) private var analytics
+
+    @Query(sort: \ChannelBundle.name)
+    private var channelBundles: [ChannelBundle]
+
+    private var selectedBundle: ChannelBundle? {
+        channelBundles.first(where: { $0.id == appState.selectedChannelBundleId })
+    }
+
+    var body: some View {
+        Section("Now Watching") {
+            if channelBundles.count > 1 {
+                Menu {
+                    ForEach(channelBundles) { bundle in
+                        Button {
+                            appState.selectedChannelBundleId = bundle.id
+                            analytics.log(.bundleSwitched(bundleName: bundle.name, channelCount: bundle.bundleChannelCount))
+                        } label: {
+                            if bundle.id == appState.selectedChannelBundleId {
+                                Label(bundle.name, systemImage: "checkmark")
+                            } else {
+                                Text(bundle.name)
+                            }
+                        }
                     }
+                } label: {
+                    HStack {
+                        selectedBundleLabel
+                        Spacer()
+                        Text("Change")
+                            .foregroundStyle(.secondary)
+                        Image(systemName: "chevron.up.chevron.down")
+                            .foregroundStyle(.secondary)
+                    }
+                    .foregroundStyle(.primary)
+                }
+            } else {
+                // Nothing to switch to, so just say what's on.
+                selectedBundleLabel
             }
         }
-                  
-        .trackScreen(.settings)
-        .onAppear() {
-            reloadIPTVChannelCount()
+    }
+
+    private var selectedBundleLabel: some View {
+        SettingsRowLabel(selectedBundle?.name ?? "No Bundle",
+                         systemImage: "play.fill",
+                         subtitle: "\(selectedBundle?.bundleChannelCount ?? 0) channels")
+    }
+}
+
+// MARK: - Channel Bundles
+
+/// Every bundle, each opening the bundle editor, and a button to make a new one.
+struct BundleListSection: View {
+
+    @Binding var navigationPath: [SettingsDestination]
+
+    @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
+
+    @Query(sort: \ChannelBundle.name)
+    private var channelBundles: [ChannelBundle]
+
+    // Read so the counts refresh when a bundle's providers change.
+    @Query
+    private var providerAssociations: [ChannelBundleProvider]
+
+    var body: some View {
+        Section("Channel Bundles") {
+            ForEach(channelBundles) { bundle in
+                NavigationLink(value: SettingsDestination.bundleDetail(bundleId: bundle.id)) {
+                    SettingsRowLabel(bundle.name,
+                                     systemImage: SettingsSection.bundles.systemImage,
+                                     badge: bundle.id == appState.selectedChannelBundleId ? "WATCHING" : nil,
+                                     subtitle: summary(for: bundle))
+                }
+            }
+
+            Button {
+                navigationPath.append(.addBundle)
+            } label: {
+                SettingsRowLabel("New Bundle", systemImage: "plus.circle.fill")
+            }
         }
     }
-    
-    // MARK: - Private View API
 
-    private func subtext(for bundle: ChannelBundle) -> String {
-        let hasTunerEnabled = bundle.hasVisibleTunerChannels
-        var subtext = "\(bundle.bundleChannelCount) channels in bundle"
-        subtext = subtext + ((hasTunerEnabled) ? ", (inc. Tuner Channels)." : ".")
-        return subtext
+    /// What's in the bundle, by source.  For example "98 Internet · 44 Antenna".
+    private func summary(for bundle: ChannelBundle) -> String {
+        let internet = bundle.visibleChannelCount(providerType: .iptv)
+        let antenna = bundle.visibleChannelCount(providerType: .hdHomeRun)
+        var parts: [String] = []
+        if internet > 0 { parts.append("\(internet) Internet") }
+        if antenna > 0 { parts.append("\(antenna) Antenna") }
+        return parts.isEmpty ? "No channels yet" : parts.joined(separator: " · ")
+    }
+}
+
+// MARK: - Internet TV
+
+/// The Internet TV row on the iOS and macOS Settings root.
+struct InternetTVRowLabel: View {
+
+    @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
+
+    @Query(sort: \ChannelProvider.name)
+    private var channelProviders: [ChannelProvider]
+
+    var body: some View {
+        let provider = channelProviders.first(where: { $0.providerType == .iptv })
+        SettingsRowLabel(SettingsSection.internetTV.title, systemImage: SettingsSection.internetTV.systemImage) {
+            if let provider, not(provider.isEnabled) {
+                Text("Turned Off")
+            } else {
+                Text("\(swiftDataController.totalIPChannelCatalogCount().formatted()) channels")
+            }
+        }
+    }
+}
+
+/// Use Internet TV, refreshing the channel catalog, and a few facts about it.
+struct InternetTVSettingsContent: View {
+
+    @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
+    @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
+    @Injected(\.analytics) private var analytics
+
+    @Query(sort: \ChannelProvider.name)
+    private var channelProviders: [ChannelProvider]
+
+    @State private var channelCount = 0
+    @State private var countryCount = 0
+    @State private var categoryCount = 0
+
+    /// There's only ever one Internet TV source.
+    private var provider: ChannelProvider? {
+        channelProviders.first(where: { $0.providerType == .iptv })
     }
 
-    private func reloadIPTVChannelCount() {
-        iptvChannelCount = swiftDataController.totalIPChannelCatalogCount()
+    var body: some View {
+        Group {
+            if let provider {
+                Section {
+                    Toggle(isOn: Binding(
+                        get: { provider.isEnabled },
+                        // Through the controller, so the save and the internet_tv_toggled analytics happen in one place.
+                        set: { _ in swiftDataController.toggleProviderChannelLineupInclusion(provider: provider) }
+                    )) {
+                        SettingsRowLabel("Use Internet TV", systemImage: "power")
+                    }
+                } footer: {
+                    Text("Turning off Internet TV removes its channels from the guide. Your bundle choices are kept and come back when you turn it on again.")
+                }
+
+                Section {
+                    Button(action: refreshCatalog) {
+                        SettingsRowLabel("Refresh Channel Catalog", systemImage: "arrow.clockwise", isBusy: appState.isReloadingIPTV) {
+                            if let lastRefreshed = provider.lastRefreshed {
+                                Text("Last updated \(lastRefreshed, format: .relative(presentation: .named))")
+                            } else {
+                                Text("Not loaded yet")
+                            }
+                        }
+                    }
+                    .disabled(appState.isReloadingIPTV)
+                } header: {
+                    Text("Catalog")
+                } footer: {
+                    if appState.isReloadingIPTV {
+                        Text("Refreshing the channel catalog. This can take up to a minute.")
+                    }
+                }
+
+                Section("Details") {
+                    LabeledContent("Channels", value: channelCount.formatted())
+                    LabeledContent("Countries", value: countryCount.formatted())
+                    LabeledContent("Categories", value: categoryCount.formatted())
+                    LabeledContent("Data Source", value: "iptv-org")
+                }
+            } else {
+                Section {
+                    Text("The Internet TV channel catalog hasn't been loaded yet.")
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .onAppear(perform: loadCounts)
+        .onChange(of: appState.isReloadingIPTV) { _, isReloading in
+            if not(isReloading) {
+                loadCounts()
+            }
+        }
     }
-    
-    private func reloadIPTVChannels() {
+
+    private func loadCounts() {
+        channelCount = swiftDataController.totalIPChannelCatalogCount()
+        countryCount = swiftDataController.countries().count
+        categoryCount = swiftDataController.programCategories().count
+    }
+
+    private func refreshCatalog() {
         guard not(appState.isReloadingIPTV) else { return }
-        
+        let channelCount = self.channelCount
+
         Task.detached(name: "HeckYeahTV.IPTVImporter") {
             let container = await swiftDataController.container
             let importer = IPTVImporter(modelContainer: container)
             do {
-                await analytics.log(.iptvRefreshRequested(channelCount: iptvChannelCount, success: true))
+                await analytics.log(.iptvRefreshRequested(channelCount: channelCount, success: true))
                 _ = try await importer.load()
 
                 // Re-link orphaned bundle entries to channels that have returned to the catalog.
@@ -319,31 +345,82 @@ struct SettingsView: View {
                 }
             }
             await MainActor.run {
-                reloadIPTVChannelCount()
-
                 // Importer saves on a background context, which the view context save observer ignores, so rebuild the guide map explicitly.
                 swiftDataController.invalidateChannelBundleMap()
             }
         }
     }
-    
-    private func reloadTunerDevices() {
+}
+
+// MARK: - Tuners
+
+/// The HDHomeRun tuners, each opening its details, and a button to scan the network for more.
+struct TunerRows: View {
+
+    @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
+    @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
+    @Injected(\.analytics) private var analytics
+
+    @Query(sort: \ChannelProvider.name)
+    private var channelProviders: [ChannelProvider]
+
+    private var tuners: [ChannelProvider] {
+        channelProviders.filter { $0.providerType == .hdHomeRun }
+    }
+
+    var body: some View {
+        if tuners.isEmpty {
+            SettingsRowLabel("No tuners found", systemImage: "antenna.radiowaves.left.and.right.slash", tint: .muted)
+        }
+
+        ForEach(tuners) { tuner in
+            NavigationLink {
+                DeviceDetailView(provider: tuner)
+            } label: {
+                SettingsRowLabel(tuner.displayName,
+                                 systemImage: tuner.isOffline ? "antenna.radiowaves.left.and.right.slash" : "antenna.radiowaves.left.and.right",
+                                 tint: tuner.isOffline ? .offline : .online) {
+                    HStack(spacing: 8) {
+                        if not(tuner.isOffline) {
+                            Text("\(swiftDataController.channelCountFor(providerId: tuner.id)) channels")
+                            Text("·")
+                        }
+                        TunerStatusText(isOffline: tuner.isOffline)
+                        // Turned off by the user (or 'Not Now' on the new tuner prompt).
+                        if not(tuner.isEnabled) {
+                            Text("·")
+                            Text("Turned Off")
+                        }
+                    }
+                }
+            }
+        }
+
+        Button(action: scanForTuners) {
+            SettingsRowLabel(appState.isReloadingHomeRun ? "Scanning for Tuners…" : "Scan Network for Tuners",
+                             systemImage: "magnifyingglass",
+                             isBusy: appState.isReloadingHomeRun)
+        }
+        .disabled(appState.isReloadingHomeRun)
+    }
+
+    private func scanForTuners() {
         guard not(appState.isReloadingHomeRun) else { return }
-        
+        let tunerCount = tuners.count
+
         Task.detached(name: "HeckYeahTV.HomeRunImporter") {
             let container = await swiftDataController.container
             let importer = HomeRunImporter(modelContainer: container)
             do {
                 _ = try await importer.load(targetDevice: nil, shouldFetchGuideData: true)
-                
+
                 await importer.deleteOrphanedTunerChannels()
 
                 await MainActor.run {
                     swiftDataController.invalidateTunerLineUp()
                     swiftDataController.invalidateChannelBundleMap()
-                    analytics.log(.homeRunRefreshRequested(deviceCount: homeRunProviders.count, success: true))
+                    analytics.log(.homeRunRefreshRequested(deviceCount: tunerCount, success: true))
                 }
-                
             } catch {
                 logError("Reload network tuners failed.  Error: \(error)")
                 await MainActor.run {
@@ -354,34 +431,30 @@ struct SettingsView: View {
     }
 }
 
-//MARK: - Tuner status color
+// MARK: - About
 
-/// Green for Online, red for Offline.  On tvOS the focused row turns white, where bright green and red are hard to read,
-/// so the focused row uses darker shades.
-private struct TunerStatusColor: ViewModifier {
+/// The app's name and version.  (Privacy Policy, Acknowledgements and Contact Support are coming.)
+struct AboutSettingsContent: View {
 
-    let isOffline: Bool
-
-    /// Whether the nearest focusable ancestor (the tuner row's NavigationLink) has focus.
-    @Environment(\.isFocused) private var isFocused
-
-    func body(content: Content) -> some View {
-        content.foregroundStyle(color)
+    var body: some View {
+        Section {
+            LabeledContent("App", value: "Heck Yeah TV")
+            LabeledContent("Version", value: version)
+        }
     }
 
-    private var color: Color {
-#if os(tvOS)
-        if isFocused {
-            return isOffline ? Color(red: 0.75, green: 0.0, blue: 0.0) : Color(red: 0.0, green: 0.5, blue: 0.0)
-        }
-#endif
-        return isOffline ? .red : .green
+    /// For example "1.4 (20261206.1)".  The build number comes from the deploy script.
+    private var version: String {
+        let info = Bundle.main.infoDictionary
+        let shortVersion = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        return "\(shortVersion) (\(build))"
     }
 }
 
 //MARK: - Previews
 
-#Preview("Light Mode") {
+#Preview("Settings") {
     @Previewable @State var appState: AppStateProvider = MockSharedAppState()
     @Previewable @State var navigationPath: [SettingsDestination] = []
     
@@ -398,25 +471,4 @@ private struct TunerStatusColor: ViewModifier {
                 .modelContext(swiftDataController.viewContext)
         }
     }
-    .environment(\.colorScheme, .light)
-}
-
-#Preview("Dark Mode") {
-    @Previewable @State var appState: AppStateProvider = MockSharedAppState()
-    @Previewable @State var navigationPath: [SettingsDestination] = []
-    
-    // Override the injected AppStateProvider
-    InjectedValues[\.sharedAppState] = appState
-    
-    // Override the injected SwiftDataController
-    let swiftDataController = MockSwiftDataController()
-    InjectedValues[\.swiftDataController] = swiftDataController
-    
-    return TVPreviewView() {
-        NavigationStack(path: $navigationPath) {
-            SettingsView(navigationPath: $navigationPath)
-                .modelContext(swiftDataController.viewContext)
-        }
-    }
-    .environment(\.colorScheme, .dark)
 }

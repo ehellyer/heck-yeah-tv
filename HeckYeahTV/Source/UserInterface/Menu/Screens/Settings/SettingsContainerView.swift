@@ -33,12 +33,8 @@ struct SettingsContainerView: View {
         }
 #elseif os(tvOS)
         NavigationStack(path: $navigationPath) {
-            SettingsView(navigationPath: $navigationPath)
-                .settingsNavigationTitle("Settings")
-                // Back on the Settings root opens the app menu sidebar.  Only the root gets this handler,
-                // so Back on a pushed screen still pops the navigation stack.
-                // Without the model there's no handler, so tvOS does its default.
-                .onExitCommand(perform: menuSidebar?.expand)
+            SettingsSplitView(navigationPath: $navigationPath, onBackFromSections: menuSidebar?.expand)
+                .settingsDestinations(navigationPath: $navigationPath)
                 // Left from a pushed screen mustn't open the sidebar.  The root disappears on every push (path-based
                 // or destination NavigationLink, e.g. Tuner Details) and reappears on pop.
                 .onAppear { menuSidebar?.setIsAtRoot(true, for: .settings) }
@@ -53,14 +49,123 @@ struct SettingsContainerView: View {
     }
 }
 
+#if os(tvOS)
+// MARK: - tvOS split
+
+/// The tvOS Settings root: the sections on the left, the focused section's contents on the right.
+///
+/// Siri Remote:
+/// - Moving through the sections shows each one's contents right away.  Right (or Select) goes into the contents.
+/// - Left in the contents goes back to the sections.  Back does too, landing on the current section.
+/// - Back in the sections opens the app menu sidebar, and so does Left (MenuTabView's handler, since nothing is further left).
+/// - Screens pushed from the contents (bundle editor, tuner details) are below the root, so there Back pops and Left stays put.
+private struct SettingsSplitView: View {
+
+    @Binding var navigationPath: [SettingsDestination]
+
+    /// Back in the section list.  `nil` without the app menu (previews), so tvOS does its default.
+    let onBackFromSections: (() -> Void)?
+
+    @State private var selectedSection: SettingsSection = .bundles
+    @FocusState private var focusedSection: SettingsSection?
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 0) {
+            sectionList
+                .frame(width: 560)
+                .focusSection()
+                .onExitCommand(perform: onBackFromSections)
+
+            Rectangle()
+                .fill(.separator)
+                .frame(width: 1)
+                .padding(.vertical, 40)
+
+            sectionContent
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .focusSection()
+                .onExitCommand {
+                    focusedSection = selectedSection
+                }
+        }
+        .defaultFocus($focusedSection, selectedSection)
+        .onChange(of: focusedSection) { _, section in
+            // Focus follows: the right side shows whichever section has focus.
+            if let section {
+                selectedSection = section
+            }
+        }
+        .trackScreen(.settings)
+    }
+
+    private var sectionList: some View {
+        List {
+            Section {
+                ForEach(SettingsSection.allCases) { section in
+                    // A button only so the row can take focus.  Focus alone picks the section; Right goes into its contents.
+                    Button {
+                    } label: {
+                        HStack {
+                            SettingsRowLabel(section.title, systemImage: section.systemImage, tint: section == .tuners ? .online : .accent)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .focused($focusedSection, equals: section)
+                    // The chosen section keeps a highlight while focus is over in the contents.
+                    .listRowBackground(
+                        RoundedRectangle(cornerRadius: 16)
+                            .fill(section == selectedSection && focusedSection == nil ? Color.white.opacity(0.12) : .clear)
+                    )
+                }
+            } header: {
+                Text("Settings")
+                    .font(.title2)
+                    .bold()
+                    .foregroundStyle(.primary)
+                    .textCase(nil)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var sectionContent: some View {
+        switch selectedSection {
+            case .bundles:
+                List {
+                    NowWatchingSection()
+                    BundleListSection(navigationPath: $navigationPath)
+                }
+            case .internetTV:
+                List {
+                    InternetTVSettingsContent()
+                }
+                .trackScreen(.internetTV)
+            case .tuners:
+                List {
+                    Section("Network Tuners") {
+                        TunerRows()
+                    }
+                }
+            case .about:
+                List {
+                    AboutSettingsContent()
+                }
+                .trackScreen(.about)
+        }
+    }
+}
+#endif
+
 // MARK: - Navigation title
 
 extension View {
 
     /// Sets the title of a Settings screen.
     ///
-    /// On tvOS the system navigation title is drawn dim grey, which is hard to read over the video behind the menu,
-    /// so the title is drawn white in the toolbar's principal slot instead.  Other platforms use `navigationTitle`.
+    /// On tvOS the system navigation title is drawn dim grey, so the title is drawn in the toolbar's principal slot instead.
+    /// Other platforms use `navigationTitle`.
     func settingsNavigationTitle(_ title: String) -> some View {
 #if os(tvOS)
         toolbar {
@@ -68,7 +173,7 @@ extension View {
                 Text(title)
                     .font(.title2)
                     .bold()
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
             }
         }
 #else
@@ -79,7 +184,7 @@ extension View {
 
 // MARK: - Previews
 
-#Preview("Light Mode") {
+#Preview("Settings") {
     // Override the injected AppStateProvider
     @Previewable @State var appState: AppStateProvider = MockSharedAppState()
     InjectedValues[\.sharedAppState] = appState
@@ -90,22 +195,7 @@ extension View {
     
     return TVPreviewView() {
         SettingsContainerView()
-            .environment(\.colorScheme, .light)
+            .modelContext(swiftDataController.viewContext)
+            .background(SettingsStyle.background)
     }
 }
-
-#Preview("Dark Mode") {
-    // Override the injected AppStateProvider
-    @Previewable @State var appState: AppStateProvider = MockSharedAppState()
-    InjectedValues[\.sharedAppState] = appState
-    
-    // Override the injected SwiftDataController
-    let swiftDataController = MockSwiftDataController()
-    InjectedValues[\.swiftDataController] = swiftDataController
-    
-    return TVPreviewView() {
-        SettingsContainerView()
-            .environment(\.colorScheme, .dark)
-    }
-}
-
