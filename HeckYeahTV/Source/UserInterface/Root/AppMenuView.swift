@@ -10,7 +10,16 @@ import SwiftUI
 
 struct AppMenuView: View {
 
+    @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
+
     var body: some View {
+        menu
+            // Settings hides the video behind a solid background.  The player keeps playing, so the audio carries on.
+            .background(appState.selectedTab == .settings ? SettingsStyle.background : .clear)
+    }
+
+    @ViewBuilder
+    private var menu: some View {
 #if os(tvOS)
         // App Menu for tvOS
         MenuTabView()
