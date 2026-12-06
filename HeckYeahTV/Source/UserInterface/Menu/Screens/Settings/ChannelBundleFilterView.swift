@@ -17,6 +17,8 @@ struct ChannelBundleFilterView: View {
     @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
     @Injected(\.analytics) private var analytics
     
+    /// Fresh every time the bundle editor opens.  The filters aren't saved.
+    @State private var filter = ChannelBundleFilterViewModel()
     @State private var showingDeleteConfirmation = false
     @State private var bundleNameBuffer: String = ""
     @State private var matchingChannelCount: Int = 0
@@ -87,12 +89,7 @@ struct ChannelBundleFilterView: View {
                 HStack {
                     Text("Search Term")
                     Spacer()
-                    TextField("Channel name contains...",
-                              text: Binding(
-                                get: { swiftDataController.searchTerm ?? "" },
-                                set: { swiftDataController.searchTerm = $0.isEmpty ? nil : $0 }
-                              )
-                    )
+                    TextField("Channel name contains...", text: $filter.searchTerm)
                     .font(.body)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 400)
@@ -101,13 +98,7 @@ struct ChannelBundleFilterView: View {
                 
                 // Country Picker
                 NavigationLink {
-                    CountryPickerView(
-                        selectedCountry: Binding(
-                            get: { swiftDataController.selectedCountry },
-                            set: { swiftDataController.selectedCountry = $0 }
-                        ),
-                        countries: countries
-                    )
+                    CountryPickerView(selectedCountry: $filter.selectedCountry, countries: countries)
                 } label: {
                     HStack {
                         Text("Country")
@@ -118,13 +109,7 @@ struct ChannelBundleFilterView: View {
 
                 // Category Picker
                 NavigationLink {
-                    CategoryPickerView(
-                        selectedCategory: Binding(
-                            get: { swiftDataController.selectedCategory },
-                            set: { swiftDataController.selectedCategory = $0 }
-                        ),
-                        categories: categories
-                    )
+                    CategoryPickerView(selectedCategory: $filter.selectedCategory, categories: categories)
                 } label: {
                     HStack {
                         Text("Category")
@@ -152,7 +137,7 @@ struct ChannelBundleFilterView: View {
             Section {
                 
                 NavigationLink {
-                    ChannelManagementView(bundle: bundle, providerIds: associatedIPTVProviderIds)
+                    ChannelManagementView(bundle: bundle, filter: filter, providerIds: associatedIPTVProviderIds)
                 } label: {
                     HStack {
                         Text("Select IPTV Channels")
@@ -243,13 +228,13 @@ struct ChannelBundleFilterView: View {
         .onChange(of: bundleNameBuffer) { _, _ in
             commitBundleName()
         }
-        .onChange(of: swiftDataController.searchTerm) { _, _ in
+        .onChange(of: filter.searchTerm) { _, _ in
             Task { await updateMatchingCount() }
         }
-        .onChange(of: swiftDataController.selectedCountry) { _, _ in
+        .onChange(of: filter.selectedCountry) { _, _ in
             Task { await updateMatchingCount() }
         }
-        .onChange(of: swiftDataController.selectedCategory) { _, _ in
+        .onChange(of: filter.selectedCategory) { _, _ in
             Task { await updateMatchingCount() }
         }
     }
@@ -257,14 +242,14 @@ struct ChannelBundleFilterView: View {
     // MARK: - Computed Properties
     
     private var selectedCategoryName: String {
-        guard let categoryId = swiftDataController.selectedCategory else {
+        guard let categoryId = filter.selectedCategory else {
             return "All Categories"
         }
         return categories.first(where: { $0.categoryId == categoryId })?.name ?? "Unknown"
     }
     
     private var selectedCountryName: String {
-        let countryCode = swiftDataController.selectedCountry
+        let countryCode = filter.selectedCountry
         let country = countries.first(where: { $0.code == countryCode })
         if let country {
             return "\(country.flag) \(country.name)"
@@ -333,7 +318,10 @@ struct ChannelBundleFilterView: View {
     }
     
     private func updateMatchingCount() async {
-        let channels = swiftDataController.channelsForCurrentFilter(providerIds: associatedIPTVProviderIds)
+        let channels = swiftDataController.channels(searchTerm: filter.trimmedSearchTerm,
+                                                    countryCode: filter.selectedCountry,
+                                                    categoryId: filter.selectedCategory,
+                                                    providerIds: associatedIPTVProviderIds)
         matchingChannelCount = channels.count
     }
 }

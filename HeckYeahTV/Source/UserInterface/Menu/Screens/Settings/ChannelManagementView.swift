@@ -13,6 +13,9 @@ struct ChannelManagementView: View {
     
     @Bindable var bundle: ChannelBundle
     
+    /// The filters set in the bundle editor.
+    let filter: ChannelBundleFilterViewModel
+    
     /// Only channels from these providers are listed.  `nil` lists channels from every provider.
     var providerIds: [ChannelProviderId]? = nil
     
@@ -46,17 +49,17 @@ struct ChannelManagementView: View {
         .task {
             await loadChannels()
         }
-        .onChange(of: swiftDataController.searchTerm) { _, _ in
+        .onChange(of: filter.searchTerm) { _, _ in
             Task {
                 await loadChannels()
             }
         }
-        .onChange(of: swiftDataController.selectedCountry) { _, _ in
+        .onChange(of: filter.selectedCountry) { _, _ in
             Task {
                 await loadChannels()
             }
         }
-        .onChange(of: swiftDataController.selectedCategory) { _, _ in
+        .onChange(of: filter.selectedCategory) { _, _ in
             Task {
                 await loadChannels()
             }
@@ -141,12 +144,11 @@ struct ChannelManagementView: View {
         isLoading = true
         
         // Fetch filtered channels using current filter state
-        filteredChannels = swiftDataController.channelsForCurrentFilter(providerIds: providerIds)
-
-        // `channelId` lives on the entry itself, so this never touches a Channel.
-        let entriesDescriptor = BundleEntryPredicate(channelBundleId: bundle.id, hasChannel: true).fetchDescriptor()
-        let entries = (try? swiftDataController.viewContext.fetch(entriesDescriptor)) ?? []
-        bundleChannelIds = Set(entries.map(\.channelId))
+        filteredChannels = swiftDataController.channels(searchTerm: filter.trimmedSearchTerm,
+                                                        countryCode: filter.selectedCountry,
+                                                        categoryId: filter.selectedCategory,
+                                                        providerIds: providerIds)
+        bundleChannelIds = (try? swiftDataController.bundleChannelIds(bundleId: bundle.id)) ?? []
 
         isLoading = false
     }
@@ -165,7 +167,7 @@ struct ChannelManagementView: View {
     
     return TVPreviewView {
         NavigationStack {
-            ChannelManagementView(bundle: channelBundle)
+            ChannelManagementView(bundle: channelBundle, filter: ChannelBundleFilterViewModel(defaultCountry: "US"))
         }
     }
     .environment(\.colorScheme, .light)
@@ -182,7 +184,7 @@ struct ChannelManagementView: View {
     
     return TVPreviewView {
         NavigationStack {
-            ChannelManagementView(bundle: channelBundle)
+            ChannelManagementView(bundle: channelBundle, filter: ChannelBundleFilterViewModel(defaultCountry: "US"))
         }
     }
     .environment(\.colorScheme, .dark)

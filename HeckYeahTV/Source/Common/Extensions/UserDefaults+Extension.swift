@@ -121,56 +121,6 @@ extension UserDefaults {
         }
     }
     
-    /// The ISO 3166-1 alpha-2 country code for the currently selected country.
-    ///
-    /// This property stores the user's country selection, which is used to filter available IPTV channels
-    /// by region. The value is persisted in `UserDefaults.standard`.
-    ///
-    /// - Returns: The two-letter country code (e.g., "US", "GB", "CA"), or `nil` if no country is selected.
-    static var selectedCountry: CountryCodeId {
-        get {
-            guard let _countryCode: CountryCodeId = standard.string(forKey: AppKeys.SharedAppState.selectedCountryKey) else {
-
-                var defaultCode: CountryCodeId
-                
-                if Locale.current.region?.isISORegion == true && (Locale.current.region?.subRegions.count ?? 0) == 0
-                    , let identifier = Locale.current.region?.identifier {
-                    
-                    defaultCode = identifier
-                } else {
-                    defaultCode = "US" //Hard final default to US
-                }
-                
-                // Set the initial default country selection.
-                standard.set(defaultCode, forKey: AppKeys.SharedAppState.selectedCountryKey)
-                return defaultCode
-            }
-            
-            return _countryCode
-        }
-        set {
-            standard.set(newValue, forKey: AppKeys.SharedAppState.selectedCountryKey)
-        }
-    }
-    
-    
-    /// The unique identifier of the currently selected content category.
-    ///
-    /// This property stores the user's category selection, which is used to filter available IPTV channels
-    /// by content type (e.g., "news", "sports", "entertainment"). When set to `nil`, no category filter
-    /// is applied. The value is persisted in `UserDefaults.standard`.
-    ///
-    /// - Returns: The category identifier string, or `nil` if no category filter is active.
-    static var selectedCategory: CategoryId? {
-        get {
-            standard.string(forKey: AppKeys.SharedAppState.selectedCategoryKey)
-        }
-        set {
-            standard.set(newValue, forKey: AppKeys.SharedAppState.selectedCategoryKey)
-        }
-    }
-    
-    
     /// The unique identifier of the currently selected channel bundle identifier.
     static var selectedChannelBundleId: ChannelBundleId {
         get {

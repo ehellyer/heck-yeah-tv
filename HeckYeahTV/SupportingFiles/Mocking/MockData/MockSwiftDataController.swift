@@ -19,6 +19,5 @@ final class MockSwiftDataController: BaseSwiftDataController {
         //Always use mock data stack for mock data so we don't accidentally persist the mock data to SQLite database.
         let stack = MockSwiftDataStack.shared
         super.init(viewContext: stack.viewContext, container: stack.container)
-        self.selectedCountry = "US"
     }
 }

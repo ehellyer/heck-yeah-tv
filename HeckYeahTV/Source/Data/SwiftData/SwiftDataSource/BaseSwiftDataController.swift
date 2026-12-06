@@ -158,8 +158,13 @@ class BaseSwiftDataController: SwiftDataProvider {
         do {
             provider.isEnabled.toggle()
             try viewContext.saveChangesIfNeeded()
-            if let deviceId = provider.homeRunDevice?.deviceId {
-                analytics.log(.tunerToggled(deviceId: deviceId, isEnabled: provider.isEnabled))
+            switch provider.providerType {
+                case .hdHomeRun:
+                    if let deviceId = provider.homeRunDevice?.deviceId {
+                        analytics.log(.tunerToggled(deviceId: deviceId, isEnabled: provider.isEnabled))
+                    }
+                case .iptv:
+                    analytics.log(.internetTVToggled(isEnabled: provider.isEnabled))
             }
         } catch {
             logError("Unable to toggle ChannelProvider isEnabled property. Error: \(error)")
@@ -203,19 +208,83 @@ class BaseSwiftDataController: SwiftDataProvider {
         }
     }
     
-    func channelsForCurrentFilter(providerIds: [ChannelProviderId]? = nil) -> [Channel] {
+    func channels(searchTerm: String?,
+                  countryCode: CountryCodeId,
+                  categoryId: CategoryId?,
+                  providerIds: [ChannelProviderId]?) -> [Channel] {
         do {
-            let fetchDescriptor = ChannelPredicate(searchTerm: self.searchTerm,
-                                                   countryCode: self.selectedCountry,
-                                                   categoryId: self.selectedCategory,
+            let fetchDescriptor = ChannelPredicate(searchTerm: searchTerm,
+                                                   countryCode: countryCode,
+                                                   categoryId: categoryId,
                                                    providerIds: providerIds).fetchDescriptorDefaultSort()
-            
-            let _channels = try viewContext.fetch(fetchDescriptor)
-            return _channels
+            return try viewContext.fetch(fetchDescriptor)
         } catch {
-            logError("Unable to fetch channels for current filter. searchTerm: \"\(searchTerm ?? "nil")\" countryCode: \"\(selectedCountry)\" categoryId: \"\(selectedCategory ?? "nil")\"  . Error: \(error)")
+            logError("Unable to fetch channels. searchTerm: \"\(searchTerm ?? "nil")\" countryCode: \"\(countryCode)\" categoryId: \"\(categoryId ?? "nil")\". Error: \(error)")
             return []
         }
+    }
+    
+    func bundleChannels(bundleId: ChannelBundleId,
+                        providerIds: [ChannelProviderId],
+                        searchTerm: String?) -> [Channel] {
+        do {
+            // Only the bundle's own entries, so the fetch stays small even when the catalog is huge.
+            let fetchDescriptor = BundleEntryPredicate(channelBundleId: bundleId,
+                                                       providerIds: providerIds,
+                                                       hasChannel: true).fetchDescriptorDefaultSort()
+            var channels = try viewContext.fetch(fetchDescriptor).compactMap(\.channel)
+            if let searchTerm, not(searchTerm.isEmpty) {
+                channels = channels.filter { $0.title.localizedStandardContains(searchTerm) }
+            }
+            return channels.sorted { $0.sortHint < $1.sortHint }
+        } catch {
+            logError("Unable to fetch channels in bundle \(bundleId). Error: \(error)")
+            return []
+        }
+    }
+    
+    @discardableResult
+    func addChannels(_ channels: [Channel], to bundle: ChannelBundle) -> Int {
+        do {
+            let existingChannelIds = try bundleChannelIds(bundleId: bundle.id)
+            let newChannels = channels.filter { not(existingChannelIds.contains($0.id)) }
+            for channel in newChannels {
+                viewContext.insert(BundleEntry(channel: channel, channelBundle: bundle, isFavorite: false))
+            }
+            // One save for the lot, however many channels came along.
+            try viewContext.saveChangesIfNeeded()
+            invalidateChannelBundleMap()
+            return newChannels.count
+        } catch {
+            logError("Unable to add \(channels.count) channels to bundle \(bundle.name). Error: \(error)")
+            viewContext.rollback()
+            return 0
+        }
+    }
+    
+    @discardableResult
+    func removeChannels(_ channels: [Channel], from bundle: ChannelBundle) -> Int {
+        do {
+            let channelIds = Set(channels.map(\.id))
+            let entriesDescriptor = BundleEntryPredicate(channelBundleId: bundle.id, hasChannel: true).fetchDescriptor()
+            let entries = try viewContext.fetch(entriesDescriptor).filter { channelIds.contains($0.channelId) }
+            // One at a time on purpose: a batch delete skips the delete rules.
+            entries.forEach { viewContext.delete($0) }
+            try viewContext.saveChangesIfNeeded()
+            invalidateChannelBundleMap()
+            return entries.count
+        } catch {
+            logError("Unable to remove \(channels.count) channels from bundle \(bundle.name). Error: \(error)")
+            viewContext.rollback()
+            return 0
+        }
+    }
+    
+    func bundleChannelIds(bundleId: ChannelBundleId) throws -> Set<ChannelId> {
+        // `channelId` lives on the entry itself, so this never touches a Channel.
+        let entriesDescriptor = BundleEntryPredicate(channelBundleId: bundleId, hasChannel: true).fetchDescriptor()
+        let entries = try viewContext.fetch(entriesDescriptor)
+        return Set(entries.map(\.channelId))
     }
     
     func channelBundles() -> [ChannelBundle] {
@@ -410,52 +479,6 @@ class BaseSwiftDataController: SwiftDataProvider {
             withMutation(keyPath: \.showFavoritesOnly) {
                 UserDefaults.showFavoritesOnly = newValue
             }
-        }
-    }
-    
-    /// Which country? All of them? None of them? The suspense is killing me.
-    var selectedCountry: CountryCodeId {
-        get {
-            access(keyPath: \.selectedCountry)
-            return UserDefaults.selectedCountry
-        }
-        set {
-            if selectedCountry != newValue {
-                scheduleChannelBundleMapRebuild()
-            }
-            withMutation(keyPath: \.selectedCountry) {
-                UserDefaults.selectedCountry = newValue
-            }
-        }
-    }
-    
-    /// Filter by category? Or embrace the chaos of all channels at once?
-    var selectedCategory: CategoryId? {
-        get {
-            access(keyPath: \.selectedCategory)
-            return UserDefaults.selectedCategory
-        }
-        set {
-            if selectedCategory != newValue {
-                scheduleChannelBundleMapRebuild()
-            }
-            withMutation(keyPath: \.selectedCategory) {
-                UserDefaults.selectedCategory = newValue
-            }
-        }
-    }
-    
-    private var _searchTerm: String? = nil
-    
-    /// Filter by channel title search term. Because scrolling through 10,000 channels wasn't tedious enough.
-    var searchTerm: String? {
-        get {
-            return _searchTerm
-        }
-        set {
-            guard newValue != _searchTerm else { return }
-            _searchTerm = newValue.map { String($0.prefix(35)) }
-            scheduleChannelBundleMapRebuild()
         }
     }
     

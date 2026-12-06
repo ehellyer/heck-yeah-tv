@@ -13,6 +13,7 @@ struct DeviceSelectionView: View {
     @Bindable var bundle: ChannelBundle
     
     @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
+    @Injected(\.analytics) private var analytics
     @State private var providers: [ChannelProvider] = []
     
     var body: some View {
@@ -78,6 +79,8 @@ struct DeviceSelectionView: View {
         } else {
             swiftDataController.addProviderToBundle(provider: provider, bundle: bundle)
         }
+        // Logged here rather than in the controller, which also links providers on its own (new bundles, new tuners).
+        analytics.log(.bundleSourceToggled(providerType: provider.providerType, isIncluded: not(isCurrentlyAssociated)))
         
         swiftDataController.invalidateTunerLineUp()
     }
