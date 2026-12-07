@@ -64,10 +64,12 @@ struct SettingsSplitLayout<Leading: View, Trailing: View>: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
+            // Each side fills its column before the focus room's mask goes on, so the mask clips at the column's edges,
+            // not at the edges of short content (like the tuner summary, whose Refresh button was cut off below).
             leading
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .settingsFocusRoom()
                 .frame(width: 600)
-                .frame(maxHeight: .infinity, alignment: .top)
                 .focusSection()
 
             Rectangle()
@@ -76,8 +78,8 @@ struct SettingsSplitLayout<Leading: View, Trailing: View>: View {
                 .padding(.vertical, 40)
 
             trailing
-                .settingsFocusRoom()
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .settingsFocusRoom()
                 .focusSection()
         }
         // No SwiftUI animations in here.  The menu opens inside an animation (MenuTabView's transition), which made

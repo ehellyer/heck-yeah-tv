@@ -12,6 +12,35 @@ import SwiftData
 // The pieces of the bundle editor, shared by every platform.  The sections go in a List; the summary sits beside it
 // on tvOS.  Top to bottom in the order you'd use them: name, sources, channels, delete.
 
+// MARK: - Name rules
+
+/// The rules for a bundle name, shared by New Bundle and the bundle editor.
+enum BundleNameRule {
+
+    /// Long enough for any sensible name, short enough to fit on a guide row.
+    static let maxLength = 40
+
+    /// Why `name` can't be used, or `nil` if it can.  Names are compared trimmed and ignoring case.
+    ///
+    /// - Parameters:
+    ///   - name: The name as typed.
+    ///   - bundleId: The bundle being renamed, so keeping its own name isn't a duplicate.  `nil` for a new bundle.
+    ///   - bundles: Every bundle.
+    static func problem(with name: String, renaming bundleId: ChannelBundleId? = nil, among bundles: [ChannelBundle]) -> String? {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty {
+            return "A bundle needs a name."
+        }
+        let isTaken = bundles.contains { bundle in
+            bundle.id != bundleId && bundle.name.trimmingCharacters(in: .whitespacesAndNewlines).caseInsensitiveCompare(trimmed) == .orderedSame
+        }
+        if isTaken {
+            return "There's already a bundle called \"\(trimmed)\"."
+        }
+        return nil
+    }
+}
+
 // MARK: - Summary
 
 /// The bundle at a glance: its name, whether it's being watched, and how many channels it has from each kind of source.
@@ -66,11 +95,11 @@ struct BundleNameSection: View {
     @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
     @Injected(\.analytics) private var analytics
 
-    @State private var nameBuffer = ""
-    @State private var rejectedName = false
+    @Query private var channelBundles: [ChannelBundle]
 
-    /// Long enough for any sensible name, short enough to fit on a guide row.
-    private let maxNameLength = 40
+    @State private var nameBuffer = ""
+    /// Why the last name typed was refused, shown under the field.
+    @State private var rejection: String?
 
     var body: some View {
         Section {
@@ -101,31 +130,31 @@ struct BundleNameSection: View {
         } header: {
             Text("Bundle")
         } footer: {
-            if rejectedName {
-                Text("A bundle needs a name, so the old one was kept.")
+            if let rejection {
+                Text("\(rejection) The old name was kept.")
             }
         }
         .onAppear {
             nameBuffer = bundle.name
         }
         .onChange(of: nameBuffer) { _, newValue in
-            rejectedName = false
-            if newValue.count > maxNameLength {
-                nameBuffer = String(newValue.prefix(maxNameLength))
+            if newValue.count > BundleNameRule.maxLength {
+                nameBuffer = String(newValue.prefix(BundleNameRule.maxLength))
             }
         }
         // Done isn't the only way out of editing (Back, or tapping elsewhere on iOS), so save on the way out too.
         .onDisappear(perform: commitName)
     }
 
-    /// Saves the name if it's valid.  An empty name is refused and the old one put back.
+    /// Saves the name if it's allowed (see `BundleNameRule`).  Otherwise the old one is put back and the reason shown.
     private func commitName() {
         let trimmed = nameBuffer.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard not(trimmed.isEmpty) else {
+        if let problem = BundleNameRule.problem(with: trimmed, renaming: bundle.id, among: channelBundles) {
             nameBuffer = bundle.name
-            rejectedName = true
+            rejection = problem
             return
         }
+        rejection = nil
         nameBuffer = trimmed
         guard trimmed != bundle.name else { return }
         bundle.name = trimmed

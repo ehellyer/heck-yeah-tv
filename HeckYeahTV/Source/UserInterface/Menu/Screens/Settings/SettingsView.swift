@@ -388,7 +388,11 @@ struct TunerRows: View {
 
         ForEach(tuners) { tuner in
             NavigationLink {
+#if os(tvOS)
+                TunerDetailScreen(provider: tuner)
+#else
                 DeviceDetailView(provider: tuner)
+#endif
             } label: {
                 SettingsRowLabel(tuner.displayName,
                                  systemImage: tuner.isOffline ? "antenna.radiowaves.left.and.right.slash" : "antenna.radiowaves.left.and.right",

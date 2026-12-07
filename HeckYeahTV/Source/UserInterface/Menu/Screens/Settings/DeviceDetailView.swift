@@ -8,8 +8,6 @@
 
 import SwiftUI
 
-fileprivate let leadingPadding: CGFloat = 8
-
 struct DeviceDetailView: View {
     
     let provider: ChannelProvider
@@ -77,9 +75,6 @@ struct DeviceDetailView: View {
                         .font(.caption)
                         .foregroundStyle(.white)
                 }
-#if os(tvOS)
-                .padding(.leading, leadingPadding)
-#endif
                 
                 // MARK: - Tuner Info Section
                 FocusableSection {
@@ -122,10 +117,6 @@ struct DeviceDetailView: View {
             
         }
         .contentMargins(10, for: .scrollContent)
-#if os(tvOS)
-        .clipped()
-        .focusSection()
-#endif
         .settingsNavigationTitle("Tuner Details")
         .trackScreen(.tunerDetails)
 #if !os(tvOS)
@@ -250,11 +241,9 @@ fileprivate struct StatusRow: View {
     }
 }
 
-// MARK: - Focusable Section Wrapper (tvOS focus indicator bar effect for section)
+// MARK: - Section Wrapper
 
 fileprivate struct FocusableSection<Header: View, Content: View, Footer: View>: View {
-    @FocusState private var isFocused: Bool
-    
     let header: Header
     let content: Content
     let footer: Footer
@@ -268,27 +257,11 @@ fileprivate struct FocusableSection<Header: View, Content: View, Footer: View>: 
     }
     
     var body: some View {
-        HStack(alignment: .top, spacing: 0) {
-#if os(tvOS)
-            // Focus indicator bar
-            Rectangle()
-                .fill(isFocused ? Color.primary : Color.clear)
-                .padding(.top, SectionHeader.topPadding)
-                .frame(width: 10)
-#endif
-            VStack(alignment: .leading, spacing: 4) {
-                header
-                content
-                footer
-            }
-#if os(tvOS)
-            .padding(.leading, leadingPadding)
-#endif
+        VStack(alignment: .leading, spacing: 4) {
+            header
+            content
+            footer
         }
-#if os(tvOS)
-        .focusable()
-        .focused($isFocused)
-#endif
     }
 }
 
