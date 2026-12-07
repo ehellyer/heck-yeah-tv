@@ -30,31 +30,6 @@ struct ChannelBundleFilterView: View {
         List {
             // MARK: - Bundle Name & Delete Section
             Section {
-#if os(tvOS)
-                // tvOS: Navigate to dedicated text edit screen
-                NavigationLink {
-                    BundleNameEditView(bundleName: $bundleNameBuffer)
-                } label: {
-                    HStack {
-                        Text("Edit Bundle Name")
-                        Spacer()
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(bundleNameBuffer)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                                .font(.body)
-                            
-                            Text("\(bundle.bundleChannelCount) channels in bundle.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        
-                        
-                    }
-                    .foregroundStyle(.primary)
-                }
-#else
-                // iOS/macOS: Inline text field
                 HStack {
                     Text("Bundle Name")
                         .foregroundStyle(.primary)
@@ -62,7 +37,6 @@ struct ChannelBundleFilterView: View {
                         .multilineTextAlignment(.trailing)
                         .onSubmit { commitBundleName() }
                 }
-#endif
                 
                 if canDelete {
                     HStack {
@@ -90,10 +64,6 @@ struct ChannelBundleFilterView: View {
                     Text("Search Term")
                     Spacer()
                     TextField("Channel name contains...", text: $filter.searchTerm)
-#if os(tvOS)
-                    // The count updates once typing is done.  See the searchTerm onChange below.
-                    .onSubmit { Task { await updateMatchingCount() } }
-#endif
                     .font(.body)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 400)
@@ -233,11 +203,7 @@ struct ChannelBundleFilterView: View {
             commitBundleName()
         }
         .onChange(of: filter.searchTerm) { _, _ in
-#if !os(tvOS)
-            // Not on tvOS: updating the count row while the full screen keyboard is up rebuilds the list rows,
-            // which ends editing and closes the keyboard after every letter.
             Task { await updateMatchingCount() }
-#endif
         }
         .onChange(of: filter.selectedCountry) { _, _ in
             Task { await updateMatchingCount() }

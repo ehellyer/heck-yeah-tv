@@ -115,8 +115,21 @@ private struct SettingsDestinationView: View {
                 })
             case .bundleDetail(let bundleId):
                 if let bundle = swiftDataController.channelBundle(for: bundleId) {
+#if os(tvOS)
+                    BundleEditorScreen(navigationPath: $navigationPath, bundle: bundle)
+#else
                     ChannelBundleFilterView(navigationPath: $navigationPath, bundle: bundle)
+#endif
                 }
+            case .channelPicker(let bundleId):
+#if os(tvOS)
+                if let bundle = swiftDataController.channelBundle(for: bundleId) {
+                    ChannelPickerScreen(bundle: bundle)
+                }
+#else
+                // Not pushed on iOS or macOS yet: their (older) bundle editor links to ChannelManagementView itself.
+                EmptyView()
+#endif
         }
     }
 }

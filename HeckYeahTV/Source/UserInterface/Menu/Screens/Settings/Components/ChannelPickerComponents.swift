@@ -1,0 +1,129 @@
+//
+//  ChannelPickerComponents.swift
+//  HeckYeahTV
+//
+//  Created by Ed Hellyer on 12/7/26.
+//  Copyright © 2026 Hellyer Multimedia. All rights reserved.
+//
+
+import SwiftUI
+
+// The pieces of Choose Channels, shared by every platform.  Both go in a List: on tvOS side by side, the filters on the
+// left and the channels on the right.
+
+// MARK: - Filters and bulk actions
+
+/// Search, Country, Category, and All / In Bundle, then Add All and Remove for whatever is listed.
+struct ChannelFilterSections: View {
+
+    let model: ChannelPickerModel
+
+    @State private var isConfirmingRemove = false
+
+    var body: some View {
+        @Bindable var filter = model.filter
+
+        Section {
+            HStack(spacing: SettingsStyle.iconSpacing) {
+                SettingsRowLabel("Search", systemImage: "magnifyingglass")
+                Spacer()
+                TextField("Channel name", text: $filter.searchTerm)
+                    .multilineTextAlignment(.trailing)
+                    .submitLabel(.search)
+                    .onSubmit(model.reload)
+            }
+
+            NavigationLink {
+                CountryPickerView(selectedCountry: $filter.selectedCountry, countries: model.countries)
+            } label: {
+                valueRow("Country", value: model.selectedCountryName)
+            }
+            .disabled(model.scope == .inBundle)
+
+            NavigationLink {
+                CategoryPickerView(selectedCategory: $filter.selectedCategory, categories: model.categories)
+            } label: {
+                valueRow("Category", value: model.selectedCategoryName)
+            }
+            .disabled(model.scope == .inBundle)
+
+            Button {
+                model.setScope(model.scope == .all ? .inBundle : .all)
+            } label: {
+                HStack {
+                    Text("Show")
+                    Spacer()
+                    Text(model.scope == .all ? "All Matches" : "In Bundle (\(model.inBundleCount))")
+                        .foregroundStyle(.secondary)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .foregroundStyle(.secondary)
+                }
+            }
+        } header: {
+            Text("Filters")
+        } footer: {
+            Text(model.scope == .all
+                 ? "Filters start fresh each time. Country is required and starts at this device's region."
+                 : "Showing every chosen channel, from any country or category.")
+        }
+
+        Section {
+            Button(action: model.addAll) {
+                SettingsRowLabel("Add All \(model.addableCount)", systemImage: "plus.circle.fill")
+            }
+            .disabled(model.addableCount == 0)
+
+            Button(role: .destructive) {
+                isConfirmingRemove = true
+            } label: {
+                SettingsRowLabel("Remove \(model.removableCount)", systemImage: "minus.circle.fill", tint: .destructive)
+            }
+            .disabled(model.removableCount == 0)
+        } footer: {
+            Text("Add All and Remove act on the channels listed.")
+        }
+        .confirmationDialog("Remove \(model.removableCount) channels from \"\(model.bundle.name)\"?",
+                            isPresented: $isConfirmingRemove,
+                            titleVisibility: .visible) {
+            Button("Remove \(model.removableCount) Channels", role: .destructive, action: model.removeAll)
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Their favorites in this bundle are removed too.")
+        }
+    }
+
+    private func valueRow(_ title: String, value: String) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            Text(value)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
+    }
+}
+
+// MARK: - Channels
+
+/// The listed channels, each with a check for whether it's in the bundle.  Select adds or removes it.
+struct ChannelPickerSection: View {
+
+    let model: ChannelPickerModel
+
+    var body: some View {
+        Section {
+            if model.channels.isEmpty {
+                ContentUnavailableView(model.scope == .all ? "No Channels Found" : "No Channels Chosen",
+                                       systemImage: "tv.slash",
+                                       description: Text(model.scope == .all ? "Try a different country, category or search." : "Add channels from All Matches."))
+            }
+            ForEach(model.channels) { channel in
+                ChannelRow(channel: channel, isInBundle: model.isInBundle(channel)) {
+                    model.toggle(channel)
+                }
+            }
+        } header: {
+            Text("\(model.channels.count) channels")
+        }
+    }
+}

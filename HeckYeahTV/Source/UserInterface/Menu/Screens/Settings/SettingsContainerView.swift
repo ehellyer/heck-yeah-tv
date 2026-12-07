@@ -11,6 +11,7 @@ import SwiftUI
 enum SettingsDestination: Hashable {
     case addBundle
     case bundleDetail(bundleId: String)
+    case channelPicker(bundleId: String)
 }
 
 struct SettingsContainerView: View {
@@ -50,12 +51,50 @@ struct SettingsContainerView: View {
 }
 
 #if os(tvOS)
-// MARK: - tvOS split
+// MARK: - tvOS split layout
+
+/// The tvOS Settings layout: a fixed width column on the left, a divider, and the rest on the right.
+///
+/// Used by the Settings root (sections | contents) and the screens pushed from it (summary or filters | rows).
+/// Each side is a focus section, so Left and Right move between them.
+struct SettingsSplitLayout<Leading: View, Trailing: View>: View {
+
+    @ViewBuilder let leading: Leading
+    @ViewBuilder let trailing: Trailing
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 0) {
+            leading
+                .settingsFocusRoom()
+                .frame(width: 600)
+                .frame(maxHeight: .infinity, alignment: .top)
+                .focusSection()
+
+            Rectangle()
+                .fill(.separator)
+                .frame(width: 1)
+                .padding(.vertical, 40)
+
+            trailing
+                .settingsFocusRoom()
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .focusSection()
+        }
+        // No SwiftUI animations in here.  The menu opens inside an animation (MenuTabView's transition), which made
+        // the lists slide in sideways as they were sized.  Now Settings just appears, laid out.
+        .transaction { transaction in
+            transaction.animation = nil
+            transaction.disablesAnimations = true
+        }
+    }
+}
+
+// MARK: - tvOS Settings root
 
 /// The tvOS Settings root: the sections on the left, the focused section's contents on the right.
 ///
 /// Siri Remote:
-/// - Moving through the sections shows each one's contents right away.  Right (or Select) goes into the contents.
+/// - Moving through the sections shows each one's contents right away.  Right goes into the contents.
 /// - Left in the contents goes back to the sections.  Back does too, landing on the current section.
 /// - Back in the sections opens the app menu sidebar, and so does Left (MenuTabView's handler, since nothing is further left).
 /// - Screens pushed from the contents (bundle editor, tuner details) are below the root, so there Back pops and Left stays put.
@@ -70,31 +109,14 @@ private struct SettingsSplitView: View {
     @FocusState private var focusedSection: SettingsSection?
 
     var body: some View {
-        HStack(alignment: .top, spacing: 0) {
+        SettingsSplitLayout {
             sectionList
-                .settingsFocusRoom()
-                .frame(width: 600)
-                .focusSection()
                 .onExitCommand(perform: onBackFromSections)
-
-            Rectangle()
-                .fill(.separator)
-                .frame(width: 1)
-                .padding(.vertical, 40)
-
+        } trailing: {
             sectionContent
-                .settingsFocusRoom()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .focusSection()
                 .onExitCommand {
                     focusedSection = selectedSection
                 }
-        }
-        // No SwiftUI animations in here.  The menu opens inside an animation (MenuTabView's transition), which made
-        // the lists slide in sideways as they were sized.  Now Settings just appears, laid out.
-        .transaction { transaction in
-            transaction.animation = nil
-            transaction.disablesAnimations = true
         }
         .defaultFocus($focusedSection, selectedSection)
         .onChange(of: focusedSection) { _, section in

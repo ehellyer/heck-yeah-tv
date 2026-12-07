@@ -43,12 +43,11 @@ struct CountryPickerView: View {
                     }
                 } header: {
                     Text("Select Country")
-                        .foregroundStyle(.white)
                 } footer: {
                     Text("Choose a country to filter available channels.")
-                        .foregroundStyle(.white)
                 }
             }
+            .settingsFocusRoom()
             .onAppear {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                     proxy.scrollTo(selectedCountry, anchor: .center)

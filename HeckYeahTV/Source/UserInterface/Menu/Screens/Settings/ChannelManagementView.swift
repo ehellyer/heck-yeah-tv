@@ -89,8 +89,6 @@ struct ChannelManagementView: View {
             }
         }
         
-        // Also clips the top and bottom, which the old `.clipped()` was here for.
-        .settingsFocusRoom()
 #if os(iOS)
         .listStyle(.insetGrouped)
 #endif
