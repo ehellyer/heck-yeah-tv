@@ -6,30 +6,45 @@
 //  Copyright © 2026 Hellyer Multimedia. All rights reserved.
 //
 
-#if os(tvOS)
 import SwiftUI
 
-/// The tvOS bundle editor: the bundle's summary on the left, its settings on the right.
+/// The bundle editor: name, sources, channels, delete.
 ///
-/// The summary is just information, so focus starts on the right, on the bundle's name.
+/// tvOS shows the bundle's summary on the left and the settings on the right.  The summary is just information, so focus
+/// starts on the right, on the name.  iOS and macOS show the settings as one list.
 struct BundleEditorScreen: View {
 
     @Binding var navigationPath: [SettingsDestination]
     @Bindable var bundle: ChannelBundle
 
     var body: some View {
-        SettingsSplitLayout {
-            BundleSummaryView(bundle: bundle)
-                .padding(.top, 60)
-        } trailing: {
-            List {
-                BundleNameSection(bundle: bundle)
-                BundleSourcesSection(bundle: bundle)
-                BundleChannelsSection(bundle: bundle)
-                DeleteBundleSection(bundle: bundle, navigationPath: $navigationPath)
+        Group {
+#if os(tvOS)
+            SettingsSplitLayout {
+                BundleSummaryView(bundle: bundle)
+                    .padding(.top, 60)
+            } trailing: {
+                sections
             }
+#else
+            sections
+                .scrollContentBackground(.hidden)
+                .settingsNavigationTitle(bundle.name)
+#if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+#endif
+#endif
         }
         .trackScreen(.bundleEdit)
+    }
+
+    private var sections: some View {
+        List {
+            BundleNameSection(bundle: bundle)
+            BundleSourcesSection(bundle: bundle)
+            BundleChannelsSection(bundle: bundle)
+            DeleteBundleSection(bundle: bundle, navigationPath: $navigationPath)
+        }
     }
 }
 
@@ -52,4 +67,3 @@ struct BundleEditorScreen: View {
         .background(SettingsStyle.background)
     }
 }
-#endif

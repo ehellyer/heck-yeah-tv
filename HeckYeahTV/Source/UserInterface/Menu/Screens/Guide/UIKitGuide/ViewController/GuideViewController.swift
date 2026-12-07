@@ -68,6 +68,8 @@ class GuideViewController: UIViewController {
         _tableView.translatesAutoresizingMaskIntoConstraints = false
         _tableView.dataSource = self
         _tableView.clipsToBounds = true
+        // A little room above the first row, inside the clip, so the focused top row isn't cut off at the top edge.
+        _tableView.contentInset.top = 12
         _tableView.allowsSelection = false
         _tableView.estimatedRowHeight = 120
         _tableView.sectionHeaderTopPadding = 0.0

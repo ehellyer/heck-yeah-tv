@@ -115,21 +115,12 @@ private struct SettingsDestinationView: View {
                 })
             case .bundleDetail(let bundleId):
                 if let bundle = swiftDataController.channelBundle(for: bundleId) {
-#if os(tvOS)
                     BundleEditorScreen(navigationPath: $navigationPath, bundle: bundle)
-#else
-                    ChannelBundleFilterView(navigationPath: $navigationPath, bundle: bundle)
-#endif
                 }
             case .channelPicker(let bundleId):
-#if os(tvOS)
                 if let bundle = swiftDataController.channelBundle(for: bundleId) {
                     ChannelPickerScreen(bundle: bundle)
                 }
-#else
-                // Not pushed on iOS or macOS yet: their (older) bundle editor links to ChannelManagementView itself.
-                EmptyView()
-#endif
         }
     }
 }
@@ -388,11 +379,7 @@ struct TunerRows: View {
 
         ForEach(tuners) { tuner in
             NavigationLink {
-#if os(tvOS)
                 TunerDetailScreen(provider: tuner)
-#else
-                DeviceDetailView(provider: tuner)
-#endif
             } label: {
                 SettingsRowLabel(tuner.displayName,
                                  systemImage: tuner.isOffline ? "antenna.radiowaves.left.and.right.slash" : "antenna.radiowaves.left.and.right",

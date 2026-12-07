@@ -60,6 +60,45 @@ struct TunerSummaryView: View {
     }
 }
 
+/// The tuner at a glance in one row: icon, name, Online/Offline, model and counts.  The top of Tuner Details on iOS
+/// and macOS, where there's no room for `TunerSummaryView`.
+struct TunerStatusHeader: View {
+
+    let provider: ChannelProvider
+
+    @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
+
+    var body: some View {
+        let device = provider.homeRunDevice
+        HStack(spacing: 16) {
+            Image(systemName: provider.isOffline ? "antenna.radiowaves.left.and.right.slash" : "antenna.radiowaves.left.and.right")
+                .font(.largeTitle)
+                .foregroundStyle((provider.isOffline ? SettingsTint.offline : .online).color(isFocused: false))
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(provider.displayName)
+                    .font(.headline)
+                HStack(spacing: 6) {
+                    TunerStatusText(isOffline: provider.isOffline)
+                    if let model = device?.modelNumber, not(model.isEmpty) {
+                        Text("· \(model)")
+                            .foregroundStyle(.secondary)
+                    }
+                    if not(provider.isEnabled) {
+                        Text("· Turned Off")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .font(.subheadline)
+                Text("\(device?.tunerCount ?? 0) tuners · \(swiftDataController.channelCountFor(providerId: provider.id)) channels")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}
+
 /// Refresh: reloads this tuner's lineup and guide.  Shows a spinner while any tuner refresh is running.
 struct TunerRefreshButton: View {
 

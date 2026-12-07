@@ -15,7 +15,7 @@ Bugs are numbered `B#` and to-dos `T#`. Check an item off here when it's fixed, 
 - [ ] **B5** Analytics: `screen_viewed("Player")` is noisy (deferred)
 - [x] **B6** Guide (tvOS): unfavoriting the top row with Favorites only on leaves the row behind
 - [x] **B7** Menu: swiping all the way left opens the sidebar from screens below a section's root
-- [ ] **B8** Settings: Tuner Details opens with focus on Delete Tuner (tvOS) (deferred)
+- [x] **B8** Settings: Tuner Details opens with focus on Delete Tuner (tvOS)
 - [x] **B9** Player: changing channel while paused leaves the new channel paused
 - [ ] **B10** Guide (tvOS): selecting a channel sometimes doesn't close the menu (test on `master`)
 - [ ] **B11** Settings (tvOS): typing in a text field closes the keyboard screen (test on device and `master`)
@@ -230,6 +230,8 @@ It happens when the program carousel closes and focus returns to its program cel
 **Where:** `DeviceDetailView.swift`. Delete Tuner (~line 36) is probably the first focusable control.
 
 **Idea:** Use `.defaultFocus` to put initial focus on a harmless control, such as the enable toggle, or move Delete Tuner below the other controls.
+
+**Fixed (`feature/settings-refactor`, commit 9f11c78):** the new tvOS `TunerDetailScreen` gives **Use This Tuner** the default focus, and Forget Tuner (was Delete Tuner) is last on the screen. **Verified (tvOS, 2026-12-07)** by Ed.
 
 ### B9. Player: changing channel while paused leaves the new channel paused
 

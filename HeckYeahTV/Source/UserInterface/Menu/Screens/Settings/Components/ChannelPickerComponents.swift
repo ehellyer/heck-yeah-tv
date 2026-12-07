@@ -116,6 +116,8 @@ struct ChannelPickerSection: View {
                 ContentUnavailableView(model.scope == .all ? "No Channels Found" : "No Channels Chosen",
                                        systemImage: "tv.slash",
                                        description: Text(model.scope == .all ? "Try a different country, category or search." : "Add channels from All Matches."))
+                    // A list row only gives it the width it needs, so it sat off to one side.
+                    .frame(maxWidth: .infinity)
             }
             ForEach(model.channels) { channel in
                 ChannelRow(channel: channel, isInBundle: model.isInBundle(channel)) {
