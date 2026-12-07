@@ -110,12 +110,13 @@ struct ChannelPickerSection: View {
 
     let model: ChannelPickerModel
 
+    /// Shows `ChannelPickerEmptyState` as a row when there's nothing listed.  Off when the screen centers it over the list instead.
+    var showsEmptyState = true
+
     var body: some View {
         Section {
-            if model.channels.isEmpty {
-                ContentUnavailableView(model.scope == .all ? "No Channels Found" : "No Channels Chosen",
-                                       systemImage: "tv.slash",
-                                       description: Text(model.scope == .all ? "Try a different country, category or search." : "Add channels from All Matches."))
+            if showsEmptyState && model.channels.isEmpty {
+                ChannelPickerEmptyState(model: model)
                     // A list row only gives it the width it needs, so it sat off to one side.
                     .frame(maxWidth: .infinity)
             }
@@ -127,5 +128,17 @@ struct ChannelPickerSection: View {
         } header: {
             Text("\(model.channels.count) channels")
         }
+    }
+}
+
+/// "No Channels Found" / "No Channels Chosen", when nothing is listed.
+struct ChannelPickerEmptyState: View {
+
+    let model: ChannelPickerModel
+
+    var body: some View {
+        ContentUnavailableView(model.scope == .all ? "No Channels Found" : "No Channels Chosen",
+                               systemImage: "tv.slash",
+                               description: Text(model.scope == .all ? "Try a different country, category or search." : "Add channels from All Matches."))
     }
 }

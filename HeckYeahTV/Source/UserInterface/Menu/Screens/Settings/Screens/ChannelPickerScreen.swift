@@ -37,7 +37,13 @@ struct ChannelPickerScreen: View {
             }
         } trailing: {
             List {
-                ChannelPickerSection(model: model)
+                ChannelPickerSection(model: model, showsEmptyState: false)
+            }
+            // Centered in the whole column, both ways.  (As a list row it could only center across the row.)
+            .overlay {
+                if model.channels.isEmpty {
+                    ChannelPickerEmptyState(model: model)
+                }
             }
         }
         // Search reloads when the keyboard's Search is pressed (see ChannelFilterSections), not on every letter.
