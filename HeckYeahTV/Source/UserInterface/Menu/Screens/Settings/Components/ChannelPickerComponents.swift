@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 // The pieces of Choose Channels, shared by every platform.  Both go in a List: on tvOS side by side, the filters on the
 // left and the channels on the right.
@@ -130,6 +131,200 @@ struct ChannelPickerSection: View {
         }
     }
 }
+
+#if !os(tvOS)
+// MARK: - Filter analytics
+
+extension View {
+
+    /// Logs `country_filter_applied` and `category_filter_applied` when the picker's filters change.
+    /// (On tvOS the pushed Country and Category lists log them.)
+    func logsChannelFilterChanges(_ model: ChannelPickerModel) -> some View {
+        modifier(ChannelFilterAnalytics(model: model))
+    }
+}
+
+private struct ChannelFilterAnalytics: ViewModifier {
+
+    let model: ChannelPickerModel
+
+    @Injected(\.analytics) private var analytics
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: model.filter.selectedCountry) { _, code in
+                if let country = model.countries.first(where: { $0.code == code }) {
+                    analytics.log(.countryFilterApplied(countryCode: country.code, countryName: country.name))
+                }
+            }
+            .onChange(of: model.filter.selectedCategory) { _, categoryId in
+                let name = model.categories.first(where: { $0.categoryId == categoryId })?.name ?? "All Categories"
+                analytics.log(.categoryFilterApplied(categoryId: categoryId ?? "all", categoryName: name))
+            }
+    }
+}
+#endif
+
+#if os(macOS)
+// MARK: - macOS inline Choose Channels
+
+/// Choose Channels inside the macOS bundle editor: a filter bar and a table of channels with checkboxes.
+///
+/// Owns its own `ChannelPickerModel`, so the filters start fresh for each bundle.
+struct BundleChannelsInlineSection: View {
+
+    let bundle: ChannelBundle
+
+    @State private var model: ChannelPickerModel
+    @State private var isConfirmingRemove = false
+
+    // Read so the section refreshes when sources change.
+    @Query private var providerAssociations: [ChannelBundleProvider]
+
+    init(bundle: ChannelBundle) {
+        self.bundle = bundle
+        _model = State(initialValue: ChannelPickerModel(bundle: bundle))
+    }
+
+    private var hasInternetTV: Bool {
+        bundle.providerAssociations.contains(where: { $0.provider.providerType == .iptv })
+    }
+
+    var body: some View {
+        @Bindable var filter = model.filter
+
+        Section {
+            if hasInternetTV {
+                filterBar(filter: filter)
+                channelTable
+                    .frame(minHeight: 360)
+            } else {
+                Text("Turn on Internet TV in Sources to choose its channels.")
+                    .foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("Internet TV Channels · \(model.inBundleCount) chosen")
+        } footer: {
+            if hasInternetTV {
+                Text(model.scope == .all
+                     ? "Filters start fresh each time. Country is required and starts at this device's region. Add All and Remove act on the channels listed."
+                     : "Showing every chosen channel, from any country or category.")
+            }
+        }
+        .onAppear(perform: model.load)
+        .onChange(of: model.filter.selectedCountry) { _, _ in model.reload() }
+        .onChange(of: model.filter.selectedCategory) { _, _ in model.reload() }
+        .onChange(of: hasInternetTV) { _, _ in model.reload() }
+        .logsChannelFilterChanges(model)
+        .confirmationDialog("Remove \(model.removableCount) channels from \"\(bundle.name)\"?",
+                            isPresented: $isConfirmingRemove,
+                            titleVisibility: .visible) {
+            Button("Remove \(model.removableCount) Channels", role: .destructive, action: model.removeAll)
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Their favorites in this bundle are removed too.")
+        }
+    }
+
+    private func filterBar(filter: ChannelBundleFilterViewModel) -> some View {
+        @Bindable var filter = filter
+
+        return HStack(spacing: 12) {
+            TextField("Search", text: $filter.searchTerm, prompt: Text("Search channels"))
+                .textFieldStyle(.roundedBorder)
+                .frame(maxWidth: 220)
+                .onSubmit(model.reload)
+                .onChange(of: filter.searchTerm) { _, newValue in
+                    // Clearing the field doesn't submit, so reload here to show everything again.
+                    if newValue.isEmpty { model.reload() }
+                }
+
+            Picker("Country", selection: $filter.selectedCountry) {
+                ForEach(model.countries, id: \.code) { country in
+                    Text("\(country.flag) \(country.name)").tag(country.code)
+                }
+            }
+            .labelsHidden()
+            .frame(maxWidth: 200)
+            .disabled(model.scope == .inBundle)
+
+            Picker("Category", selection: $filter.selectedCategory) {
+                Text("All Categories").tag(CategoryId?.none)
+                ForEach(model.categories, id: \.categoryId) { category in
+                    Text(category.name).tag(CategoryId?.some(category.categoryId))
+                }
+            }
+            .labelsHidden()
+            .frame(maxWidth: 180)
+            .disabled(model.scope == .inBundle)
+
+            Picker("Show", selection: Binding(get: { model.scope }, set: { model.setScope($0) })) {
+                Text("All Matches").tag(ChannelPickerModel.Scope.all)
+                Text("In Bundle (\(model.inBundleCount))").tag(ChannelPickerModel.Scope.inBundle)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .fixedSize()
+
+            Spacer()
+
+            Button("Add All \(model.addableCount)", action: model.addAll)
+                .disabled(model.addableCount == 0)
+
+            Button("Remove \(model.removableCount)", role: .destructive) {
+                isConfirmingRemove = true
+            }
+            .disabled(model.removableCount == 0)
+        }
+    }
+
+    private var channelTable: some View {
+        Table(model.channels) {
+            TableColumn("") { channel in
+                Toggle("In bundle", isOn: Binding(
+                    get: { model.isInBundle(channel) },
+                    set: { _ in model.toggle(channel) }
+                ))
+                .toggleStyle(.checkbox)
+                .labelsHidden()
+            }
+            .width(24)
+
+            TableColumn("Channel") { channel in
+                HStack(spacing: 8) {
+                    LoadImageAsync(url: channel.logoURL,
+                                   defaultImage: Image(systemName: "tv"),
+                                   showProgressView: false)
+                        .frame(width: 24, height: 24)
+                    Text(channel.title)
+                }
+            }
+
+            TableColumn("Category") { channel in
+                Text(channel.categories.map(\.name).joined(separator: ", "))
+                    .foregroundStyle(.secondary)
+            }
+
+            TableColumn("Quality") { channel in
+                Text(channel.quality.name ?? "")
+                    .foregroundStyle(.secondary)
+            }
+            .width(60)
+
+            TableColumn("Country") { channel in
+                Text(channel.country ?? "")
+                    .foregroundStyle(.secondary)
+            }
+            .width(60)
+        }
+        .overlay {
+            if model.channels.isEmpty {
+                ChannelPickerEmptyState(model: model)
+            }
+        }
+    }
+}
+#endif
 
 /// "No Channels Found" / "No Channels Chosen", when nothing is listed.
 struct ChannelPickerEmptyState: View {

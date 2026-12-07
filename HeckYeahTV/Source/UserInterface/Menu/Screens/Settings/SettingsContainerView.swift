@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 enum SettingsDestination: Hashable {
     case addBundle
@@ -25,13 +26,7 @@ struct SettingsContainerView: View {
 
     var body: some View {
 #if os(macOS)
-        NavigationStack(path: $navigationPath) {
-            SettingsView(navigationPath: $navigationPath)
-                .formStyle(.grouped)
-                .scrollContentBackground(.hidden)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(.clear)
-        }
+        MacSettingsView()
 #elseif os(tvOS)
         NavigationStack(path: $navigationPath) {
             SettingsSplitView(navigationPath: $navigationPath, onBackFromSections: menuSidebar?.expand)
@@ -49,6 +44,151 @@ struct SettingsContainerView: View {
         
     }
 }
+
+#if os(macOS)
+// MARK: - macOS sidebar
+
+/// What the macOS Settings sidebar can show on the right.
+private enum MacSettingsItem: Hashable {
+    case bundle(ChannelBundleId)
+    case newBundle
+    case internetTV
+    case tuner(ChannelProviderId)
+    case about
+}
+
+/// The macOS Settings window: every bundle and source in a sidebar, the chosen one's screen on the right.
+///
+/// The sidebar replaces the iOS Settings list, so there's no root screen to go back to.  Screens pushed from the right
+/// side (Country, Category) still use a NavigationStack.
+private struct MacSettingsView: View {
+
+    @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
+    @State private var selection: MacSettingsItem?
+    @State private var navigationPath: [SettingsDestination] = []
+
+    @Query(sort: \ChannelBundle.name)
+    private var channelBundles: [ChannelBundle]
+
+    @Query(sort: \ChannelProvider.name)
+    private var channelProviders: [ChannelProvider]
+
+    private var tuners: [ChannelProvider] {
+        channelProviders.filter { $0.providerType == .hdHomeRun }
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            sidebar
+                .frame(width: 250)
+
+            Divider()
+
+            NavigationStack(path: $navigationPath) {
+                detail
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .settingsDestinations(navigationPath: $navigationPath)
+            }
+            // A fresh stack (and fresh screen state, like the channel filters) for each sidebar item.
+            .id(selection)
+        }
+        .trackScreen(.settings)
+        .onAppear {
+            if selection == nil {
+                selection = .bundle(appState.selectedChannelBundleId)
+            }
+        }
+        // A deleted bundle or forgotten tuner can't stay selected.
+        .onChange(of: channelBundles.map(\.id)) { _, _ in validateSelection() }
+        .onChange(of: tuners.map(\.id)) { _, _ in validateSelection() }
+    }
+
+    private var sidebar: some View {
+        List(selection: $selection) {
+            NowWatchingSection()
+
+            Section("Bundles") {
+                ForEach(channelBundles) { bundle in
+                    Label(bundle.name, systemImage: SettingsSection.bundles.systemImage)
+                        .tag(MacSettingsItem.bundle(bundle.id))
+                }
+                Label("New Bundle", systemImage: "plus.circle.fill")
+                    .tag(MacSettingsItem.newBundle)
+            }
+
+            Section("Sources") {
+                Label(SettingsSection.internetTV.title, systemImage: SettingsSection.internetTV.systemImage)
+                    .tag(MacSettingsItem.internetTV)
+                ForEach(tuners) { tuner in
+                    HStack {
+                        Label(tuner.displayName,
+                              systemImage: tuner.isOffline ? "antenna.radiowaves.left.and.right.slash" : SettingsSection.tuners.systemImage)
+                        Spacer()
+                        Circle()
+                            .fill((tuner.isOffline ? SettingsTint.offline : .online).color(isFocused: false))
+                            .frame(width: 8, height: 8)
+                    }
+                    .tag(MacSettingsItem.tuner(tuner.id))
+                }
+                ScanForTunersButton()
+                    .buttonStyle(.plain)
+            }
+
+            Section("App") {
+                Label(SettingsSection.about.title, systemImage: SettingsSection.about.systemImage)
+                    .tag(MacSettingsItem.about)
+            }
+        }
+        .listStyle(.sidebar)
+    }
+
+    @ViewBuilder
+    private var detail: some View {
+        switch selection {
+            case .bundle(let bundleId):
+                if let bundle = channelBundles.first(where: { $0.id == bundleId }) {
+                    BundleEditorScreen(navigationPath: $navigationPath, bundle: bundle)
+                }
+            case .newBundle:
+                AddBundleView(navigationPath: $navigationPath) { bundle in
+                    selection = .bundle(bundle.id)
+                }
+            case .internetTV:
+                List {
+                    InternetTVSettingsContent()
+                }
+                .scrollContentBackground(.hidden)
+                .settingsNavigationTitle(SettingsSection.internetTV.title)
+                .trackScreen(.internetTV)
+            case .tuner(let providerId):
+                if let tuner = tuners.first(where: { $0.id == providerId }) {
+                    TunerDetailScreen(provider: tuner)
+                }
+            case .about:
+                List {
+                    AboutSettingsContent()
+                }
+                .scrollContentBackground(.hidden)
+                .settingsNavigationTitle(SettingsSection.about.title)
+                .trackScreen(.about)
+            case nil:
+                ContentUnavailableView("Choose a Setting", systemImage: "gearshape")
+        }
+    }
+
+    /// Falls back to the watched bundle when the selected bundle or tuner is gone.
+    private func validateSelection() {
+        switch selection {
+            case .bundle(let bundleId) where not(channelBundles.contains(where: { $0.id == bundleId })):
+                selection = .bundle(appState.selectedChannelBundleId)
+            case .tuner(let providerId) where not(tuners.contains(where: { $0.id == providerId })):
+                selection = .bundle(appState.selectedChannelBundleId)
+            default:
+                break
+        }
+    }
+}
+#endif
 
 #if os(tvOS)
 // MARK: - tvOS split layout

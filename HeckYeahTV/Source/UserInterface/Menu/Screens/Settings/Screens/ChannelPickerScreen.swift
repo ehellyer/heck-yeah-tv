@@ -50,7 +50,6 @@ struct ChannelPickerScreen: View {
     }
 #else
     @State private var isConfirmingRemove = false
-    @Injected(\.analytics) private var analytics
 
     private var content: some View {
         @Bindable var filter = model.filter
@@ -94,15 +93,7 @@ struct ChannelPickerScreen: View {
             // Clearing the field (the ⓧ button) doesn't submit, so reload here to show everything again.
             if newValue.isEmpty { model.reload() }
         }
-        .onChange(of: filter.selectedCountry) { _, code in
-            if let country = model.countries.first(where: { $0.code == code }) {
-                analytics.log(.countryFilterApplied(countryCode: country.code, countryName: country.name))
-            }
-        }
-        .onChange(of: filter.selectedCategory) { _, categoryId in
-            let name = model.categories.first(where: { $0.categoryId == categoryId })?.name ?? "All Categories"
-            analytics.log(.categoryFilterApplied(categoryId: categoryId ?? "all", categoryName: name))
-        }
+        .logsChannelFilterChanges(model)
         .settingsNavigationTitle("Choose Channels")
 #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)

@@ -39,9 +39,10 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     }
 }
 
-// MARK: - Settings root (iOS and macOS)
+#if os(iOS)
+// MARK: - Settings root (iOS)
 
-/// The Settings root on iOS and macOS: every section in one list.  tvOS uses the split in SettingsContainerView instead.
+/// The Settings root on iOS: every section in one list.  tvOS uses the split and macOS the sidebar (SettingsContainerView).
 struct SettingsView: View {
 
     @Binding var navigationPath: [SettingsDestination]
@@ -76,13 +77,12 @@ struct SettingsView: View {
                 }
             }
         }
-#if !os(tvOS)
         .scrollContentBackground(.hidden)
-#endif
         .settingsDestinations(navigationPath: $navigationPath)
         .trackScreen(.settings)
     }
 }
+#endif
 
 // MARK: - Destinations
 
@@ -229,7 +229,8 @@ struct BundleListSection: View {
 
 // MARK: - Internet TV
 
-/// The Internet TV row on the iOS and macOS Settings root.
+#if os(iOS)
+/// The Internet TV row on the iOS Settings root.
 struct InternetTVRowLabel: View {
 
     @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
@@ -248,6 +249,7 @@ struct InternetTVRowLabel: View {
         }
     }
 }
+#endif
 
 /// Use Internet TV, refreshing the channel catalog, and a few facts about it.
 struct InternetTVSettingsContent: View {
@@ -362,8 +364,6 @@ struct InternetTVSettingsContent: View {
 struct TunerRows: View {
 
     @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
-    @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
-    @Injected(\.analytics) private var analytics
 
     @Query(sort: \ChannelProvider.name)
     private var channelProviders: [ChannelProvider]
@@ -400,6 +400,18 @@ struct TunerRows: View {
             }
         }
 
+        ScanForTunersButton()
+    }
+}
+
+/// Scan Network for Tuners.  Looks for tuners, refreshes their lineups and guides, and offers any new ones.
+struct ScanForTunersButton: View {
+
+    @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
+    @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
+    @Injected(\.analytics) private var analytics
+
+    var body: some View {
         Button(action: scanForTuners) {
             SettingsRowLabel(appState.isReloadingHomeRun ? "Scanning for Tuners…" : "Scan Network for Tuners",
                              systemImage: "magnifyingglass",
@@ -410,7 +422,7 @@ struct TunerRows: View {
 
     private func scanForTuners() {
         guard not(appState.isReloadingHomeRun) else { return }
-        let tunerCount = tuners.count
+        let tunerCount = swiftDataController.channelProviders(providerType: .hdHomeRun).count
 
         Task.detached(name: "HeckYeahTV.HomeRunImporter") {
             let container = await swiftDataController.container
@@ -458,6 +470,7 @@ struct AboutSettingsContent: View {
 
 //MARK: - Previews
 
+#if os(iOS)
 #Preview("Settings") {
     @Previewable @State var appState: AppStateProvider = MockSharedAppState()
     @Previewable @State var navigationPath: [SettingsDestination] = []
@@ -476,3 +489,4 @@ struct AboutSettingsContent: View {
         }
     }
 }
+#endif

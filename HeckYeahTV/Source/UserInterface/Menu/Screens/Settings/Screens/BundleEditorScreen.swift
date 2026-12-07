@@ -26,13 +26,22 @@ struct BundleEditorScreen: View {
             } trailing: {
                 sections
             }
+#elseif os(macOS)
+            // The Mac has room to choose channels right here, in a table, instead of on a screen of their own.
+            Form {
+                BundleNameSection(bundle: bundle)
+                BundleSourcesSection(bundle: bundle)
+                BundleChannelsInlineSection(bundle: bundle)
+                DeleteBundleSection(bundle: bundle, navigationPath: $navigationPath)
+            }
+            .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
+            .settingsNavigationTitle(bundle.name)
 #else
             sections
                 .scrollContentBackground(.hidden)
                 .settingsNavigationTitle(bundle.name)
-#if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
-#endif
 #endif
         }
         .trackScreen(.bundleEdit)

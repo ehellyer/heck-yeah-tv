@@ -107,6 +107,8 @@ struct BundleNameSection: View {
                 SettingsRowLabel("Name", systemImage: "character.cursor.ibeam")
                 Spacer()
                 TextField("Bundle Name", text: $nameBuffer)
+                    // The row already says Name.  (A macOS form would show the field's own label too.)
+                    .labelsHidden()
                     .multilineTextAlignment(.trailing)
                     .submitLabel(.done)
                     .onSubmit(commitName)
