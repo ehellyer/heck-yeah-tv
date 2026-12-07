@@ -35,12 +35,41 @@ enum SettingsStyle {
 #endif
     }
 
+    /// Room at the sides of a tvOS Settings list for the focused row to grow into.  Lists clip to their frame, so without
+    /// it the focus effect is cut off at the edges.
+    static let focusRoom: CGFloat = 40
+
+    /// Room above the first row of a tvOS Settings list, so the focused top row isn't cut off by the clip at the top.
+    static let focusRoomTop: CGFloat = 30
+
     /// Icons sit in a fixed width column, so the titles line up.
     static var iconWidth: CGFloat {
 #if os(tvOS)
         44
 #else
         24
+#endif
+    }
+}
+
+extension View {
+
+    /// Leaves room at the sides of a list for the focused row's focus effect (tvOS only).  See `SettingsStyle.focusRoom`.
+    ///
+    /// The list is inset, and allowed to draw past its sides, so a focused row can grow without being cut off.
+    /// Top and bottom are still clipped (by the mask), so scrolled rows don't spill over whatever is above or below.
+    /// (`contentMargins` only inset the leading side of a tvOS List, which pushed the trailing edge out of view.)
+    func settingsFocusRoom() -> some View {
+#if os(tvOS)
+        padding(.horizontal, SettingsStyle.focusRoom)
+            .contentMargins(.top, SettingsStyle.focusRoomTop, for: .scrollContent)
+            .scrollClipDisabled()
+            .mask {
+                Rectangle()
+                    .padding(.horizontal, -SettingsStyle.focusRoom)
+            }
+#else
+        self
 #endif
     }
 }

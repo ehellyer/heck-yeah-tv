@@ -72,7 +72,8 @@ private struct SettingsSplitView: View {
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
             sectionList
-                .frame(width: 560)
+                .settingsFocusRoom()
+                .frame(width: 600)
                 .focusSection()
                 .onExitCommand(perform: onBackFromSections)
 
@@ -82,11 +83,18 @@ private struct SettingsSplitView: View {
                 .padding(.vertical, 40)
 
             sectionContent
+                .settingsFocusRoom()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .focusSection()
                 .onExitCommand {
                     focusedSection = selectedSection
                 }
+        }
+        // No SwiftUI animations in here.  The menu opens inside an animation (MenuTabView's transition), which made
+        // the lists slide in sideways as they were sized.  Now Settings just appears, laid out.
+        .transaction { transaction in
+            transaction.animation = nil
+            transaction.disablesAnimations = true
         }
         .defaultFocus($focusedSection, selectedSection)
         .onChange(of: focusedSection) { _, section in
@@ -100,31 +108,23 @@ private struct SettingsSplitView: View {
 
     private var sectionList: some View {
         List {
-            Section {
-                ForEach(SettingsSection.allCases) { section in
-                    // A button only so the row can take focus.  Focus alone picks the section; Right goes into its contents.
-                    Button {
-                    } label: {
-                        HStack {
-                            SettingsRowLabel(section.title, systemImage: section.systemImage, tint: section == .tuners ? .online : .accent)
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .foregroundStyle(.secondary)
-                        }
+            ForEach(SettingsSection.allCases) { section in
+                // A button only so the row can take focus.  Focus alone picks the section; Right goes into its contents.
+                Button {
+                } label: {
+                    HStack {
+                        SettingsRowLabel(section.title, systemImage: section.systemImage, tint: section == .tuners ? .online : .accent)
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .foregroundStyle(.secondary)
                     }
-                    .focused($focusedSection, equals: section)
-                    // The chosen section keeps a highlight while focus is over in the contents.
-                    .listRowBackground(
-                        RoundedRectangle(cornerRadius: 16)
-                            .fill(section == selectedSection && focusedSection == nil ? Color.white.opacity(0.12) : .clear)
-                    )
                 }
-            } header: {
-                Text("Settings")
-                    .font(.title2)
-                    .bold()
-                    .foregroundStyle(.primary)
-                    .textCase(nil)
+                .focused($focusedSection, equals: section)
+                // The chosen section keeps a highlight while focus is over in the contents.
+                .listRowBackground(
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(section == selectedSection && focusedSection == nil ? Color.white.opacity(0.12) : .clear)
+                )
             }
         }
     }

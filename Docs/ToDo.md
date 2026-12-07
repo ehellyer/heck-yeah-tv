@@ -17,7 +17,8 @@ Bugs are numbered `B#` and to-dos `T#`. Check an item off here when it's fixed, 
 - [x] **B7** Menu: swiping all the way left opens the sidebar from screens below a section's root
 - [ ] **B8** Settings: Tuner Details opens with focus on Delete Tuner (tvOS) (deferred)
 - [x] **B9** Player: changing channel while paused leaves the new channel paused
-- [ ] **B10** Guide (tvOS): selecting a channel sometimes doesn't close the menu
+- [ ] **B10** Guide (tvOS): selecting a channel sometimes doesn't close the menu (test on `master`)
+- [ ] **B11** Settings (tvOS): typing in a text field closes the keyboard screen (test on device and `master`)
 
 ### To-dos
 
@@ -249,6 +250,18 @@ It happens when the program carousel closes and focus returns to its program cel
 **Seen:** in the tvOS simulator during the T3 playback test, picking the IPTV channel "30A The Beach Show" while a tuner channel (VLC) was playing played the channel, but the menu stayed up until auto-dismiss. Tuner picks in the same run closed the menu right away. Ed has seen it happen too. It's not yet known whether it's tied to switching from VLC to AVPlayer.
 
 **Where to start:** `GuideViewController.selectChannel(_:)` sets `appState.showAppMenu = false` inside `withAnimation` on every pick, after `setPlayingChannel`. Check whether something reopens the menu or blocks the change, for example the player swap in `UnifiedPlayerView`, a focus change, or `MenuInactivityMonitor`.
+
+**Seen again (2026-12-07, `feature/settings-refactor`, tvOS simulator):** selecting a channel in the Guide didn't close the menu; selecting the same channel a second time did. **To do:** check whether it also happens on `master`.
+
+### B11. Settings (tvOS): typing in a text field closes the keyboard screen
+
+*Reported 2026-12-07 (`feature/settings-refactor`, tvOS simulator).*
+
+**Problem:** Entering text in a Settings text field (first seen in the bundle editor's "Channel name contains..." search field) dismisses the text input screen.
+
+**Tried:** on the branch, the tvOS search field no longer updates the "channels matching filter" count while typing (the row reload was a suspect). It still happens in the simulator, so that wasn't it, or wasn't all of it.
+
+**To do:** confirm on a real Apple TV (the simulator feeds Mac keyboard input differently), and check whether it also happens on `master`. Note which field, how the text was entered (remote vs Mac keyboard), and whether just the keyboard screen closes or the whole menu.
 
 ---
 
