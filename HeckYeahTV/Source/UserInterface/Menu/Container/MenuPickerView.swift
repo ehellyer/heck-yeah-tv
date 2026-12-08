@@ -34,7 +34,7 @@ struct MenuPickerView: View {
                 .background(Color.clear)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 #if os(macOS)
-                .padding()
+                .padding(AppStyle.macMenuPadding)
 #endif
             }
             .navigationTitle(appState.selectedTab.title)

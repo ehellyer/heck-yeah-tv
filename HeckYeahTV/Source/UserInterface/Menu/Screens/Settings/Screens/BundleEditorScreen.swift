@@ -28,14 +28,12 @@ struct BundleEditorScreen: View {
             }
 #elseif os(macOS)
             // The Mac has room to choose channels right here, in a table, instead of on a screen of their own.
-            Form {
+            SettingsList {
                 BundleNameSection(bundle: bundle)
                 BundleSourcesSection(bundle: bundle)
                 BundleChannelsInlineSection(bundle: bundle)
                 DeleteBundleSection(bundle: bundle, navigationPath: $navigationPath)
             }
-            .formStyle(.grouped)
-            .scrollContentBackground(.hidden)
             .settingsNavigationTitle(bundle.name)
 #else
             sections

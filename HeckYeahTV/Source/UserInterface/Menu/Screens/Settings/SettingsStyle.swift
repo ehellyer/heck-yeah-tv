@@ -42,6 +42,20 @@ enum SettingsStyle {
     /// Room above the first row of a tvOS Settings list, so the focused top row isn't cut off by the clip at the top.
     static let focusRoomTop: CGFloat = 30
 
+    /// The width of the macOS Settings sidebar.
+    static let macSidebarWidth: CGFloat = 250
+
+    /// The narrowest the macOS Settings detail panel can be.  It's what the bundle editor's channel filter bar needs
+    /// (Search, Country and Category at their minimum widths, the Show switch, Add All and Remove), plus the card
+    /// padding.  Any narrower and the pickers collapse to blank boxes.  (Measured at about 1,090 with real counts, like
+    /// Add All 1,614; the rest leaves room for longer counts.)
+    static let macDetailMinWidth: CGFloat = 1120
+
+    /// The window's minimum width while Settings is showing: the sidebar, its divider and the narrowest detail panel,
+    /// inside the app menu's padding on both sides.  RootView applies it, so the window stops shrinking there.  (A
+    /// minimum set inside Settings doesn't reach the window; the panel just overflowed and squeezed the sidebar.)
+    static let macMinWindowWidth: CGFloat = AppStyle.macMenuPadding + macSidebarWidth + 1 + macDetailMinWidth + AppStyle.macMenuPadding
+
     /// Icons sit in a fixed width column, so the titles line up.
     static var iconWidth: CGFloat {
 #if os(tvOS)
@@ -68,6 +82,145 @@ extension View {
                 Rectangle()
                     .padding(.horizontal, -SettingsStyle.focusRoom)
             }
+#else
+        self
+#endif
+    }
+}
+
+// MARK: - List
+
+/// The container for a Settings screen's sections: full-width rounded cards on macOS (like the mock-up), a List
+/// everywhere else.
+///
+/// The Mac draws its own cards because a grouped Form keeps its content to about 660 points wide, which leaves the
+/// channel table cramped in a wide window.  The cards take the Sections apart (header, rows, footer) and also stand in
+/// for the Form's styling: switches and values at the trailing edge, and borderless text fields.
+struct SettingsList<Content: View>: View {
+
+    @ViewBuilder let content: Content
+
+    var body: some View {
+#if os(macOS)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                ForEach(sections: content) { section in
+                    SettingsCard(section: section)
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 20)
+            .toggleStyle(SettingsSwitchToggleStyle())
+            .labeledContentStyle(SettingsLabeledContentStyle())
+            .textFieldStyle(.plain)
+            .buttonStyle(SettingsRowButtonStyle())
+        }
+#else
+        List {
+            content
+        }
+#endif
+    }
+}
+
+#if os(macOS)
+/// One Section drawn as a card: its header above, its rows in a rounded box with dividers between, its footer below.
+private struct SettingsCard: View {
+
+    let section: SectionConfiguration
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if not(section.header.isEmpty) {
+                section.header
+                    .font(.headline)
+                    .padding(.horizontal, 8)
+            }
+
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(section.content) { row in
+                    row
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 10)
+                    if row.id != section.content.last?.id {
+                        Divider()
+                            .padding(.leading, 12)
+                    }
+                }
+            }
+            .background(.quinary, in: RoundedRectangle(cornerRadius: 10))
+
+            if not(section.footer.isEmpty) {
+                section.footer
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 8)
+            }
+        }
+    }
+}
+
+/// A switch at the trailing edge of the row, with the label leading, as in a grouped Form.
+private struct SettingsSwitchToggleStyle: ToggleStyle {
+
+    func makeBody(configuration: Configuration) -> some View {
+        HStack {
+            configuration.label
+            Spacer()
+            Toggle("", isOn: configuration.$isOn)
+                .toggleStyle(.switch)
+                .labelsHidden()
+        }
+    }
+}
+
+/// The label leading and the value at the trailing edge, in secondary text, as in a grouped Form.
+private struct SettingsLabeledContentStyle: LabeledContentStyle {
+
+    func makeBody(configuration: Configuration) -> some View {
+        HStack {
+            configuration.label
+            Spacer()
+            configuration.content
+                .foregroundStyle(.secondary)
+                .textSelection(.enabled)
+        }
+    }
+}
+
+/// A button that is the whole row, as in a grouped Form, rather than a small bordered button.  A link to another
+/// screen also shows a chevron (see `settingsLinkRow()`).
+struct SettingsRowButtonStyle: ButtonStyle {
+
+    var showsChevron = false
+
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        HStack {
+            configuration.label
+                .foregroundStyle(configuration.role == .destructive ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
+            Spacer()
+            if showsChevron {
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .contentShape(Rectangle())
+        .opacity(isEnabled ? (configuration.isPressed ? 0.6 : 1) : 0.4)
+    }
+}
+#endif
+
+extension View {
+
+    /// Marks a NavigationLink in a Settings list as a row that opens another screen: on macOS the whole row is the link,
+    /// with a chevron, as in a grouped Form.  (Lists on the other platforms do this themselves.)
+    func settingsLinkRow() -> some View {
+#if os(macOS)
+        buttonStyle(SettingsRowButtonStyle(showsChevron: true))
 #else
         self
 #endif

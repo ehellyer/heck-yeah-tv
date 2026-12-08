@@ -13,13 +13,22 @@ struct RootView: View {
     @Binding var isBootComplete: Bool
     
     @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
-    
+#if os(macOS)
+    @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
+
+    /// Settings needs a wider window than the guide and player (see `SettingsStyle.macMinWindowWidth`), so the window
+    /// stops shrinking there while it's showing, and goes back to the usual minimum when it closes.
+    private var minWindowWidth: CGFloat {
+        appState.showAppMenu && appState.selectedTab == .settings ? SettingsStyle.macMinWindowWidth : 900
+    }
+#endif
+
     var body: some View {
         BootGateView(isBootComplete: $isBootComplete) {
             MainAppContentView()
                 .modelContext(swiftDataController.viewContext)
 #if os(macOS)
-                .frame(minWidth: 900, minHeight: 507)
+                .frame(minWidth: minWindowWidth, minHeight: 507)
 #endif
         }
     }

@@ -33,7 +33,7 @@ struct TunerDetailScreen: View {
             }
             .defaultFocus($isUseTunerFocused, true)
 #else
-            List {
+            SettingsList {
                 Section {
                     TunerStatusHeader(provider: provider)
                 }

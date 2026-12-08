@@ -232,7 +232,7 @@ struct BundleChannelsInlineSection: View {
         return HStack(spacing: 12) {
             TextField("Search", text: $filter.searchTerm, prompt: Text("Search channels"))
                 .textFieldStyle(.roundedBorder)
-                .frame(maxWidth: 220)
+                .frame(minWidth: 160, maxWidth: 220)
                 .onSubmit(model.reload)
                 .onChange(of: filter.searchTerm) { _, newValue in
                     // Clearing the field doesn't submit, so reload here to show everything again.
@@ -245,7 +245,7 @@ struct BundleChannelsInlineSection: View {
                 }
             }
             .labelsHidden()
-            .frame(maxWidth: 200)
+            .frame(minWidth: 180, maxWidth: 220)
             .disabled(model.scope == .inBundle)
 
             Picker("Category", selection: $filter.selectedCategory) {
@@ -255,7 +255,7 @@ struct BundleChannelsInlineSection: View {
                 }
             }
             .labelsHidden()
-            .frame(maxWidth: 180)
+            .frame(minWidth: 150, maxWidth: 180)
             .disabled(model.scope == .inBundle)
 
             Picker("Show", selection: Binding(get: { model.scope }, set: { model.setScope($0) })) {
@@ -270,12 +270,16 @@ struct BundleChannelsInlineSection: View {
 
             Button("Add All \(model.addableCount)", action: model.addAll)
                 .disabled(model.addableCount == 0)
+                .fixedSize()
 
             Button("Remove \(model.removableCount)", role: .destructive) {
                 isConfirmingRemove = true
             }
             .disabled(model.removableCount == 0)
+            .fixedSize()
         }
+        // Toolbar buttons, not the whole-row buttons of the cards around them.
+        .buttonStyle(.bordered)
     }
 
     private var channelTable: some View {

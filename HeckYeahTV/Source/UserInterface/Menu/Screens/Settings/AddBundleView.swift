@@ -26,7 +26,7 @@ struct AddBundleView: View {
     @FocusState private var isNameFieldFocused: Bool
 
     var body: some View {
-        List {
+        SettingsList {
             Section {
                 TextField("Bundle Name", text: $bundleName)
                     .focused($isNameFieldFocused)

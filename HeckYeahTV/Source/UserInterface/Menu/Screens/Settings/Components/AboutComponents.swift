@@ -48,12 +48,14 @@ struct AboutSettingsContent: View {
             } label: {
                 SettingsRowLabel("Privacy Policy", systemImage: "lock")
             }
+            .settingsLinkRow()
 
             NavigationLink {
                 DocumentScreen(title: "Acknowledgements", resource: "Acknowledgements", screenName: .acknowledgements)
             } label: {
                 SettingsRowLabel("Acknowledgements", systemImage: "heart")
             }
+            .settingsLinkRow()
 
             ContactSupportRow()
         } footer: {

@@ -84,16 +84,14 @@ struct BundleSummaryView: View {
     }
 }
 
-// MARK: - Bundle (name, watch)
+// MARK: - Bundle name
 
-/// The bundle's name, edited in place, and the button to watch it.
+/// The bundle's name, edited in place.  (Switching bundles is in Now Watching, so there's no Watch This Bundle here.)
 struct BundleNameSection: View {
 
     @Bindable var bundle: ChannelBundle
 
     @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
-    @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
-    @Injected(\.analytics) private var analytics
 
     @Query private var channelBundles: [ChannelBundle]
 
@@ -113,22 +111,6 @@ struct BundleNameSection: View {
                     .submitLabel(.done)
                     .onSubmit(commitName)
             }
-
-            let isWatching = bundle.id == appState.selectedChannelBundleId
-            Button {
-                appState.selectedChannelBundleId = bundle.id
-                analytics.log(.bundleSwitched(bundleName: bundle.name, channelCount: bundle.bundleChannelCount))
-            } label: {
-                HStack {
-                    SettingsRowLabel("Watch This Bundle", systemImage: "play.fill")
-                    Spacer()
-                    if isWatching {
-                        Text("Watching")
-                            .foregroundStyle(SettingsTint.online.color(isFocused: false))
-                    }
-                }
-            }
-            .disabled(isWatching)
         } header: {
             Text("Bundle")
         } footer: {

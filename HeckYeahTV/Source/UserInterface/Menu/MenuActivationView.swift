@@ -30,12 +30,10 @@ struct MenuActivationView: View {
     }
 
     private func showAppMenu() {
-#if os(tvOS)
-        // Reopen on Recents if that was the last section, otherwise on the Guide.
+        // Reopen on Recents if that was the last section, otherwise on the Guide.  (Every platform.)
         if appState.selectedTab != .recents {
             appState.selectedTab = .guide
         }
-#endif
         withAnimation {
             appState.showAppMenu = true
         }

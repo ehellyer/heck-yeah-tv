@@ -80,7 +80,7 @@ private struct MacSettingsView: View {
     var body: some View {
         HStack(spacing: 0) {
             sidebar
-                .frame(width: 250)
+                .frame(width: SettingsStyle.macSidebarWidth)
 
             Divider()
 
@@ -154,10 +154,9 @@ private struct MacSettingsView: View {
                     selection = .bundle(bundle.id)
                 }
             case .internetTV:
-                List {
+                SettingsList {
                     InternetTVSettingsContent()
                 }
-                .scrollContentBackground(.hidden)
                 .settingsNavigationTitle(SettingsSection.internetTV.title)
                 .trackScreen(.internetTV)
             case .tuner(let providerId):
@@ -165,10 +164,9 @@ private struct MacSettingsView: View {
                     TunerDetailScreen(provider: tuner)
                 }
             case .about:
-                List {
+                SettingsList {
                     AboutSettingsContent()
                 }
-                .scrollContentBackground(.hidden)
                 .settingsNavigationTitle(SettingsSection.about.title)
                 .trackScreen(.about)
             case nil:

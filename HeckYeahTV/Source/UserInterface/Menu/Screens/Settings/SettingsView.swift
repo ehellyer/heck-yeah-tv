@@ -160,13 +160,21 @@ struct NowWatchingSection: View {
                     HStack {
                         selectedBundleLabel
                         Spacer()
+#if os(macOS)
+                        Image(systemName: "chevron.down")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.secondary)
+#else
                         Text("Change")
                             .foregroundStyle(.secondary)
                         Image(systemName: "chevron.up.chevron.down")
                             .foregroundStyle(.secondary)
+#endif
                     }
                     .foregroundStyle(.primary)
+                    .contentShape(Rectangle())
                 }
+                .nowWatchingMenuStyle()
             } else {
                 // Nothing to switch to, so just say what's on.
                 selectedBundleLabel
@@ -178,6 +186,24 @@ struct NowWatchingSection: View {
         SettingsRowLabel(selectedBundle?.name ?? "No Bundle",
                          systemImage: "play.fill",
                          subtitle: "\(selectedBundle?.bundleChannelCount ?? 0) channels")
+    }
+}
+
+private extension View {
+
+    /// On macOS, the Now Watching menu is drawn as a plain button in a rounded box that fits its two-line label.  (The
+    /// standard macOS menu bezel is one control high, so the name and channel count spilled out of it.)
+    func nowWatchingMenuStyle() -> some View {
+#if os(macOS)
+        menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(.quinary, in: RoundedRectangle(cornerRadius: 8))
+#else
+        self
+#endif
     }
 }
 
@@ -398,6 +424,7 @@ struct TunerRows: View {
                     }
                 }
             }
+            .settingsLinkRow()
         }
 
         ScanForTunersButton()
