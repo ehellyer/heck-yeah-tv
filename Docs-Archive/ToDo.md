@@ -18,7 +18,7 @@ Bugs are numbered `B#` and to-dos `T#`. Check an item off here when it's fixed, 
 - [x] **B8** Settings: Tuner Details opens with focus on Delete Tuner (tvOS)
 - [x] **B9** Player: changing channel while paused leaves the new channel paused
 - [ ] **B10** Guide (tvOS): selecting a channel sometimes doesn't close the menu (test on `master`)
-- [ ] **B11** Settings (tvOS): typing in a text field closes the keyboard screen (test on device and `master`)
+- [x] **B11** Settings (tvOS): typing in a text field closes the keyboard screen (closed, working as designed)
 
 ### To-dos
 
@@ -264,6 +264,8 @@ It happens when the program carousel closes and focus returns to its program cel
 **Tried:** on the branch, the tvOS search field no longer updates the "channels matching filter" count while typing (the row reload was a suspect). It still happens in the simulator, so that wasn't it, or wasn't all of it.
 
 **To do:** confirm on a real Apple TV (the simulator feeds Mac keyboard input differently), and check whether it also happens on `master`. Note which field, how the text was entered (remote vs Mac keyboard), and whether just the keyboard screen closes or the whole menu.
+
+**Closed (2026-12-07):** working as designed, per Ed after testing. Typing works in the redesigned Settings (search and bundle name fields).
 
 ---
 
