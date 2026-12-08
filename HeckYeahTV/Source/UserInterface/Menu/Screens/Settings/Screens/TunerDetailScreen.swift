@@ -59,10 +59,12 @@ struct TunerDetailScreen: View {
 
 #Preview {
     @Previewable @State var appState: AppStateProvider = MockSharedAppState()
-    InjectedValues[\.sharedAppState] = appState
 
-    let swiftDataController = MockSwiftDataController()
-    InjectedValues[\.swiftDataController] = swiftDataController
+    InjectedValues[\.sharedAppState] = appState
+    InjectedValues[\.analytics] = MockAnalyticsService()
+    InjectedValues[\.swiftDataController] = MockSwiftDataController()
+    
+    let swiftDataController = InjectedValues[\.swiftDataController]
     let provider = swiftDataController.channelProviders(providerType: .hdHomeRun)[0]
 
     return TVPreviewView {

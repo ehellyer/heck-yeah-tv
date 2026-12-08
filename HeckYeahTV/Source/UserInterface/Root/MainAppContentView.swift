@@ -221,13 +221,14 @@ extension MainAppContentView {
 #Preview("Light Mode") {
     // Override the injected AppStateProvider
     @Previewable @State var appState: AppStateProvider = MockSharedAppState()
+    
     InjectedValues[\.sharedAppState] = appState
+    InjectedValues[\.analytics] = MockAnalyticsService()
+    InjectedValues[\.swiftDataController] = MockSwiftDataController()
     
-    // Override the injected SwiftDataController
-    let swiftDataController = MockSwiftDataController()
-    InjectedValues[\.swiftDataController] = swiftDataController
+//    let swiftDataController = InjectedValues[\.swiftDataController]
     
-    ///    let selectedChannelId = swiftDataController.channelBundleMap.map[3]
+//    let selectedChannelId = swiftDataController.channelBundleMap.map[3]
     
     return ZStack {
         //Color.yellow.ignoresSafeArea()
@@ -245,13 +246,12 @@ extension MainAppContentView {
 #Preview("Dark Mode") {
     // Override the injected AppStateProvider
     @Previewable @State var appState: AppStateProvider = MockSharedAppState()
+    
     InjectedValues[\.sharedAppState] = appState
+    InjectedValues[\.analytics] = MockAnalyticsService()
+    InjectedValues[\.swiftDataController] = MockSwiftDataController()
     
-    // Override the injected SwiftDataController
-    let swiftDataController = MockSwiftDataController()
-    InjectedValues[\.swiftDataController] = swiftDataController
-    
-    
+    let swiftDataController = InjectedValues[\.swiftDataController]
     let channelId = swiftDataController.channelBundleMap.channelIds[2]
     let selectedChannel = swiftDataController.channel(for: channelId)
     

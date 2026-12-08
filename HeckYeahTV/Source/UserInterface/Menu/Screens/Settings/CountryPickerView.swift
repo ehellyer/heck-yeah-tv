@@ -65,9 +65,11 @@ struct CountryPickerView: View {
 }
 
 #Preview {
-    let swiftDataController = MockSwiftDataController()
-    InjectedValues[\.swiftDataController] = swiftDataController
+
+    InjectedValues[\.swiftDataController] = MockSwiftDataController()
+    InjectedValues[\.analytics] = MockAnalyticsService()
     
+    let swiftDataController = InjectedValues[\.swiftDataController]
     let countries = swiftDataController.countries()
     
     return TVPreviewView() {

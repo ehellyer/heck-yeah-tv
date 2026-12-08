@@ -70,12 +70,12 @@ struct ProgramDetailText: View {
 #Preview {
     // Override the injected AppStateProvider
     @Previewable @State var appState: AppStateProvider = MockSharedAppState()
+    
     InjectedValues[\.sharedAppState] = appState
+    InjectedValues[\.analytics] = MockAnalyticsService()
+    InjectedValues[\.swiftDataController] = MockSwiftDataController()
     
-    // Override the injected SwiftDataController
-    let swiftDataController = MockSwiftDataController()
-    InjectedValues[\.swiftDataController] = swiftDataController
-    
+    let swiftDataController = InjectedValues[\.swiftDataController]
     let channelId = "7a9b1eebc340e54fd8e0383b3952863ba491fcb655c7bbdefa6ab2afd2e57dfd"
     let channelPrograms = swiftDataController.channelPrograms(for: channelId)
     

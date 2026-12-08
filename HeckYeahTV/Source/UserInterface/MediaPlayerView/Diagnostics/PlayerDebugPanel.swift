@@ -133,8 +133,11 @@ struct PlayerDebugPanel: View {
 
 #Preview("Player Debug Panel") {
     @Previewable @State var appState: AppStateProvider = MockSharedAppState()
+    
     InjectedValues[\.sharedAppState] = appState
+    InjectedValues[\.analytics] = MockAnalyticsService()
     InjectedValues[\.swiftDataController] = MockSwiftDataController()
+
     UserDefaults.standard.set(true, forKey: PlayerDebugInfo.panelVisibleKey)
     
     let debugInfo = PlayerDebugInfo.shared

@@ -478,15 +478,16 @@ struct ScanForTunersButton: View {
 
 #if os(iOS)
 #Preview("Settings") {
-    @Previewable @State var appState: AppStateProvider = MockSharedAppState()
     @Previewable @State var navigationPath: [SettingsDestination] = []
     
     // Override the injected AppStateProvider
-    InjectedValues[\.sharedAppState] = appState
+    @Previewable @State var appState: AppStateProvider = MockSharedAppState()
     
-    // Override the injected SwiftDataController
-    let swiftDataController = MockSwiftDataController()
-    InjectedValues[\.swiftDataController] = swiftDataController
+    InjectedValues[\.sharedAppState] = appState
+    InjectedValues[\.analytics] = MockAnalyticsService()
+    InjectedValues[\.swiftDataController] = MockSwiftDataController()
+    
+    let swiftDataController = InjectedValues[\.swiftDataController]
     
     return TVPreviewView() {
         NavigationStack(path: $navigationPath) {

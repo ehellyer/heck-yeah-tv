@@ -136,10 +136,12 @@ struct ChannelPickerScreen: View {
 
 #Preview {
     @Previewable @State var appState: AppStateProvider = MockSharedAppState()
-    InjectedValues[\.sharedAppState] = appState
 
-    let swiftDataController = MockSwiftDataController()
-    InjectedValues[\.swiftDataController] = swiftDataController
+    InjectedValues[\.sharedAppState] = appState
+    InjectedValues[\.analytics] = MockAnalyticsService()
+    InjectedValues[\.swiftDataController] = MockSwiftDataController()
+    
+    let swiftDataController = InjectedValues[\.swiftDataController]
     let bundle = swiftDataController.channelBundles().first!
 
     return TVPreviewView {

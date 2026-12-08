@@ -88,13 +88,11 @@ struct RecentsView: View {
     @Previewable @State var appState: AppStateProvider = MockSharedAppState()
     @Previewable @State var navigationPath: [SettingsDestination] = []
     
-    // Override the injected AppStateProvider
     InjectedValues[\.sharedAppState] = appState
+    InjectedValues[\.analytics] = MockAnalyticsService()
+    InjectedValues[\.swiftDataController] = MockSwiftDataController()
     
-    // Override the injected SwiftDataController
-    let swiftDataController = MockSwiftDataController()
-    InjectedValues[\.swiftDataController] = swiftDataController
-    
+    let swiftDataController = InjectedValues[\.swiftDataController]
     let channel0 = swiftDataController.channel(for:  swiftDataController.channelBundleMap.channelIds[0])
     let channel1 = swiftDataController.channel(for:  swiftDataController.channelBundleMap.channelIds[1])
     let channel2 = swiftDataController.channel(for:  swiftDataController.channelBundleMap.channelIds[2])

@@ -357,12 +357,12 @@ extension GuideRowCell: UICollectionViewDelegateFlowLayout {
 #Preview("UIKit Preview") {
     // Override the injected AppStateProvider
     let appState: AppStateProvider = MockSharedAppState()
+
     InjectedValues[\.sharedAppState] = appState
+    InjectedValues[\.analytics] = MockAnalyticsService()
+    InjectedValues[\.swiftDataController] = MockSwiftDataController()
     
-    // Override the injected SwiftDataController
-    let swiftDataController = MockSwiftDataController()
-    InjectedValues[\.swiftDataController] = swiftDataController
-    
+    let swiftDataController = InjectedValues[\.swiftDataController]
     let channel1 = swiftDataController.channel(for: swiftDataController.channelBundleMap.channelIds[11])!
     
     let view = GuideRowCell()

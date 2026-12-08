@@ -47,7 +47,9 @@ struct PlayPauseBadge: View {
 #Preview {
     // Override the injected AppStateProvider
     @Previewable @State var appState: AppStateProvider = MockSharedAppState()
+    
     InjectedValues[\.sharedAppState] = appState
+    InjectedValues[\.analytics] = MockAnalyticsService()
 
     appState.isPlayerPaused = false
     return PlayPauseBadge()

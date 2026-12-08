@@ -97,12 +97,11 @@ struct MenuPickerView: View {
 #Preview {
     // Override the injected AppStateProvider
     @Previewable @State var appState: AppStateProvider = MockSharedAppState()
+    
     InjectedValues[\.sharedAppState] = appState
-    
-    // Override the injected SwiftDataController
-    let swiftDataController = MockSwiftDataController()
-    InjectedValues[\.swiftDataController] = swiftDataController
-    
+    InjectedValues[\.analytics] = MockAnalyticsService()
+    InjectedValues[\.swiftDataController] = MockSwiftDataController()
+
     appState.selectedTab = .guide
     return TVPreviewView() {
         MenuPickerView()

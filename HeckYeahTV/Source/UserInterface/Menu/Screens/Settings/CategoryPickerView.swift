@@ -88,10 +88,11 @@ struct CategoryPickerView: View {
 // MARK: - Preview
 
 #Preview {
-    // Override the injected SwiftDataController
-    let swiftDataController = MockSwiftDataController()
-    InjectedValues[\.swiftDataController] = swiftDataController
+
+    InjectedValues[\.analytics] = MockAnalyticsService()
+    InjectedValues[\.swiftDataController] = MockSwiftDataController()
     
+    let swiftDataController = InjectedValues[\.swiftDataController]
     let categories = swiftDataController.programCategories()
     
     return TVPreviewView() {

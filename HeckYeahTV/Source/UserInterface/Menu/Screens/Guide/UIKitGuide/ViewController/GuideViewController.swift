@@ -494,14 +494,15 @@ extension GuideViewController: UITableViewDataSource {
 #Preview {
     // Override the injected AppStateProvider
     let appState: AppStateProvider = MockSharedAppState()
+
     InjectedValues[\.sharedAppState] = appState
+    InjectedValues[\.analytics] = MockAnalyticsService()
+    InjectedValues[\.swiftDataController] = MockSwiftDataController()
     
-    // Override the injected SwiftDataController
-    let swiftDataController = MockSwiftDataController()
-    InjectedValues[\.swiftDataController] = swiftDataController
+//    let swiftDataController = InjectedValues[\.swiftDataController]
     
     //Test the no channels view
-    //swiftDataController.channelBundleMap.update(map: [])
+//    swiftDataController.channelBundleMap.update(map: [])
     
     return GuideViewController()
 }
