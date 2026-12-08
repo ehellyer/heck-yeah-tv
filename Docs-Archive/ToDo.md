@@ -17,7 +17,7 @@ Bugs are numbered `B#` and to-dos `T#`. Check an item off here when it's fixed, 
 - [x] **B7** Menu: swiping all the way left opens the sidebar from screens below a section's root
 - [x] **B8** Settings: Tuner Details opens with focus on Delete Tuner (tvOS)
 - [x] **B9** Player: changing channel while paused leaves the new channel paused
-- [ ] **B10** Guide (tvOS): selecting a channel sometimes doesn't close the menu (test on `master`)
+- [x] **B10** Guide (tvOS): selecting a channel sometimes doesn't close the menu
 - [x] **B11** Settings (tvOS): typing in a text field closes the keyboard screen (closed, working as designed)
 
 ### To-dos
@@ -253,7 +253,13 @@ It happens when the program carousel closes and focus returns to its program cel
 
 **Where to start:** `GuideViewController.selectChannel(_:)` sets `appState.showAppMenu = false` inside `withAnimation` on every pick, after `setPlayingChannel`. Check whether something reopens the menu or blocks the change, for example the player swap in `UnifiedPlayerView`, a focus change, or `MenuInactivityMonitor`.
 
-**Seen again (2026-12-07, `feature/settings-refactor`, tvOS simulator):** selecting a channel in the Guide didn't close the menu; selecting the same channel a second time did. **To do:** check whether it also happens on `master`.
+**Seen again (2026-12-07, `feature/settings-refactor`, tvOS simulator):** selecting a channel in the Guide didn't close the menu; selecting the same channel a second time did.
+
+**Cause (found 2026-12-07 with temporary logs):** it happens when the pick switches players, for example from a tuner channel (VLC) to an Internet TV channel (AVPlayer). Selecting the channel swaps the player view right away, inside `setPlayingChannel` (the AVPlayer view's `.onAppear` fired mid-`selectChannel`). `showAppMenu = false`, set straight after that update, really did change the value, but SwiftUI never redrew for it: the "showAppMenu changed" `onChange` only fired 15 s later, when the inactivity timer set it again. Nothing reopened the menu; the close was just never drawn.
+
+**Fix (`bugfix/guide-select-menu-reopen`, merged to `master`):** close the menu first, then change channel, in `GuideViewController.selectChannel` (tvOS Guide) and `ChannelView` (iOS/macOS Guide and Recents on every platform). The update that swaps the player then also draws the closed menu.
+
+**Verified (tvOS simulator, 2026-12-07):** by Ed, tuner → Internet TV picks in the Guide and in Recents close the menu every time.
 
 ### B11. Settings (tvOS): typing in a text field closes the keyboard screen
 

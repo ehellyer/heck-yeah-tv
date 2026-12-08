@@ -446,10 +446,12 @@ extension GuideViewController: GuideViewDelegate {
         
     func selectChannel(_ channelId: ChannelId) {
         // Selecting any channel, even the one already playing, turns pause off (in selectChannel) and returns to full screen TV.
-        try? self.setPlayingChannel(id: channelId)
+        // Close the menu first.  Changing channel can swap the player view (VLC <-> AVPlayer) right away, and a menu change
+        // made straight after that update was sometimes never drawn, leaving the menu up (B10).
         withAnimation {
             appState.showAppMenu = false
         }
+        try? self.setPlayingChannel(id: channelId)
     }
     
     func toggleFavoriteChannel(_ channelId: ChannelId) {
