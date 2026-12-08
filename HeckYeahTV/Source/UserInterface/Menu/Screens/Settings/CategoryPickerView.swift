@@ -63,12 +63,11 @@ struct CategoryPickerView: View {
                     }
                 } header: {
                     Text("Select Category")
-                        .foregroundStyle(.white)
                 } footer: {
                     Text("Choose a category to filter available channels, or select 'All Categories' to show all.")
-                        .foregroundStyle(.white)
                 }
             }
+            .settingsFocusRoom()
             .onAppear {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                     let targetId = selectedCategory ?? "all_categories"

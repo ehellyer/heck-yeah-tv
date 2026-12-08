@@ -39,9 +39,13 @@ struct MenuTabView: View {
                 // Keeps its row while the sidebar is open so the content doesn't shift.
                 HStack {
                     MenuSidebarPill(section: appState.selectedTab, action: expandSidebar)
-                        // Also hidden while the program carousel is open, so it doesn't show through behind the carousel title.
-                        .opacity(sidebar.isExpanded || appState.showProgramDetailCarousel != nil ? 0 : 1)
-                        .disabled(not(isPillEnabled) || appState.showProgramDetailCarousel != nil)
+                        // Also hidden while the program carousel is open, so it doesn't show through behind the carousel title,
+                        // and on screens below a section's root, where its chevron looks like a Back button but it opens
+                        // the sidebar.  (Back on the remote goes back there.)
+                        .opacity(isPillHidden ? 0 : 1)
+                        .animation(.easeOut(duration: 0.2), value: isPillHidden)
+                        .disabled(not(isPillEnabled) || isPillHidden)
+                        .accessibilityHidden(isPillHidden)
                     Spacer()
                 }
                 // Full-width focus section, so Up from anywhere below (for example a program cell to the right of the pill)
@@ -92,6 +96,12 @@ struct MenuTabView: View {
             .move(edge: .bottom)
             .combined(with: .opacity)
         )
+    }
+
+    private var isPillHidden: Bool {
+        sidebar.isExpanded
+            || appState.showProgramDetailCarousel != nil
+            || not(sidebar.isAtRoot(appState.selectedTab))
     }
 
     /// The content for the active section.
@@ -179,7 +189,8 @@ final class MenuSidebarModel {
     /// Sections showing a screen below their root view.  The sidebar is only reachable by moving Left from a section's
     /// root, so a section with pushed screens (Settings) reports when its root view disappears and reappears.
     /// Kept per section, so a section left below its root can't block Left in the others.
-    @ObservationIgnored private var sectionsBelowRoot: Set<AppSection> = []
+    /// Observed, so the pill hides on screens below the root.
+    private var sectionsBelowRoot: Set<AppSection> = []
 
     func setIsAtRoot(_ isAtRoot: Bool, for section: AppSection) {
         if isAtRoot {

@@ -7,61 +7,70 @@
 //
 
 import SwiftUI
+import SwiftData
 
+/// New Bundle: name it, and it opens in the bundle editor.  The name follows `BundleNameRule`.
 struct AddBundleView: View {
 
     @Binding var navigationPath: [SettingsDestination]
     let onAdd: (ChannelBundle) -> Void
 
-    @Environment(\.dismiss) private var dismiss
     @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
     @Injected(\.analytics) private var analytics
+
+    @Query private var channelBundles: [ChannelBundle]
+
     @State private var bundleName = ""
-    
-#if os(tvOS)
+    /// Why the last name typed was refused, shown under the field.
+    @State private var rejection: String?
     @FocusState private var isNameFieldFocused: Bool
-#endif
-    
+
     var body: some View {
-        VStack(alignment: .leading) {
+        SettingsList {
             Section {
                 TextField("Bundle Name", text: $bundleName)
-#if os(tvOS)
                     .focused($isNameFieldFocused)
-#endif
                     .submitLabel(.done)
-                    .onSubmit {
-                        guard not(bundleName.trim().isEmpty) else {
-                            return
-                        }
-                        if let newBundle = swiftDataController.addChannelBundle(name: bundleName) {
-                            analytics.log(.bundleCreated(bundleName: newBundle.name, channelCount: newBundle.bundleChannelCount))
-                            onAdd(newBundle)
-                        }
-                    }
+                    .onSubmit(addBundle)
             } header: {
                 Text("New Channel Bundle")
+            } footer: {
+                Text(rejection ?? "Give the bundle a name, then choose its sources and channels.")
             }
-
-            Spacer()
         }
-        .settingsNavigationTitle("Add Bundle")
+        .settingsFocusRoom()
+        .settingsNavigationTitle("New Bundle")
         .trackScreen(.bundleAdd)
 #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
 #endif
-
-#if os(tvOS)
+        .onChange(of: bundleName) { _, newValue in
+            rejection = nil
+            if newValue.count > BundleNameRule.maxLength {
+                bundleName = String(newValue.prefix(BundleNameRule.maxLength))
+            }
+        }
         .onAppear {
             isNameFieldFocused = true
         }
-#endif
+    }
+
+    private func addBundle() {
+        if let problem = BundleNameRule.problem(with: bundleName, among: channelBundles) {
+            rejection = problem
+            return
+        }
+        let name = bundleName.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let newBundle = swiftDataController.addChannelBundle(name: name) {
+            analytics.log(.bundleCreated(bundleName: newBundle.name, channelCount: newBundle.bundleChannelCount))
+            onAdd(newBundle)
+        }
     }
 }
 
 // MARK: - Preview
 
-#Preview("Light Mode") {
+#Preview {
     @Previewable @State var navigationPath: [SettingsDestination] = []
     // Override the injected AppStateProvider
     @Previewable @State var appState: AppStateProvider = MockSharedAppState()
@@ -74,41 +83,10 @@ struct AddBundleView: View {
     return TVPreviewView() {
         NavigationStack {
             AddBundleView(navigationPath: $navigationPath) { bundle in
-                print(bundle.name)
+                logDebug(bundle.name)
             }
+            .modelContext(swiftDataController.viewContext)
         }
-        .background(.clear)
-#if os(iOS)
-        .toolbarBackground(.hidden, for: .navigationBar)
-        .containerBackground(.clear, for: .navigation)
-#endif
+        .background(SettingsStyle.background)
     }
-    .environment(\.colorScheme, .light)
 }
-
-
-#Preview("Dark Mode") {
-    @Previewable @State var navigationPath: [SettingsDestination] = []
-    // Override the injected AppStateProvider
-    @Previewable @State var appState: AppStateProvider = MockSharedAppState()
-    InjectedValues[\.sharedAppState] = appState
-    
-    // Override the injected SwiftDataController
-    let swiftDataController = MockSwiftDataController()
-    InjectedValues[\.swiftDataController] = swiftDataController
-    
-    return TVPreviewView() {
-        NavigationStack {
-            AddBundleView(navigationPath: $navigationPath) { bundle in
-                print(bundle.name)
-            }
-        }
-        .background(.clear)
-#if os(iOS)
-        .toolbarBackground(.hidden, for: .navigationBar)
-        .containerBackground(.clear, for: .navigation)
-#endif
-    }
-    .environment(\.colorScheme, .dark)
-}
-

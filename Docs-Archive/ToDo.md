@@ -15,9 +15,10 @@ Bugs are numbered `B#` and to-dos `T#`. Check an item off here when it's fixed, 
 - [ ] **B5** Analytics: `screen_viewed("Player")` is noisy (deferred)
 - [x] **B6** Guide (tvOS): unfavoriting the top row with Favorites only on leaves the row behind
 - [x] **B7** Menu: swiping all the way left opens the sidebar from screens below a section's root
-- [ ] **B8** Settings: Tuner Details opens with focus on Delete Tuner (tvOS) (deferred)
+- [x] **B8** Settings: Tuner Details opens with focus on Delete Tuner (tvOS)
 - [x] **B9** Player: changing channel while paused leaves the new channel paused
 - [x] **B10** Guide (tvOS): selecting a channel sometimes doesn't close the menu
+- [x] **B11** Settings (tvOS): typing in a text field closes the keyboard screen (closed, working as designed)
 
 ### To-dos
 
@@ -230,6 +231,8 @@ It happens when the program carousel closes and focus returns to its program cel
 
 **Idea:** Use `.defaultFocus` to put initial focus on a harmless control, such as the enable toggle, or move Delete Tuner below the other controls.
 
+**Fixed (`feature/settings-refactor`, commit 9f11c78):** the new tvOS `TunerDetailScreen` gives **Use This Tuner** the default focus, and Forget Tuner (was Delete Tuner) is last on the screen. **Verified (tvOS, 2026-12-07)** by Ed.
+
 ### B9. Player: changing channel while paused leaves the new channel paused
 
 *Reported 2026-12-05.*
@@ -250,11 +253,25 @@ It happens when the program carousel closes and focus returns to its program cel
 
 **Where to start:** `GuideViewController.selectChannel(_:)` sets `appState.showAppMenu = false` inside `withAnimation` on every pick, after `setPlayingChannel`. Check whether something reopens the menu or blocks the change, for example the player swap in `UnifiedPlayerView`, a focus change, or `MenuInactivityMonitor`.
 
+**Seen again (2026-12-07, `feature/settings-refactor`, tvOS simulator):** selecting a channel in the Guide didn't close the menu; selecting the same channel a second time did.
+
 **Cause (found 2026-12-07 with temporary logs):** it happens when the pick switches players, for example from a tuner channel (VLC) to an Internet TV channel (AVPlayer). Selecting the channel swaps the player view right away, inside `setPlayingChannel` (the AVPlayer view's `.onAppear` fired mid-`selectChannel`). `showAppMenu = false`, set straight after that update, really did change the value, but SwiftUI never redrew for it: the "showAppMenu changed" `onChange` only fired 15 s later, when the inactivity timer set it again. Nothing reopened the menu; the close was just never drawn.
 
-**Fix (`bugfix/guide-select-menu-reopen`):** close the menu first, then change channel, in `GuideViewController.selectChannel` (tvOS Guide) and `ChannelView` (iOS/macOS Guide and Recents on every platform). The update that swaps the player then also draws the closed menu.
+**Fix (`bugfix/guide-select-menu-reopen`, merged to `master`):** close the menu first, then change channel, in `GuideViewController.selectChannel` (tvOS Guide) and `ChannelView` (iOS/macOS Guide and Recents on every platform). The update that swaps the player then also draws the closed menu.
 
 **Verified (tvOS simulator, 2026-12-07):** by Ed, tuner → Internet TV picks in the Guide and in Recents close the menu every time.
+
+### B11. Settings (tvOS): typing in a text field closes the keyboard screen
+
+*Reported 2026-12-07 (`feature/settings-refactor`, tvOS simulator).*
+
+**Problem:** Entering text in a Settings text field (first seen in the bundle editor's "Channel name contains..." search field) dismisses the text input screen.
+
+**Tried:** on the branch, the tvOS search field no longer updates the "channels matching filter" count while typing (the row reload was a suspect). It still happens in the simulator, so that wasn't it, or wasn't all of it.
+
+**To do:** confirm on a real Apple TV (the simulator feeds Mac keyboard input differently), and check whether it also happens on `master`. Note which field, how the text was entered (remote vs Mac keyboard), and whether just the keyboard screen closes or the whole menu.
+
+**Closed (2026-12-07):** working as designed, per Ed after testing. Typing works in the redesigned Settings (search and bundle name fields).
 
 ---
 

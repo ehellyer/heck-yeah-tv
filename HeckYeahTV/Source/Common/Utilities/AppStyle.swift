@@ -10,6 +10,9 @@ import SwiftUI
 
 @MainActor
 struct AppStyle {
+
+    /// The space around each app menu screen on macOS (see MenuPickerView).
+    static let macMenuPadding: CGFloat = 16
     
     static var cornerRadius: CGFloat {
         return 20

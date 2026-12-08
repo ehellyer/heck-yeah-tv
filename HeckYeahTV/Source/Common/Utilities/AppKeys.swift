@@ -133,8 +133,6 @@ struct AppKeys {
         static let isFirstLaunchKey = "SharedAppState.isFirstLaunchKey"
 
         // Search parameter keys
-        static let selectedCountryKey = "SharedAppState.selectedCountryKey"
-        static let selectedCategoryKey = "SharedAppState.selectedCategoryKey"
         static let showFavoritesOnlyKey = "SharedAppState.showFavoritesOnlyKey"
     }
 }

@@ -57,6 +57,7 @@ protocol ChannelManageable {
     func delete(channelProvider: ChannelProvider)
     
     /// Toggles the provider's `isEnabled`, which shows or hides its channels in every bundle. Bundle entries and favorites are kept.
+    /// For the IPTV provider this is the Use Internet TV switch: the channels stay in the store, just hidden.
     func toggleProviderChannelLineupInclusion(provider: ChannelProvider)
     
     /// Returns all available countries. For when you want to pretend you're watching TV in Iceland.
@@ -65,10 +66,48 @@ protocol ChannelManageable {
     /// Fetches all program categories. Sports, news, reality TV, and that weird subcategory for cooking shows about desserts.
     func programCategories() -> [ProgramCategory]
     
-    /// Returns channels that made it through your current filter settings. The survivors.
+    /// Returns the channels that match the filter. The survivors.
     ///
-    /// - Parameter providerIds: Only channels from these providers.  `nil` for channels from every provider.
-    func channelsForCurrentFilter(providerIds: [ChannelProviderId]?) -> [Channel]
+    /// - Parameters:
+    ///   - searchTerm: Case-insensitive title search.  `nil` or empty for any title.
+    ///   - countryCode: Required, to keep the result to one country's worth of channels.
+    ///   - categoryId: Only channels in this category.  `nil` for every category.
+    ///   - providerIds: Only channels from these providers.  `nil` for channels from every provider.
+    func channels(searchTerm: String?,
+                  countryCode: CountryCodeId,
+                  categoryId: CategoryId?,
+                  providerIds: [ChannelProviderId]?) -> [Channel]
+    
+    /// Returns the channels already in a bundle, from the given providers, in guide order.
+    ///
+    /// Ignores country and category, so every chosen channel shows, wherever it's from.  Hidden providers' channels
+    /// are included too: this is for managing the bundle, not for the guide.
+    ///
+    /// - Parameters:
+    ///   - bundleId: The bundle.
+    ///   - providerIds: Only channels from these providers.
+    ///   - searchTerm: Case-insensitive title search.  `nil` or empty for any title.
+    func bundleChannels(bundleId: ChannelBundleId,
+                        providerIds: [ChannelProviderId],
+                        searchTerm: String?) -> [Channel]
+    
+    /// Adds channels to a bundle in one save.  Channels already in the bundle are skipped.
+    ///
+    /// - Returns: How many channels were added.
+    @discardableResult
+    func addChannels(_ channels: [Channel], to bundle: ChannelBundle) -> Int
+    
+    /// Removes channels from a bundle in one save.  Channels not in the bundle are ignored.
+    ///
+    /// Deletes their bundle entries, favorites included.  This is the user removing channels, not a provider being hidden.
+    ///
+    /// - Returns: How many channels were removed.
+    @discardableResult
+    func removeChannels(_ channels: [Channel], from bundle: ChannelBundle) -> Int
+    
+    /// The ids of the channels in a bundle, straight from the store.  (Walking `bundle.bundleEntries` can trip over
+    /// ghost channels a background import just deleted.)
+    func bundleChannelIds(bundleId: ChannelBundleId) throws -> Set<ChannelId>
     
     /// Grabs all your channel bundles. Think of them as playlists, but for live TV.
     ///

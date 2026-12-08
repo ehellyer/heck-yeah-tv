@@ -102,6 +102,23 @@ enum AnalyticsEvent: Sendable {
     /// A channel got voted off the bundle.
     case channelRemovedFromBundle(channelId: String, channelName: String, bundleName: String)
     
+    /// Add All in Choose Channels: every channel in the results went into the bundle.  `categoryId` is `nil` for every category.
+    case channelsBulkAdded(count: Int, countryCode: String, categoryId: String?)
+    
+    /// Remove in Choose Channels: the results that were in the bundle came out.  `categoryId` is `nil` for every category.
+    case channelsBulkRemoved(count: Int, countryCode: String, categoryId: String?)
+    
+    /// A source (a tuner, or Internet TV) was switched on or off for one bundle in the bundle editor.
+    case bundleSourceToggled(providerType: ChannelProviderType, isIncluded: Bool)
+    
+    // MARK: - Settings Events
+    
+    /// Use Internet TV went on or off, for every bundle.  The channels are hidden, not deleted.
+    case internetTVToggled(isEnabled: Bool)
+    
+    /// Contact Support in About.  Somebody needs a hand.
+    case supportContacted
+    
     // MARK: - Event Properties
     
     /// The snake_case event name Firebase sees.  Rename one and last month's charts stop making sense, so don't.
@@ -148,6 +165,13 @@ enum AnalyticsEvent: Sendable {
         case .bundleSwitched: return "bundle_switched"
         case .channelAddedToBundle: return "channel_added_to_bundle"
         case .channelRemovedFromBundle: return "channel_removed_from_bundle"
+        case .channelsBulkAdded: return "channels_bulk_added"
+        case .channelsBulkRemoved: return "channels_bulk_removed"
+        case .bundleSourceToggled: return "bundle_source_toggled"
+            
+        // Settings Events
+        case .internetTVToggled: return "internet_tv_toggled"
+        case .supportContacted: return "support_contacted"
         }
     }
     
@@ -280,6 +304,28 @@ enum AnalyticsEvent: Sendable {
                 "channel_name": channelName,
                 "bundle_name": bundleName
             ]
+            
+        case .channelsBulkAdded(let count, let countryCode, let categoryId),
+             .channelsBulkRemoved(let count, let countryCode, let categoryId):
+            // Firebase drops nil values, so every category is sent as "all".
+            return [
+                "count": count,
+                "country_code": countryCode,
+                "category_id": categoryId ?? "all"
+            ]
+            
+        case .bundleSourceToggled(let providerType, let isIncluded):
+            return [
+                "provider_type": providerType.rawValue,
+                "is_included": isIncluded
+            ]
+            
+        // Settings Events
+        case .internetTVToggled(let isEnabled):
+            return ["is_enabled": isEnabled]
+            
+        case .supportContacted:
+            return [:]
         }
     }
 }
@@ -307,6 +353,16 @@ enum ScreenName: String, Sendable {
     case bundleAdd = "bundle_add"
     /// One tuner's details page.  Firmware versions: thrilling stuff.
     case tunerDetails = "tuner_details"
+    /// The Internet TV source: Use Internet TV, refresh, and catalog details.
+    case internetTV = "internet_tv"
+    /// Choose Channels: filters, the channel list, and the bulk buttons.
+    case channelPicker = "channel_picker"
+    /// About: version, and the way to the policy, the credits and support.
+    case about = "about"
+    /// The privacy policy.  Somebody actually read it.
+    case privacyPolicy = "privacy_policy"
+    /// The acknowledgements.  Credit where it's due.
+    case acknowledgements = "acknowledgements"
     /// The full screen player while VLC is doing the heavy lifting (tuner channels, and IPTV that AVPlayer gave up on).
     case vlcPlayer = "vlc_player"
     /// The full screen player while AVPlayer is in charge (IPTV, HLS and friends).

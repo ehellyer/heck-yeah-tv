@@ -27,6 +27,22 @@ extension ChannelBundle {
         return (try? modelContext.fetchCount(descriptor)) ?? 0
     }
     
+    /// The visible channel count from one kind of provider, for example "98 Internet · 44 Antenna" in Settings.
+    /// Counted like `bundleChannelCount`, so the two add up.
+    func visibleChannelCount(providerType: ChannelProviderType) -> Int {
+        guard let modelContext else { return 0 }
+        // Not used for the count, just read so views still refresh when entries are added or removed.
+        _ = self.bundleEntries.count
+        let visibleProviderIds = self.visibleProviderIds
+        let providerIds = self.providerAssociations
+            .map { $0.provider }
+            .filter { $0.providerType == providerType && visibleProviderIds.contains($0.id) }
+            .map { $0.id }
+        guard not(providerIds.isEmpty) else { return 0 }
+        let descriptor = BundleEntryPredicate(channelBundleId: id, providerIds: providerIds).fetchDescriptor()
+        return (try? modelContext.fetchCount(descriptor)) ?? 0
+    }
+    
     /// The providers whose channels are shown for this bundle: associated with the bundle, enabled, and online.
     ///
     /// Disabling, unlinking, or going offline only hides a provider's channels.  Entries (and favorites) stick around,
