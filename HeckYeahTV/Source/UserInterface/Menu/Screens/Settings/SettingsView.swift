@@ -447,27 +447,6 @@ struct ScanForTunersButton: View {
     }
 }
 
-// MARK: - About
-
-/// The app's name and version.  (Privacy Policy, Acknowledgements and Contact Support are coming.)
-struct AboutSettingsContent: View {
-
-    var body: some View {
-        Section {
-            LabeledContent("App", value: "Heck Yeah TV")
-            LabeledContent("Version", value: version)
-        }
-    }
-
-    /// For example "1.4 (20261206.1)".  The build number comes from the deploy script.
-    private var version: String {
-        let info = Bundle.main.infoDictionary
-        let shortVersion = info?["CFBundleShortVersionString"] as? String ?? "?"
-        let build = info?["CFBundleVersion"] as? String ?? "?"
-        return "\(shortVersion) (\(build))"
-    }
-}
-
 //MARK: - Previews
 
 #if os(iOS)

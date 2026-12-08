@@ -7,7 +7,16 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		EB1E722B30C7918300E48D07 /* PrivacyPolicy2026.md in Resources */ = {isa = PBXBuildFile; fileRef = EB1E722A30C7918300E48D07 /* PrivacyPolicy2026.md */; };
+		EB1E722C30C7918300E48D07 /* Acknowledgements.md in Resources */ = {isa = PBXBuildFile; fileRef = EB1E722930C7918300E48D07 /* Acknowledgements.md */; };
+		EB1E722D30C7918300E48D07 /* PrivacyPolicy2026.md in Resources */ = {isa = PBXBuildFile; fileRef = EB1E722A30C7918300E48D07 /* PrivacyPolicy2026.md */; };
+		EB1E722E30C7918300E48D07 /* Acknowledgements.md in Resources */ = {isa = PBXBuildFile; fileRef = EB1E722930C7918300E48D07 /* Acknowledgements.md */; };
+		EB1E722F30C7918300E48D07 /* PrivacyPolicy2026.md in Resources */ = {isa = PBXBuildFile; fileRef = EB1E722A30C7918300E48D07 /* PrivacyPolicy2026.md */; };
+		EB1E723030C7918300E48D07 /* Acknowledgements.md in Resources */ = {isa = PBXBuildFile; fileRef = EB1E722930C7918300E48D07 /* Acknowledgements.md */; };
 		EB29642E3061757C001B9AB9 /* SwiftVLC in Frameworks */ = {isa = PBXBuildFile; productRef = EB29642D3061757C001B9AB9 /* SwiftVLC */; };
+		EB57517D30C7939B001C9A90 /* MediaPlayback.md in Resources */ = {isa = PBXBuildFile; fileRef = EB57517C30C7939B001C9A90 /* MediaPlayback.md */; };
+		EB57517E30C7939B001C9A90 /* MediaPlayback.md in Resources */ = {isa = PBXBuildFile; fileRef = EB57517C30C7939B001C9A90 /* MediaPlayback.md */; };
+		EB57517F30C7939B001C9A90 /* MediaPlayback.md in Resources */ = {isa = PBXBuildFile; fileRef = EB57517C30C7939B001C9A90 /* MediaPlayback.md */; };
 		EB77535230B5E2240005745E /* SwiftVLC in Frameworks */ = {isa = PBXBuildFile; productRef = EB77535130B5E2240005745E /* SwiftVLC */; };
 		EB77535430B5E2300005745E /* SwiftVLC in Frameworks */ = {isa = PBXBuildFile; productRef = EB77535330B5E2300005745E /* SwiftVLC */; };
 		EBB5B3292ED8B9D6004251CB /* Hellfire in Frameworks */ = {isa = PBXBuildFile; productRef = EBB5B3282ED8B9D6004251CB /* Hellfire */; };
@@ -68,11 +77,13 @@
 
 /* Begin PBXFileReference section */
 		EB16A3802FAD051D001F6857 /* macOS_HeckYeahTV.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = macOS_HeckYeahTV.entitlements; sourceTree = "<group>"; };
+		EB1E722930C7918300E48D07 /* Acknowledgements.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Acknowledgements.md; sourceTree = "<group>"; };
+		EB1E722A30C7918300E48D07 /* PrivacyPolicy2026.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = PrivacyPolicy2026.md; sourceTree = "<group>"; };
 		EB2C2DB72E5E203A005CE685 /* HeckYeahTV.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HeckYeahTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		EB2C2DC42E5E203C005CE685 /* macOS_HeckYeahTVTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = macOS_HeckYeahTVTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		EB2C2DCE2E5E203C005CE685 /* macOS_HeckYeahTVUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = macOS_HeckYeahTVUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		EB57517C30C7939B001C9A90 /* MediaPlayback.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = MediaPlayback.md; sourceTree = "<group>"; };
 		EB774FED30B4A81F0005745E /* SwiftDataSchema.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = SwiftDataSchema.md; sourceTree = "<group>"; };
-		EB774FEF30B5D3310005745E /* MediaPlayback.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = MediaPlayback.md; sourceTree = "<group>"; };
 		EB77641630B719730005745E /* SwiftDataSchema-ERD.svg */ = {isa = PBXFileReference; lastKnownFileType = text; path = "SwiftDataSchema-ERD.svg"; sourceTree = "<group>"; };
 		EBC92B4A2E9D5FFA00FF62BC /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		EBE03BB72E53D421006B7747 /* HeckYeahTV.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HeckYeahTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -234,6 +245,7 @@
 				Source/UserInterface/Menu/Screens/Settings/CategoryPickerView.swift,
 				Source/UserInterface/Menu/Screens/Settings/ChannelBundleFilterViewModel.swift,
 				Source/UserInterface/Menu/Screens/Settings/ChannelRow.swift,
+				Source/UserInterface/Menu/Screens/Settings/Components/AboutComponents.swift,
 				Source/UserInterface/Menu/Screens/Settings/Components/BundleEditorComponents.swift,
 				Source/UserInterface/Menu/Screens/Settings/Components/ChannelPickerComponents.swift,
 				Source/UserInterface/Menu/Screens/Settings/Components/ChannelPickerModel.swift,
@@ -459,6 +471,7 @@
 				Source/UserInterface/Menu/Screens/Settings/CategoryPickerView.swift,
 				Source/UserInterface/Menu/Screens/Settings/ChannelBundleFilterViewModel.swift,
 				Source/UserInterface/Menu/Screens/Settings/ChannelRow.swift,
+				Source/UserInterface/Menu/Screens/Settings/Components/AboutComponents.swift,
 				Source/UserInterface/Menu/Screens/Settings/Components/BundleEditorComponents.swift,
 				Source/UserInterface/Menu/Screens/Settings/Components/ChannelPickerComponents.swift,
 				Source/UserInterface/Menu/Screens/Settings/Components/ChannelPickerModel.swift,
@@ -605,8 +618,10 @@
 		EB774FEE30B4A81F0005745E /* Docs */ = {
 			isa = PBXGroup;
 			children = (
+				EB1E722930C7918300E48D07 /* Acknowledgements.md */,
+				EB1E722A30C7918300E48D07 /* PrivacyPolicy2026.md */,
+				EB57517C30C7939B001C9A90 /* MediaPlayback.md */,
 				EB77641630B719730005745E /* SwiftDataSchema-ERD.svg */,
-				EB774FEF30B5D3310005745E /* MediaPlayback.md */,
 				EB774FED30B4A81F0005745E /* SwiftDataSchema.md */,
 			);
 			path = Docs;
@@ -929,6 +944,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				EB57517F30C7939B001C9A90 /* MediaPlayback.md in Resources */,
+				EB1E722F30C7918300E48D07 /* PrivacyPolicy2026.md in Resources */,
+				EB1E723030C7918300E48D07 /* Acknowledgements.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -950,6 +968,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				EB57517D30C7939B001C9A90 /* MediaPlayback.md in Resources */,
+				EB1E722D30C7918300E48D07 /* PrivacyPolicy2026.md in Resources */,
+				EB1E722E30C7918300E48D07 /* Acknowledgements.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -971,6 +992,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				EB57517E30C7939B001C9A90 /* MediaPlayback.md in Resources */,
+				EB1E722B30C7918300E48D07 /* PrivacyPolicy2026.md in Resources */,
+				EB1E722C30C7918300E48D07 /* Acknowledgements.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
