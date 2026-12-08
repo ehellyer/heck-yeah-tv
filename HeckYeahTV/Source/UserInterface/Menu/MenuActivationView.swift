@@ -29,7 +29,8 @@ struct MenuActivationView: View {
 #endif
     }
 
-    private func showAppMenu() {#if os(tvOS)
+    private func showAppMenu() {
+#if os(tvOS)
         // Reopen on Recents if that was the last section, otherwise on the Guide.
         if appState.selectedTab != .recents {
             appState.selectedTab = .guide

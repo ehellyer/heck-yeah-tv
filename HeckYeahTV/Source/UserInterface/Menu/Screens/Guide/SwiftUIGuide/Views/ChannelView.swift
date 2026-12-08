@@ -34,10 +34,12 @@ struct ChannelView: View {
             
             Button {
                 // Selecting any channel, even the one already playing, turns pause off (in selectChannel) and closes the menu.
-                swiftDataController.selectChannel(channel, screenName: screenName)
+                // Close the menu first.  Changing channel can swap the player view (VLC <-> AVPlayer) right away, and a menu
+                // change made straight after that update was sometimes never drawn, leaving the menu up (B10).
                 withAnimation {
                     appState.showAppMenu = false
                 }
+                swiftDataController.selectChannel(channel, screenName: screenName)
             } label: {
                 ChannelName(channel: channel)
                     .frame(maxWidth: .infinity, alignment: .leading)
