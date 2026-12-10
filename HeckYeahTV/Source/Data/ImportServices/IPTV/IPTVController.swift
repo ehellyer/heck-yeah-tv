@@ -7,8 +7,7 @@
 //
 
 import Foundation
-// Hellfire is currently not Swift 6 ready.
-@preconcurrency import Hellfire
+import Hellfire
 
 /// Source API:  [https://github.com/iptv-org/api](https://github.com/iptv-org/api)
 actor IPTVController {
@@ -19,7 +18,8 @@ actor IPTVController {
     
     //MARK: - Private API
     
-    private let sessionInterface = SessionInterface.sharedInstance
+    /// No disk cache: IPTV lists are always fetched fresh.
+    private let session = HellfireSession(configuration: .init(cacheStore: nil))
         
     private func fetchList<T: JSONSerializable>(url: URL) async throws -> T {
         // keep-alive off for initial connection. Example: Underlying layer 3/2 changes while app is running, e.g. VPN was on, then turned off or vice versa.
@@ -27,11 +27,10 @@ actor IPTVController {
                                      method: .get,
                                      timeoutInterval: 10.0,
                                      headers: [HTTPHeader.defaultUserAgent,
-                                               HTTPHeader(name: "Accept-Encoding", value: "application/json"),
+                                               HTTPHeader(name: "Accept", value: "application/json"),
                                                HTTPHeader(name: "connection", value: "close")]) // keep-alive off for initial connection.  e.g. Avoid situations where VPN was on, then turned off while app was running, a new connection is needed.
         
-        let response = try await self.sessionInterface.execute(request)
-        let jsonObject = try T.initialize(jsonData: response.body)
+        let jsonObject = try await session.decode(request, as: T.self).value
         return jsonObject
     }
 
