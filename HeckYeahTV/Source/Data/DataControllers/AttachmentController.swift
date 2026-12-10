@@ -7,8 +7,7 @@
 //
 
 import SwiftUI
-// Hellfire is currently not Swift 6 ready.
-@preconcurrency import Hellfire
+import Hellfire
 
 /// The AttachmentController: Responsible for using a URL to wrangle all those pixels from the internet.
 ///
@@ -34,7 +33,7 @@ final class AttachmentController {
     
     //MARK: - Private API
     
-    private lazy var sessionInterface = SessionInterface.sharedInstance
+    private let session = HellfireSession()
     
     //MARK: - Internal API
     
@@ -112,8 +111,8 @@ final class AttachmentController {
                                      headers: [HTTPHeader(name: "accept-type", value: "image/png, image/jpeg, image/*;q=0.8, */*;q=0.2")])
         
         // Make the call
-        let response = try await sessionInterface.execute(request)
-        guard let data = response.body, let pfImage = PlatformImage(data: data) else {
+        let response = try await session.data(for: request)
+        guard let pfImage = PlatformImage(data: response.body) else {
             return nil
         }
         

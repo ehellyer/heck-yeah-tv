@@ -7,13 +7,11 @@
 //
 
 import Foundation
-// Hellfire is currently not Swift 6 ready.
-@preconcurrency import Hellfire
+import Hellfire
 
 enum EPGControllerError: LocalizedError {
     case invalidURL
     case downloadFailed(Error)
-    case decompressFailed
     case parseFailed(Error)
     
     var errorDescription: String? {
@@ -22,8 +20,6 @@ enum EPGControllerError: LocalizedError {
                 return "The EPG URL is invalid."
             case .downloadFailed(let error):
                 return "Failed to download EPG data: \(error.localizedDescription)"
-            case .decompressFailed:
-                return "Failed to decompress EPG data."
             case .parseFailed(let error):
                 return "Failed to parse EPG XML data: \(error.localizedDescription)"
         }
@@ -38,7 +34,8 @@ actor EPGController {
     
     // MARK: - Private API
     
-    private let sessionInterface: SessionInterface = SessionInterface.sharedInstance
+    /// No disk cache: EPG data is always fetched fresh.
+    private let session = HellfireSession(configuration: .init(cacheStore: nil))
     
     private var defaultHeaders: [HTTPHeader] = [
         HTTPHeader.defaultUserAgent,
@@ -57,11 +54,8 @@ actor EPGController {
                                      headers: self.defaultHeaders)
         
         do {
-            let response = try await sessionInterface.execute(request)
-            guard let data = response.body else {
-                throw EPGControllerError.decompressFailed
-            }
-            return data
+            let response = try await session.data(for: request)
+            return response.body
         } catch {
             throw EPGControllerError.downloadFailed(error)
         }

@@ -35,8 +35,6 @@ struct ChannelsContainer: View {
     InjectedValues[\.sharedAppState] = appState
     InjectedValues[\.analytics] = MockAnalyticsService()
     InjectedValues[\.swiftDataController] = MockSwiftDataController()
-    
-    let swiftDataController = InjectedValues[\.swiftDataController]
 
     return TVPreviewView() {
         ChannelsContainer()

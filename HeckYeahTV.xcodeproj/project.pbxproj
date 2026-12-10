@@ -19,9 +19,11 @@
 		EB57517F30C7939B001C9A90 /* MediaPlayback.md in Resources */ = {isa = PBXBuildFile; fileRef = EB57517C30C7939B001C9A90 /* MediaPlayback.md */; };
 		EB77535230B5E2240005745E /* SwiftVLC in Frameworks */ = {isa = PBXBuildFile; productRef = EB77535130B5E2240005745E /* SwiftVLC */; };
 		EB77535430B5E2300005745E /* SwiftVLC in Frameworks */ = {isa = PBXBuildFile; productRef = EB77535330B5E2300005745E /* SwiftVLC */; };
-		EBB5B3292ED8B9D6004251CB /* Hellfire in Frameworks */ = {isa = PBXBuildFile; productRef = EBB5B3282ED8B9D6004251CB /* Hellfire */; };
-		EBB5B51F2EDD46C4004251CB /* Hellfire in Frameworks */ = {isa = PBXBuildFile; productRef = EBB5B51E2EDD46C4004251CB /* Hellfire */; };
-		EBB5B5212EDD46DC004251CB /* Hellfire in Frameworks */ = {isa = PBXBuildFile; productRef = EBB5B5202EDD46DC004251CB /* Hellfire */; };
+		EB7C09B730CA2573006A8071 /* Hellfire in Frameworks */ = {isa = PBXBuildFile; productRef = EB7C09B630CA2573006A8071 /* Hellfire */; };
+		EB7C09B930CA2582006A8071 /* Hellfire in Frameworks */ = {isa = PBXBuildFile; productRef = EB7C09B830CA2582006A8071 /* Hellfire */; };
+		EB7C09BB30CA258B006A8071 /* Hellfire in Frameworks */ = {isa = PBXBuildFile; productRef = EB7C09BA30CA258B006A8071 /* Hellfire */; };
+		EB81BBDA30CA156C00B86F92 /* Hellfire in Frameworks */ = {isa = PBXBuildFile; productRef = EB81BBD930CA156C00B86F92 /* Hellfire */; };
+		EB9DD37E30CA151300E175BF /* Hellfire in Frameworks */ = {isa = PBXBuildFile; productRef = EB9DD37D30CA151300E175BF /* Hellfire */; };
 		EBDD3AF72ECE9C160050D08D /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = EBDD3AF62ECE9C160050D08D /* FirebaseAnalytics */; };
 		EBDD3AF92ECE9C160050D08D /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = EBDD3AF82ECE9C160050D08D /* FirebaseCrashlytics */; };
 		EBFFBD122F21A79E0022F6A5 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = EBFFBD112F21A79E0022F6A5 /* FirebaseAnalytics */; };
@@ -541,10 +543,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				EBB5B5212EDD46DC004251CB /* Hellfire in Frameworks */,
 				EBFFBD182F21A7AB0022F6A5 /* FirebaseCrashlytics in Frameworks */,
 				EB77535430B5E2300005745E /* SwiftVLC in Frameworks */,
 				EBFFBD162F21A7AB0022F6A5 /* FirebaseAnalytics in Frameworks */,
+				EB7C09BB30CA258B006A8071 /* Hellfire in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -569,7 +571,9 @@
 				EBDD3AF92ECE9C160050D08D /* FirebaseCrashlytics in Frameworks */,
 				EBDD3AF72ECE9C160050D08D /* FirebaseAnalytics in Frameworks */,
 				EB29642E3061757C001B9AB9 /* SwiftVLC in Frameworks */,
-				EBB5B3292ED8B9D6004251CB /* Hellfire in Frameworks */,
+				EB7C09B730CA2573006A8071 /* Hellfire in Frameworks */,
+				EB9DD37E30CA151300E175BF /* Hellfire in Frameworks */,
+				EB81BBDA30CA156C00B86F92 /* Hellfire in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -591,10 +595,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				EBB5B51F2EDD46C4004251CB /* Hellfire in Frameworks */,
 				EBFFBD142F21A79E0022F6A5 /* FirebaseCrashlytics in Frameworks */,
 				EB77535230B5E2240005745E /* SwiftVLC in Frameworks */,
 				EBFFBD122F21A79E0022F6A5 /* FirebaseAnalytics in Frameworks */,
+				EB7C09B930CA2582006A8071 /* Hellfire in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -682,10 +686,10 @@
 			);
 			name = macOS_HeckYeahTV;
 			packageProductDependencies = (
-				EBB5B5202EDD46DC004251CB /* Hellfire */,
 				EBFFBD152F21A7AB0022F6A5 /* FirebaseAnalytics */,
 				EBFFBD172F21A7AB0022F6A5 /* FirebaseCrashlytics */,
 				EB77535330B5E2300005745E /* SwiftVLC */,
+				EB7C09BA30CA258B006A8071 /* Hellfire */,
 			);
 			productName = macOSHeckYeahTV;
 			productReference = EB2C2DB72E5E203A005CE685 /* HeckYeahTV.app */;
@@ -749,8 +753,10 @@
 			packageProductDependencies = (
 				EBDD3AF62ECE9C160050D08D /* FirebaseAnalytics */,
 				EBDD3AF82ECE9C160050D08D /* FirebaseCrashlytics */,
-				EBB5B3282ED8B9D6004251CB /* Hellfire */,
 				EB29642D3061757C001B9AB9 /* SwiftVLC */,
+				EB9DD37D30CA151300E175BF /* Hellfire */,
+				EB81BBD930CA156C00B86F92 /* Hellfire */,
+				EB7C09B630CA2573006A8071 /* Hellfire */,
 			);
 			productName = "Heck Yeah TV";
 			productReference = EBE03BB72E53D421006B7747 /* HeckYeahTV.app */;
@@ -815,10 +821,10 @@
 			);
 			name = tvOS_HeckYeahTV;
 			packageProductDependencies = (
-				EBB5B51E2EDD46C4004251CB /* Hellfire */,
 				EBFFBD112F21A79E0022F6A5 /* FirebaseAnalytics */,
 				EBFFBD132F21A79E0022F6A5 /* FirebaseCrashlytics */,
 				EB77535130B5E2240005745E /* SwiftVLC */,
+				EB7C09B830CA2582006A8071 /* Hellfire */,
 			);
 			productName = "Heck Yeah TV";
 			productReference = EBE03C172E53D8DE006B7747 /* HeckYeahTV.app */;
@@ -918,8 +924,8 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				EBDD3AF52ECE9C160050D08D /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
-				EBB5B51B2EDD4661004251CB /* XCRemoteSwiftPackageReference "HellfireSwiftPackage" */,
 				EB29642C3061757C001B9AB9 /* XCRemoteSwiftPackageReference "SwiftVLC" */,
+				EB7C09B530CA2573006A8071 /* XCRemoteSwiftPackageReference "Hellfire" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = EBE03BB82E53D421006B7747 /* Products */;
@@ -2051,12 +2057,12 @@
 				minimumVersion = 1.0.0;
 			};
 		};
-		EBB5B51B2EDD4661004251CB /* XCRemoteSwiftPackageReference "HellfireSwiftPackage" */ = {
+		EB7C09B530CA2573006A8071 /* XCRemoteSwiftPackageReference "Hellfire" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/ehellyer/HellfireSwiftPackage";
+			repositoryURL = "https://github.com/ehellyer/Hellfire.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 4.1.0;
+				minimumVersion = 5.0.0;
 			};
 		};
 		EBDD3AF52ECE9C160050D08D /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
@@ -2085,18 +2091,27 @@
 			package = EB29642C3061757C001B9AB9 /* XCRemoteSwiftPackageReference "SwiftVLC" */;
 			productName = SwiftVLC;
 		};
-		EBB5B3282ED8B9D6004251CB /* Hellfire */ = {
+		EB7C09B630CA2573006A8071 /* Hellfire */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = EB7C09B530CA2573006A8071 /* XCRemoteSwiftPackageReference "Hellfire" */;
+			productName = Hellfire;
+		};
+		EB7C09B830CA2582006A8071 /* Hellfire */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = EB7C09B530CA2573006A8071 /* XCRemoteSwiftPackageReference "Hellfire" */;
+			productName = Hellfire;
+		};
+		EB7C09BA30CA258B006A8071 /* Hellfire */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = EB7C09B530CA2573006A8071 /* XCRemoteSwiftPackageReference "Hellfire" */;
+			productName = Hellfire;
+		};
+		EB81BBD930CA156C00B86F92 /* Hellfire */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = Hellfire;
 		};
-		EBB5B51E2EDD46C4004251CB /* Hellfire */ = {
+		EB9DD37D30CA151300E175BF /* Hellfire */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = EBB5B51B2EDD4661004251CB /* XCRemoteSwiftPackageReference "HellfireSwiftPackage" */;
-			productName = Hellfire;
-		};
-		EBB5B5202EDD46DC004251CB /* Hellfire */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = EBB5B51B2EDD4661004251CB /* XCRemoteSwiftPackageReference "HellfireSwiftPackage" */;
 			productName = Hellfire;
 		};
 		EBDD3AF62ECE9C160050D08D /* FirebaseAnalytics */ = {

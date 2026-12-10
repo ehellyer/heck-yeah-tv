@@ -7,8 +7,7 @@
 //
 
 import Foundation
-// Hellfire is currently not Swift 6 ready.
-@preconcurrency import Hellfire
+import Hellfire
 
 /// The maestro of HDHomeRun device discovery and channel wrangling.
 ///
@@ -26,8 +25,8 @@ actor HomeRunController {
     
     //MARK: - Private API
     
-    /// Our trusty network session manager. Shared because we're team players.
-    private let sessionInterface: SessionInterface = SessionInterface.sharedInstance
+    /// Our trusty network session manager.  No disk cache: tuner data is always fetched fresh.
+    private let session = HellfireSession(configuration: .init(cacheStore: nil))
     
     /// HTTP headers with keep-alive explicitly disabled.
     ///
@@ -118,10 +117,9 @@ actor HomeRunController {
                                      timeoutInterval: 10.0,
                                      headers: self.defaultHeaders)
         
-        let response: JSONSerializableResponse<HDHomeRunDevice> = try await self.sessionInterface.execute(request)
-        let tuner = response.jsonObject
+        let tunerDevice = try await session.decode(request, as: HDHomeRunDevice.self).value
         
-        return tuner
+        return tunerDevice
     }
     
     /// Fetches the complete channel lineup from a tuner device.
@@ -141,13 +139,10 @@ actor HomeRunController {
                                      timeoutInterval: 10.0,
                                      headers: self.defaultHeaders)
         
-        // Here we prefer to use a `DataResponse` so we can call the JSON initializer and pass deviceId into the JSON decoder context.
-        let response: DataResponse = try await self.sessionInterface.execute(request)
-        
         // Set the deviceId in codingUserInfo so that it can be passed along into the JSON decoder initializer of the `HDHomeRunChannel` model.  (See init override in HDHomeRunChannel)
         let codingUserInfo: [CodingUserInfoKey : any Sendable] = [CodingUserInfoKey.homeRunDeviceIdKey: tunerDevice.deviceId]
-        let channels = try [HDHomeRunChannel].initialize(jsonData: response.body, codingUserInfo: codingUserInfo)
-        
+        let channels = try await session.decode(request, as: [HDHomeRunChannel].self, codingUserInfo: codingUserInfo).value
+
         return channels
     }
     
@@ -186,8 +181,7 @@ actor HomeRunController {
                                      timeoutInterval: 10.0,
                                      headers: self.defaultHeaders)
         
-        let response: JSONSerializableResponse<[HDHomeRunChannelGuide]> = try await self.sessionInterface.execute(request)
-        let channelGuides: [HDHomeRunChannelGuide] = response.jsonObject
+        let channelGuides = try await session.decode(request, as: [HDHomeRunChannelGuide].self).value
         
         return channelGuides
     }
