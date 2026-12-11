@@ -49,7 +49,7 @@ struct SettingsView: View {
 
     var body: some View {
         List {
-            NowWatchingSection()
+            GuideBundleSection()
             BundleListSection(navigationPath: $navigationPath)
 
             Section("Channel Sources") {
@@ -125,10 +125,10 @@ private struct SettingsDestinationView: View {
     }
 }
 
-// MARK: - Now Watching
+// MARK: - Showing in Guide
 
 /// The bundle the guide is showing, with a menu to switch to another one.
-struct NowWatchingSection: View {
+struct GuideBundleSection: View {
 
     @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
     @Injected(\.analytics) private var analytics
@@ -141,7 +141,7 @@ struct NowWatchingSection: View {
     }
 
     var body: some View {
-        Section("Now Watching") {
+        Section("Showing in Guide") {
             if channelBundles.count > 1 {
                 Menu {
                     ForEach(channelBundles) { bundle in
@@ -174,7 +174,7 @@ struct NowWatchingSection: View {
                     .foregroundStyle(.primary)
                     .contentShape(Rectangle())
                 }
-                .nowWatchingMenuStyle()
+                .guideBundleMenuStyle()
             } else {
                 // Nothing to switch to, so just say what's on.
                 selectedBundleLabel
@@ -184,16 +184,16 @@ struct NowWatchingSection: View {
 
     private var selectedBundleLabel: some View {
         SettingsRowLabel(selectedBundle?.name ?? "No Bundle",
-                         systemImage: "play.fill",
+                         systemImage: AppSection.guide.systemImage,
                          subtitle: "\(selectedBundle?.bundleChannelCount ?? 0) channels")
     }
 }
 
 private extension View {
 
-    /// On macOS, the Now Watching menu is drawn as a plain button in a rounded box that fits its two-line label.  (The
+    /// On macOS, the Showing in Guide menu is drawn as a plain button in a rounded box that fits its two-line label.  (The
     /// standard macOS menu bezel is one control high, so the name and channel count spilled out of it.)
-    func nowWatchingMenuStyle() -> some View {
+    func guideBundleMenuStyle() -> some View {
 #if os(macOS)
         menuStyle(.button)
             .buttonStyle(.plain)
@@ -229,7 +229,7 @@ struct BundleListSection: View {
                 NavigationLink(value: SettingsDestination.bundleDetail(bundleId: bundle.id)) {
                     SettingsRowLabel(bundle.name,
                                      systemImage: SettingsSection.bundles.systemImage,
-                                     badge: bundle.id == appState.selectedChannelBundleId ? "WATCHING" : nil,
+                                     badge: bundle.id == appState.selectedChannelBundleId ? "SELECTED" : nil,
                                      subtitle: summary(for: bundle))
                 }
             }
@@ -389,8 +389,6 @@ struct InternetTVSettingsContent: View {
 /// The HDHomeRun tuners, each opening its details, and a button to scan the network for more.
 struct TunerRows: View {
 
-    @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
-
     @Query(sort: \ChannelProvider.name)
     private var channelProviders: [ChannelProvider]
 
@@ -407,22 +405,7 @@ struct TunerRows: View {
             NavigationLink {
                 TunerDetailScreen(provider: tuner)
             } label: {
-                SettingsRowLabel(tuner.displayName,
-                                 systemImage: tuner.isOffline ? "antenna.radiowaves.left.and.right.slash" : "antenna.radiowaves.left.and.right",
-                                 tint: tuner.isOffline ? .offline : .online) {
-                    HStack(spacing: 8) {
-                        if not(tuner.isOffline) {
-                            Text("\(swiftDataController.channelCountFor(providerId: tuner.id)) channels")
-                            Text("·")
-                        }
-                        TunerStatusText(isOffline: tuner.isOffline)
-                        // Turned off by the user (or 'Not Now' on the new tuner prompt).
-                        if not(tuner.isEnabled) {
-                            Text("·")
-                            Text("Turned Off")
-                        }
-                    }
-                }
+                TunerRowLabel(provider: tuner)
             }
             .settingsLinkRow()
         }

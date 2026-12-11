@@ -105,7 +105,7 @@ private struct MacSettingsView: View {
 
     private var sidebar: some View {
         List(selection: $selection) {
-            NowWatchingSection()
+            GuideBundleSection()
 
             Section("Bundles") {
                 ForEach(channelBundles) { bundle in
@@ -121,11 +121,10 @@ private struct MacSettingsView: View {
                     .tag(MacSettingsItem.internetTV)
                 ForEach(tuners) { tuner in
                     HStack {
-                        Label(tuner.displayName,
-                              systemImage: tuner.isOffline ? "antenna.radiowaves.left.and.right.slash" : SettingsSection.tuners.systemImage)
+                        Label(tuner.displayName, systemImage: tuner.tunerStatusSystemImage)
                         Spacer()
                         Circle()
-                            .fill((tuner.isOffline ? SettingsTint.offline : .online).color(isFocused: false))
+                            .fill(tuner.tunerStatusTint.color(isFocused: false))
                             .frame(width: 8, height: 8)
                     }
                     .tag(MacSettingsItem.tuner(tuner.id))
@@ -296,7 +295,7 @@ private struct SettingsSplitView: View {
         switch selectedSection {
             case .bundles:
                 List {
-                    NowWatchingSection()
+                    GuideBundleSection()
                     BundleListSection(navigationPath: $navigationPath)
                 }
             case .internetTV:
