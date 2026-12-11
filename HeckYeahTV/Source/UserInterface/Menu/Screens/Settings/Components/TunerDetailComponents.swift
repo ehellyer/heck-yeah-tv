@@ -21,12 +21,11 @@ struct TunerSummaryView: View {
 
     var body: some View {
         let device = provider.homeRunDevice
-        let tint: SettingsTint = provider.isOffline ? .offline : .online
 
         VStack(spacing: 16) {
-            Image(systemName: provider.isOffline ? "antenna.radiowaves.left.and.right.slash" : "antenna.radiowaves.left.and.right")
+            Image(systemName: provider.tunerStatusSystemImage)
                 .font(.system(size: 80))
-                .foregroundStyle(tint.color(isFocused: false))
+                .foregroundStyle(provider.tunerStatusTint.color(isFocused: false))
                 .frame(width: 200, height: 200)
                 .background(RoundedRectangle(cornerRadius: 40).fill(.white.opacity(0.08)))
 
@@ -36,7 +35,7 @@ struct TunerSummaryView: View {
                 .multilineTextAlignment(.center)
 
             HStack(spacing: 8) {
-                TunerStatusText(isOffline: provider.isOffline)
+                TunerStatusText(provider: provider)
                 if not(provider.isEnabled) {
                     Text("·")
                     Text("Turned Off")
@@ -71,15 +70,15 @@ struct TunerStatusHeader: View {
     var body: some View {
         let device = provider.homeRunDevice
         HStack(spacing: 16) {
-            Image(systemName: provider.isOffline ? "antenna.radiowaves.left.and.right.slash" : "antenna.radiowaves.left.and.right")
+            Image(systemName: provider.tunerStatusSystemImage)
                 .font(.largeTitle)
-                .foregroundStyle((provider.isOffline ? SettingsTint.offline : .online).color(isFocused: false))
+                .foregroundStyle(provider.tunerStatusTint.color(isFocused: false))
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(provider.displayName)
                     .font(.headline)
                 HStack(spacing: 6) {
-                    TunerStatusText(isOffline: provider.isOffline)
+                    TunerStatusText(provider: provider)
                     if let model = device?.modelNumber, not(model.isEmpty) {
                         Text("· \(model)")
                             .foregroundStyle(.secondary)

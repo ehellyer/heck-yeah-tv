@@ -54,7 +54,7 @@ struct BundleSummaryView: View {
     @Query private var providerAssociations: [ChannelBundleProvider]
 
     var body: some View {
-        let isWatching = bundle.id == appState.selectedChannelBundleId
+        let isInGuide = bundle.id == appState.selectedChannelBundleId
         let internet = bundle.visibleChannelCount(providerType: .iptv)
         let antenna = bundle.visibleChannelCount(providerType: .hdHomeRun)
 
@@ -70,8 +70,8 @@ struct BundleSummaryView: View {
                 .bold()
                 .multilineTextAlignment(.center)
 
-            Text(isWatching ? "Watching · \(bundle.bundleChannelCount) channels" : "\(bundle.bundleChannelCount) channels")
-                .foregroundStyle(isWatching ? SettingsTint.online.color(isFocused: false) : .secondary)
+            Text(isInGuide ? "In Guide · \(bundle.bundleChannelCount) channels" : "\(bundle.bundleChannelCount) channels")
+                .foregroundStyle(isInGuide ? SettingsTint.online.color(isFocused: false) : .secondary)
 
             VStack(spacing: 4) {
                 if internet > 0 { Text("\(internet) Internet TV channels") }
@@ -86,7 +86,7 @@ struct BundleSummaryView: View {
 
 // MARK: - Bundle name
 
-/// The bundle's name, edited in place.  (Switching bundles is in Now Watching, so there's no Watch This Bundle here.)
+/// The bundle's name, edited in place.  (Switching bundles is in Showing in Guide, so there's no Show This Bundle here.)
 struct BundleNameSection: View {
 
     @Bindable var bundle: ChannelBundle
@@ -161,8 +161,9 @@ struct BundleSourcesSection: View {
     @Query(sort: \ChannelProvider.name)
     private var channelProviders: [ChannelProvider]
 
-    // Read so the switches refresh when a link changes.
+    // Read so the switches refresh when a link changes, and the chosen count when channels are chosen.
     @Query private var providerAssociations: [ChannelBundleProvider]
+    @Query private var bundleEntries: [BundleEntry]
 
     /// Tuners first, then Internet TV.  Turned-off sources aren't offered.
     private var sources: [ChannelProvider] {
@@ -182,23 +183,20 @@ struct BundleSourcesSection: View {
                     get: { bundle.isAssociated(with: provider) },
                     set: { setSource(provider, isIncluded: $0) }
                 )) {
-                    SettingsRowLabel(provider.providerType == .iptv ? SettingsSection.internetTV.title : provider.displayName,
-                                     systemImage: provider.providerType == .iptv ? SettingsSection.internetTV.systemImage : SettingsSection.tuners.systemImage,
-                                     tint: provider.providerType == .iptv ? .accent : .online,
-                                     subtitle: subtitle(for: provider))
+                    switch provider.providerType {
+                        case .hdHomeRun:
+                            TunerRowLabel(provider: provider, detail: "Whole lineup")
+                        case .iptv:
+                            SettingsRowLabel(SettingsSection.internetTV.title,
+                                             systemImage: SettingsSection.internetTV.systemImage,
+                                             subtitle: "Channels you choose · \(swiftDataController.channelCountFor(bundleId: bundle.id)) chosen")
+                    }
                 }
             }
         } header: {
             Text("Sources")
         } footer: {
-            Text("Turned-off tuners and Internet TV aren't listed. Turn them on in Settings.")
-        }
-    }
-
-    private func subtitle(for provider: ChannelProvider) -> String {
-        switch provider.providerType {
-            case .hdHomeRun: return "Whole lineup · \(swiftDataController.channelCountFor(providerId: provider.id)) channels"
-            case .iptv: return "Channels you choose"
+            Text("Turned-off sources aren't listed above. Turn them on in Settings.")
         }
     }
 
@@ -290,15 +288,15 @@ struct DeleteBundleSection: View {
 
     private func deleteBundle() {
         analytics.log(.bundleDeleted(bundleName: bundle.name, channelCount: bundle.bundleChannelCount))
-        let wasWatching = bundle.id == appState.selectedChannelBundleId
+        let wasInGuide = bundle.id == appState.selectedChannelBundleId
 
         // Leave first, so the departing screens don't read a bundle that's already gone.
         navigationPath.removeAll()
         swiftDataController.viewContext.delete(bundle)
         try? swiftDataController.viewContext.saveChangesIfNeeded()
 
-        // Watching the deleted bundle?  Switch to the first one left.
-        if wasWatching, let first = swiftDataController.channelBundles().first {
+        // Deleted the bundle showing in the guide?  Switch to the first one left.
+        if wasInGuide, let first = swiftDataController.channelBundles().first {
             appState.selectedChannelBundleId = first.id
         }
     }

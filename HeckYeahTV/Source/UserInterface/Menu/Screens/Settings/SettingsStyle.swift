@@ -352,15 +352,69 @@ extension SettingsRowLabel where Subtitle == Text {
 
 // MARK: - Tuner status
 
+/// How a tuner's state looks, in one place.  Every view showing a tuner uses these, so wherever it's shown it tells the truth.
+extension ChannelProvider {
+
+    /// The antenna, slashed while the tuner is offline.
+    var tunerStatusSystemImage: String {
+        isOffline ? "antenna.radiowaves.left.and.right.slash" : "antenna.radiowaves.left.and.right"
+    }
+
+    /// Green while online, red while offline.
+    var tunerStatusTint: SettingsTint {
+        isOffline ? .offline : .online
+    }
+
+    /// "Online" or "Offline".
+    var tunerStatusTitle: String {
+        isOffline ? "Offline" : "Online"
+    }
+}
+
 /// "Online" in green or "Offline" in red, darker on a focused tvOS row.
 struct TunerStatusText: View {
 
-    let isOffline: Bool
+    let provider: ChannelProvider
 
     @Environment(\.isFocused) private var isFocused
 
     var body: some View {
-        Text(isOffline ? "Offline" : "Online")
-            .foregroundStyle((isOffline ? SettingsTint.offline : .online).color(isFocused: isFocused))
+        Text(provider.tunerStatusTitle)
+            .foregroundStyle(provider.tunerStatusTint.color(isFocused: isFocused))
+    }
+}
+
+/// A tuner as a Settings row: status icon, name, and underneath, the channel count, Online/Offline, and Turned Off when it is.
+///
+/// The channel count is left out while offline, since an offline tuner's channels are out of the catalog.
+struct TunerRowLabel: View {
+
+    let provider: ChannelProvider
+    /// Goes before everything else in the subtitle, e.g. "Whole lineup".
+    var detail: String? = nil
+
+    @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
+
+    var body: some View {
+        SettingsRowLabel(provider.displayName,
+                         systemImage: provider.tunerStatusSystemImage,
+                         tint: provider.tunerStatusTint) {
+            HStack(spacing: 8) {
+                if let detail {
+                    Text(detail)
+                    Text("·")
+                }
+                if not(provider.isOffline) {
+                    Text("\(swiftDataController.channelCountFor(providerId: provider.id)) channels")
+                    Text("·")
+                }
+                TunerStatusText(provider: provider)
+                // Turned off by the user (or 'Not Now' on the new tuner prompt).
+                if not(provider.isEnabled) {
+                    Text("·")
+                    Text("Turned Off")
+                }
+            }
+        }
     }
 }
