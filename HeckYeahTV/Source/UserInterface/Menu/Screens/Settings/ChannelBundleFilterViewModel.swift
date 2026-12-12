@@ -42,13 +42,7 @@ final class ChannelBundleFilterViewModel {
     }
     
     // MARK: - Methods
-    
-    func resetToDefaults() {
-        searchTerm = ""
-        selectedCategory = nil
-        selectedCountry = Self.deviceCountry
-    }
-    
+
     /// Returns the trimmed search term, or nil if empty
     var trimmedSearchTerm: String? {
         let trimmed = searchTerm.trimmingCharacters(in: .whitespacesAndNewlines)
