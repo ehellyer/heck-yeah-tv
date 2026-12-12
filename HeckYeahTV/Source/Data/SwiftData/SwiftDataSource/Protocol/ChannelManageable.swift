@@ -60,7 +60,7 @@ protocol ChannelManageable {
     /// For the IPTV provider this is the Use Internet TV switch: the channels stay in the store, just hidden.
     func toggleProviderChannelLineupInclusion(provider: ChannelProvider)
     
-    /// Returns all available countries. For when you want to pretend you're watching TV in Iceland.
+    /// Returns the countries that have at least one Internet TV channel, sorted by name. For when you want to pretend you're watching TV in Iceland.
     func countries() -> [Country]
     
     /// Fetches all program categories. Sports, news, reality TV, and that weird subcategory for cooking shows about desserts.

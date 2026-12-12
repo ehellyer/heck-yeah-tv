@@ -173,8 +173,15 @@ class BaseSwiftDataController: SwiftDataProvider {
     
     func countries() -> [Country] {
         do {
+            // Only countries with at least one Internet TV channel.  The iptv-org list has every country, many with no channels.
+            let iptvProviderIds = try ChannelProvider.providerIds(of: .iptv, in: viewContext)
+            var channelDescriptor = ChannelPredicate(providerIds: iptvProviderIds).fetchDescriptor()
+            channelDescriptor.propertiesToFetch = [\.country]
+            let codes: Set<CountryCodeId> = Set(try viewContext.fetch(channelDescriptor).compactMap(\.country))
+            let codeList = Array(codes)
+
             let sort = [SortDescriptor<Country>(\.name, order: .forward)]
-            let fetchDescriptor = FetchDescriptor<Country>(sortBy: sort)
+            let fetchDescriptor = FetchDescriptor<Country>(predicate: #Predicate { codeList.contains($0.code) }, sortBy: sort)
             let models = try viewContext.fetch(fetchDescriptor)
             return models
         } catch {
