@@ -11,7 +11,7 @@ Project status: Under active development. Core features implemented, additional 
 - Aggregate IPTV internet streams and HDHomeRun OTA channels into one guide
 - Provide fast channel surfing with Favorites and Recents
 - Offer a clean, SwiftUI-first codebase that's easy to extend
-- Support multiple channel bundles for different viewing preferences
+- Support multiple channel bundles for different viewing preferences, each with its own favorite channels
 
 ---
 
@@ -21,7 +21,7 @@ Project status: Under active development. Core features implemented, additional 
 
 **Channel Management**
 - Channel bundles system for organizing channels into custom groups
-- IPTV channel catalog with 8,000+ free internet streams
+- IPTV channel catalog with 10,000+ free internet channels from 180+ countries
 - HDHomeRun network tuner discovery and integration
 - Over-the-air (OTA) channel lineup from discovered tuners
 - Manual refresh for IPTV channels and HDHomeRun devices
@@ -50,7 +50,7 @@ Project status: Under active development. Core features implemented, additional 
 - Graceful error handling with retry capability
 
 **User Interface**
-- SwiftUI-first design across all platforms
+- SwiftUI-first design across all platforms (the tvOS guide is UIKit for focus control and performance with large channel lists)
 - Guide view with lazy loading for performance
 - Channel selection with visual feedback
 - Player overlay with transport controls (tvOS)
@@ -71,7 +71,8 @@ Project status: Under active development. Core features implemented, additional 
 - Automatic migration system for schema updates (see [Docs/SwiftDataSchema.md](Docs/SwiftDataSchema.md))
 
 **Analytics & Monitoring**
-- Firebase Analytics integration (toggleable)
+- Firebase Analytics integration (collection can be toggled via `AnalyticsService`)
+- Firebase Crashlytics crash reporting
 - Comprehensive event tracking:
   - Screen views (Guide, Settings, Recents, Player)
   - Channel viewing with source tracking
@@ -80,7 +81,7 @@ Project status: Under active development. Core features implemented, additional 
   - IPTV/HomeRun refresh events
   - Subtitle and audio track changes
   - Channel add/remove from bundles
-- Mock analytics implementation for testing
+- Mock analytics implementation for previews and tests
 - Type-safe event system
 
 **Architecture & Code Quality**
@@ -158,7 +159,7 @@ Present main UI
 **Analytics**
 - Protocol-based analytics abstraction
 - Production analytics with Firebase
-- Testing implementation with thread-safe event storage
+- Mock implementation with thread-safe event storage for previews and tests
 - Strongly-typed event system
 - Automatic screen tracking
 
@@ -171,9 +172,9 @@ Present main UI
 - **Persistence**: SwiftData with custom migration
 - **Playback**: AVPlayer for IPTV (HLS), libVLC 4 via the SwiftVLC package for HDHomeRun and as the IPTV fallback
 - **Concurrency**: Swift structured concurrency (async/await, Task, actors)
-- **Networking**: Hellfire package
-- **Analytics**: Firebase Analytics (optional)
-- **Utilities**: Hellfire package (JSONSerializable)
+- **Networking**: Hellfire package (`NetworkRequest`)
+- **Analytics & Crash Reporting**: Firebase Analytics and Crashlytics
+- **Utilities**: Hellfire package (`JSONSerializable`)
 - **Dependency Management**: Swift Package Manager
 
 Note: libVLC provides excellent compatibility with diverse HLS/TS streams commonly used by IPTV sources.
@@ -187,9 +188,10 @@ Note: libVLC provides excellent compatibility with diverse HLS/TS streams common
   - iOS 26+
   - tvOS 26+
   - macOS 26+
-- **Dependencies**:
-  - SwiftVLC (Swift package, libVLC 4)
-  - Firebase Analytics SDK (optional)
+- **Dependencies** (all via Swift Package Manager):
+  - [Hellfire](https://github.com/ehellyer/Hellfire) 5.x — networking (`NetworkRequest`) and `JSONSerializable` coding
+  - [SwiftVLC](https://github.com/harflabs/SwiftVLC) 1.x — libVLC 4 playback engine
+  - [Firebase iOS SDK](https://github.com/firebase/firebase-ios-sdk) 12.x — Analytics and Crashlytics
 
 ---
 
@@ -211,16 +213,13 @@ Note: libVLC provides excellent compatibility with diverse HLS/TS streams common
    - Select target device/simulator
    - Build and run (⌘R)
 
-### Optional: Firebase Analytics Setup
+### Firebase Configuration
 
-To enable analytics:
-1. Add `GoogleService-Info.plist` to the project
-2. Initialize Firebase in `Heck_Yeah_TVApp.swift`
-3. Analytics will automatically start tracking events
-
-To disable analytics:
-- The app uses `MockAnalyticsService` by default in debug mode
-- No Firebase setup required for development
+Firebase is required at launch:
+- `AppDelegate` (in `LegacyAppDelegate.swift`) loads `GoogleService-Info.plist` from the app bundle and calls `FirebaseApp.configure(options:)`
+- The plist lives at `HeckYeahTV/SupportingFiles/plist/Firebase/GoogleService-Info.plist`; the app stops with a fatal error if it is missing
+- The injected analytics service is `FirebaseAnalyticsService` in all builds (with debug logging of events in DEBUG)
+- SwiftUI previews inject `MockAnalyticsService` so preview interactions never reach Firebase
 
 ---
 
@@ -228,7 +227,7 @@ To disable analytics:
 
 **IPTV Streams**
 - Source: iptv-org community catalog
-- ~8,000+ free internet streams worldwide
+- 10,000+ free internet channels from 180+ countries
 - Metadata includes country, category, language, quality indicators
 - Automatic filtering of DRM-protected and invalid streams
 
@@ -252,40 +251,52 @@ This app aggregates publicly accessible streams. Availability, stability, and ri
 ## Project Structure
 
 ```
-Docs/                                       # Design docs (media playback, SwiftData schema)
+Docs/                                       # Design docs (media playback, SwiftData schema/ERD),
+                                            #   acknowledgements, privacy policy
+build_scripts/                              # App Store Connect deploy script
+HeckYeahTVTests/                            # Unit tests
+HeckYeahTVUITests/                          # UI tests
 HeckYeahTV/
 ├── Source/
 │   ├── App/
 │   │   ├── Heck_Yeah_TVApp.swift          # App entry point
-│   │   └── LegacyAppDelegate.swift         # AppKit/UIKit delegate
+│   │   └── LegacyAppDelegate.swift         # AppKit/UIKit delegate (Firebase setup)
 │   ├── Common/
 │   │   ├── Analytics/                      # Analytics system
 │   │   ├── DependencyInjection/           # DI framework
 │   │   ├── Extensions/                     # Swift extensions
 │   │   ├── Logging/                        # Debug logging
-│   │   └── Utilities/                      # App-wide utilities
+│   │   ├── PlatformRepresentable/         # UIKit/AppKit representable helpers
+│   │   ├── Utilities/                      # App-wide utilities
+│   │   └── Views/                          # Shared views (toast)
 │   ├── Data/
 │   │   ├── Adapters/                       # Data transformation
+│   │   ├── DataControllers/               # Attachment (image) controller
 │   │   ├── DataTransferModels/            # API models
-│   │   ├── ImportServices/                # Channel import pipeline
+│   │   ├── ImportServices/                # IPTV, HDHomeRun, and EPG import pipeline
+│   │   ├── LocalNetworkAuthorization/     # Local network permission check
 │   │   ├── SharedAppState/                # Observable app state
 │   │   └── SwiftData/                     # Persistence layer
 │   └── UserInterface/
 │       ├── DebugViews/                    # Developer diagnostics views
-│       ├── MediaPlayerView/               # Unified AVPlayer/VLC player, watchdogs
+│       ├── MediaPlayerView/               # Unified AVPlayer/VLC player
+│       │   ├── AVPlayer/                  # AVPlayer view
+│       │   ├── Diagnostics/               # Watchdog, debug panel, unplayable overlay
 │       │   └── VLCPlayer/                 # SwiftVLC (libVLC 4) player
 │       ├── Menu/
+│       │   ├── Container/                 # Menu tab view / custom tvOS sidebar
 │       │   └── Screens/
-│       │       ├── Guide/                 # Channel guide
+│       │       ├── Guide/                 # Channel guide (SwiftUI; UIKit on tvOS)
 │       │       ├── Recents/               # Recently viewed
 │       │       ├── Settings/              # App settings
 │       │       └── PlayerOverlay/         # Playback controls
 │       ├── Root/                          # Root navigation
 │       └── SplashScreen/                  # Launch / first-run splash
 └── SupportingFiles/
-    ├── *.xcassets                         # App icons, images, colors
-    ├── Mocking/                           # Test data & mocks
-    └── NewInstallData/                    # Default channels for fresh installs
+    ├── *.xcassets                         # App icons, images, colors, flags
+    ├── Mocking/                           # Preview/test data & mocks
+    ├── NewInstallData/                    # Default channels for fresh installs
+    └── plist/                             # Per-platform Info.plists, Firebase config
 ```
 
 ---
@@ -352,7 +363,7 @@ HeckYeahTV/
 
 **Testing**
 - Write unit tests for business logic
-- Use `MockAnalyticsService` for analytics testing
+- Use `MockAnalyticsService` for analytics testing and in previews (`InjectedValues[\.analytics] = MockAnalyticsService()`)
 - Test error conditions and edge cases
 - Use preview providers for UI development
 
@@ -379,6 +390,8 @@ The app tracks the following user interactions:
 **Bundle Management**
 - Bundle created/deleted/switched
 - Channel added to/removed from bundle
+- Channels bulk added/removed
+- Bundle source (provider) toggled
 
 **Filtering**
 - Favorites filter toggled
@@ -386,14 +399,20 @@ The app tracks the following user interactions:
 - Category filter applied
 
 **Playback**
+- Playback started/stopped/error
 - Subtitles enabled/disabled/changed
 - Audio track changed
 
-**Device Management**
+**Device & Source Management**
+- Tuner discovered, connection failed, enabled/disabled
 - IPTV refresh (with success/failure)
 - HomeRun refresh (with device count and success/failure)
+- Internet TV toggled
 
-All events are strongly-typed and can be disabled via analytics configuration.
+**Support**
+- Support contacted
+
+All events are strongly typed (`AnalyticsEvent`), and collection can be disabled via `AnalyticsService.setAnalyticsEnabled(_:)`.
 
 ---
 
@@ -423,11 +442,12 @@ This app does not collect personal information. Network requests are made direct
 - Stream providers for IPTV content
 - HDHomeRun devices on your local network
 - iptv-org for channel metadata
-- Firebase Analytics (if enabled) for anonymous usage metrics
+- Firebase Analytics for anonymous usage metrics
+- Firebase Crashlytics for crash reports
 
 The app requires Local Network access permission to discover HDHomeRun tuners.
 
-See third-party providers for their own privacy policies.
+See [Docs/PrivacyPolicy2026.md](Docs/PrivacyPolicy2026.md) for the full privacy policy, and third-party providers for their own privacy policies.
 
 ---
 
@@ -441,10 +461,13 @@ TBD
 
 - The iptv-org community for openly cataloging free IPTV streams
 - Silicondust HDHomeRun for making OTA access via network tuners possible
-- VideoLAN / libVLC for a robust cross-platform media engine
-- Firebase for analytics infrastructure
+- VideoLAN / libVLC for a robust cross-platform media engine, and SwiftVLC for its Swift bindings
+- Hellfire (Hellyer Multimedia) for networking and JSON coding
+- Firebase for analytics and crash reporting infrastructure
 - Apple for SwiftUI, SwiftData, and excellent developer tools
 - The Swift community for language evolution and best practices
+
+Full third-party acknowledgements are in [Docs/Acknowledgements.md](Docs/Acknowledgements.md).
 
 ---
 
@@ -454,4 +477,4 @@ For issues, questions, or feature requests, please file an issue on the project 
 
 ---
 
-**Last Updated**: November 2026
+**Last Updated**: December 2026
