@@ -12,28 +12,76 @@ struct ProgramDetailView: View {
     
     @State var channelProgram: ChannelProgram
     
+#if os(iOS)
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+#endif
+    
     var body: some View {
         ScrollView {
-            Group {
+            if isWidthCompact {
+                // iPhone portrait: too narrow for side by side, so the image goes above the text.
+                VStack(alignment: .leading, spacing: 10) {
+                    programImage
+                        .layoutPriority(0)
+                    
+                    ProgramDetailText(channelProgram: channelProgram)
+                        .layoutPriority(1)
+                        .frame(maxWidth: .infinity)
+                }
+            } else {
                 HStack(alignment: .top, spacing: 10) {
                     ProgramDetailText(channelProgram: channelProgram)
                         .layoutPriority(1)
                         .frame(maxWidth: .infinity)
                     
-                    if let url = channelProgram.programImageURL {
-                        LoadImageAsync(url: url)
-                            .layoutPriority(0)
-                            .frame(maxWidth: .infinity)
-                            .tint(.guideForegroundNoFocus)
-                            .foregroundColor(.guideForegroundNoFocus)
-                            .cornerRadius(15)
-                    }
+                    programImage
+                        .layoutPriority(0)
                 }
             }
         }
     }
+    
+    private var isWidthCompact: Bool {
+#if os(iOS)
+        return horizontalSizeClass == .compact
+#else
+        return false
+#endif
+    }
+    
+    @ViewBuilder
+    private var programImage: some View {
+        if let url = channelProgram.programImageURL {
+            LoadImageAsync(url: url)
+                .frame(maxWidth: .infinity)
+                .tint(.guideForegroundNoFocus)
+                .foregroundColor(.guideForegroundNoFocus)
+                .cornerRadius(15)
+        }
+    }
 }
 
+
+#Preview("Portrait", traits: .portrait) {
+    // Override the injected AppStateProvider
+    @Previewable @State var appState: AppStateProvider = MockSharedAppState()
+    
+    InjectedValues[\.sharedAppState] = appState
+    InjectedValues[\.analytics] = MockAnalyticsService()
+    InjectedValues[\.swiftDataController] = MockSwiftDataController()
+    
+    let swiftDataController = InjectedValues[\.swiftDataController]
+    let channelId = "4cda32dfb986150902c1017db8da2acdfbfbf5f114d6cd4f5cc899102799d6de"
+    let channelPrograms = swiftDataController.channelPrograms(for: channelId)
+    
+    //appState.selectedBundleChannel = channelId
+    return TVPreviewView() {
+        
+        VStack {
+            ProgramDetailView(channelProgram: channelPrograms[10])
+        }
+    }
+}
 
 #Preview("Landscape Left", traits: .landscapeLeft) {
     // Override the injected AppStateProvider
@@ -44,15 +92,14 @@ struct ProgramDetailView: View {
     InjectedValues[\.swiftDataController] = MockSwiftDataController()
     
     let swiftDataController = InjectedValues[\.swiftDataController]
-    let channelId = "7a9b1eebc340e54fd8e0383b3952863ba491fcb655c7bbdefa6ab2afd2e57dfd"
+    let channelId = "4cda32dfb986150902c1017db8da2acdfbfbf5f114d6cd4f5cc899102799d6de"
     let channelPrograms = swiftDataController.channelPrograms(for: channelId)
     
     //appState.selectedBundleChannel = channelId
     return TVPreviewView() {
         
         VStack {
-//            ProgramDetailView(channelProgram: channelPrograms[0])
-            ProgramDetailView(channelProgram: channelPrograms[0])
+            ProgramDetailView(channelProgram: channelPrograms[10])
         }
     }
 }

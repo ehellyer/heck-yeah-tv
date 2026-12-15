@@ -28,6 +28,9 @@ xcuserdata/
 *.dSYM.zip
 *.dSYM
 
+## Folder to keep my dirty laundry in.
+git_ignore/
+
 # CocoaPods
 #
 # We recommend against adding the Pods directory to your .gitignore. However

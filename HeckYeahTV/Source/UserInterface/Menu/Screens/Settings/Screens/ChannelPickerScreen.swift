@@ -83,8 +83,10 @@ struct ChannelPickerScreen: View {
                      ? "Filters start fresh each time. Country is required and starts at this device's region."
                      : "Showing every chosen channel, from any country or category.")
             }
+            .settingsRowBackground()
 
             ChannelPickerSection(model: model)
+                .settingsRowBackground()
         }
         .scrollContentBackground(.hidden)
         .searchable(text: $filter.searchTerm, prompt: "Search channels")

@@ -11,7 +11,9 @@ import SwiftUI
 struct MenuPickerView: View {
     
     @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
-    @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
+#if os(iOS)
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+#endif
 
     var body: some View {
         NavigationStack {
@@ -34,56 +36,43 @@ struct MenuPickerView: View {
                 .background(Color.clear)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 #if os(macOS)
-                .padding(AppStyle.macMenuPadding)
+                // The guide runs edge to edge, on its own opaque backdrop.
+                .padding(isGuide ? 0 : AppStyle.macMenuPadding)
 #endif
             }
             .navigationTitle(appState.selectedTab.title)
 #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
+            // iPhone landscape: the guide's hero band carries the Menu and Done buttons, so the navigation bar's height goes to the grid.
+            .toolbar(hidesNavigationBar ? .hidden : .automatic, for: .navigationBar)
 #endif
             .toolbar {
+#if os(iOS)
+                // iPhone and iPad: the round icon buttons the guide's hero uses, without the toolbar's own glass behind them.
                 ToolbarItem(placement: .cancellationAction) {
-                    Menu {
-                        //Menu items.
-                        Picker("", selection: $appState.selectedTab) {
-                            ForEach(AppSection.allCases) { tabSection in
-                                Text(tabSection.title).tag(tabSection)
-                            }
-                        }
-                        .pickerStyle(.inline)
-                        .labelsHidden()
-                        
-                        // Add Show Favorites for Guide selection.
-                        if appState.selectedTab == .guide {
-                            Toggle(isOn:
-                                    Binding(
-                                        get: { swiftDataController.showFavoritesOnly },
-                                        set: {
-                                            swiftDataController.showFavoritesOnly = $0
-                                        })
-                            ) {
-                                Label("Favorites Only", systemImage: "star.fill")
-                                    .tint(Color.yellow)
-                                    .labelStyle(.titleAndIcon)
-                            }
-                        }
-                    } label: {
-                        Label("Menu", systemImage: "slider.horizontal.3")
+                    AppSectionMenu {
+                        GuideCircleIcon(systemName: "slider.horizontal.3")
                     }
-                    .labelStyle(.titleAndIcon)
-                    .buttonStyle(.automatic)
-                    .tint(.white)
                 }
-                
+                .sharedBackgroundVisibility(.hidden)
+#else
+                ToolbarItem(placement: .cancellationAction) {
+                    AppSectionMenu()
+                }
+#endif
+
+#if os(iOS)
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
-                        withAnimation {
-                            appState.showAppMenu = false
-                        }
+                    AppMenuDoneButton {
+                        GuideCircleIcon(systemName: "xmark")
                     }
-                    .buttonStyle(.automatic)
-                    .tint(.white)
                 }
+                .sharedBackgroundVisibility(.hidden)
+#else
+                ToolbarItem(placement: .confirmationAction) {
+                    AppMenuDoneButton()
+                }
+#endif
             }
         }
 #if !os(macOS)
@@ -92,6 +81,16 @@ struct MenuPickerView: View {
         .background(.clear)
         .scrollContentBackground(.hidden)
     }
+    
+    private var isGuide: Bool {
+        return appState.selectedTab == .guide
+    }
+    
+#if os(iOS)
+    private var hidesNavigationBar: Bool {
+        return isGuide && verticalSizeClass == .compact
+    }
+#endif
 }
 
 #Preview {

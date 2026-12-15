@@ -186,7 +186,10 @@ protocol ChannelManageable {
     /// four hours ago? Then it's time to let it go."
     ///
     /// Doesn't throw. Errors are logged, not shared. Skipped in SwiftUI previews, where the leftovers are just for show.
-    func deletePastChannelPrograms()
+    ///
+    /// - Parameter cutoff: Programs whose end time is before this are deleted.  The guide passes its time ruler's left
+    ///   edge (`ProgramRequestWindow.guideStart(now:)`), so programs still shown at the leading edge are kept.
+    func deletePastChannelPrograms(endingBefore cutoff: Date)
     
     /// Adds a channel to the recently viewed list with the current timestamp.
     ///

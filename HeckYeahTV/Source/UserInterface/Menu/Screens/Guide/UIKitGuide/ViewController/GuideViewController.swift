@@ -38,7 +38,7 @@ class GuideViewController: UIViewController {
         setupSwiftDataObservation()
         updateShowNoChannels()
         updateShowNoFavoriteChannels()
-        swiftDataController.deletePastChannelPrograms()
+        swiftDataController.deletePastChannelPrograms(endingBefore: .now)
     }
     
     override func viewDidAppear(_ animated: Bool) {

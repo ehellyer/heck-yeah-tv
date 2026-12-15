@@ -218,3 +218,41 @@ struct AppStyle {
         }()
     }
 }
+
+/// The app's dark navy palette, from the guide redesign mock-ups.  The guide and Settings use it on every platform.
+enum GuideColors {
+    static let surface = Color(guideHex: 0x0B1120)
+    static let ruler = Color(guideHex: 0x0C1322)
+    static let channelCell = Color(guideHex: 0x121B2F)
+    static let channelCellPlaying = Color(guideHex: 0x183A66)
+    static let playingRow = Color(guideHex: 0x132B4D)
+    static let block = Color(guideHex: 0x1A2440)
+    static let blockStroke = Color(guideHex: 0x24314F)
+    static let blockNow = Color(guideHex: 0x1D3B66)
+    static let blockHover = Color(guideHex: 0x26365A)
+    static let blockHoverStroke = Color(guideHex: 0x60A5FA)
+    static let noGuideBlock = Color(guideHex: 0x141D33)
+    static let badge = Color(guideHex: 0x24314F)
+    /// Progress bars, the outline of the block the hero band shows, and the tint (icons, switches, links) in Settings.
+    static let accent = Color(guideHex: 0x38BDF8)
+    /// The now line and time pill, and delete and offline in Settings.
+    static let nowLine = Color(guideHex: 0xF43F5E)
+    static let star = Color(guideHex: 0xFACC15)
+    static let text = Color(guideHex: 0xF1F5F9)
+    static let secondaryText = Color(guideHex: 0x94A3B8)
+
+    /// Jump to Now and other ruler buttons: neutral, so they don't read as the red time pill.
+    static let rulerButton = Color.white.opacity(0.14)
+
+    /// The hero band's round icon buttons (favorite, menu, close).
+    static let heroButton = Color(guideHex: 0x1E293B)
+    static let heroButtonStroke = Color(guideHex: 0x334155)
+}
+
+private extension Color {
+    init(guideHex hex: UInt32) {
+        self.init(red: Double((hex >> 16) & 0xFF) / 255,
+                  green: Double((hex >> 8) & 0xFF) / 255,
+                  blue: Double(hex & 0xFF) / 255)
+    }
+}

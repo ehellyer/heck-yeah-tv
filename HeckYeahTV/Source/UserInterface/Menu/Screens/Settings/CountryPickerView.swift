@@ -31,7 +31,7 @@ struct CountryPickerView: View {
                                 Spacer()
                                 if selectedCountry == country.code {
                                     Image(systemName: "checkmark")
-                                        .foregroundStyle(.blue)
+                                        .foregroundStyle(GuideColors.accent)
                                 }
                             }
                             .foregroundStyle(.primary)
@@ -46,6 +46,7 @@ struct CountryPickerView: View {
                 } footer: {
                     Text("Choose a country to filter available channels.")
                 }
+                .settingsRowBackground()
             }
             .settingsFocusRoom()
             .onAppear {
