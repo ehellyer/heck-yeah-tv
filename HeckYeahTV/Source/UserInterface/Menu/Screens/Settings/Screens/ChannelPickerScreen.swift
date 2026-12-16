@@ -88,7 +88,7 @@ struct ChannelPickerScreen: View {
             ChannelPickerSection(model: model)
                 .settingsRowBackground()
         }
-        .scrollContentBackground(.hidden)
+        .settingsScreenBackground()
         .searchable(text: $filter.searchTerm, prompt: "Search channels")
         .onSubmit(of: .search, model.reload)
         .onChange(of: filter.searchTerm) { _, newValue in

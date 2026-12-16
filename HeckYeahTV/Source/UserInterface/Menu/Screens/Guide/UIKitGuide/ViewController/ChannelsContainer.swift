@@ -23,6 +23,9 @@ struct ChannelsContainer: View {
                 isGuideFocused = true
             }
             .background(Color.clear)
+            // The grid scrolls out to the screen's right and bottom edges.  The guide keeps the hero and focused items
+            // inside the safe area itself (GuideViewController.overscanInsets).
+            .ignoresSafeArea(edges: [.trailing, .bottom])
             // The tvOS guide is UIKit, so the screen view is logged here, on its SwiftUI host.
             .trackScreen(.guide)
     }

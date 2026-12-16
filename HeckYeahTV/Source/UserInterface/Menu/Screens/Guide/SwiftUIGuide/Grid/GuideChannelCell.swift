@@ -29,7 +29,7 @@ struct GuideChannelCell: View {
             if metrics.isCompactColumn {
                 VStack(spacing: 2) {
                     logo
-                    Text(number ?? "IPTV")
+                    Text(GuidePresentation.compactChannelCellTitle(channel))
                         .font(.system(size: metrics.channelTitleSize, weight: .bold))
                         .foregroundStyle(number == nil ? GuideColors.secondaryText : GuideColors.text)
                         .lineLimit(1)
@@ -37,13 +37,13 @@ struct GuideChannelCell: View {
                 }
                 .frame(maxWidth: .infinity)
             } else {
-                HStack(spacing: metrics.rowHeight * 0.14) {
+                HStack(spacing: metrics.channelCellPadding) {
                     logo
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(number ?? channel?.title ?? " ")
+                        Text(GuidePresentation.channelCellTitle(channel))
                             .font(.system(size: metrics.channelTitleSize, weight: .bold))
                             .foregroundStyle(GuideColors.text)
-                        Text(number == nil ? "Internet TV" : (channel?.title ?? " "))
+                        Text(GuidePresentation.channelCellSubtitle(channel))
                             .font(.system(size: metrics.channelSubtitleSize))
                             .foregroundStyle(GuideColors.secondaryText)
                     }
@@ -58,7 +58,7 @@ struct GuideChannelCell: View {
                             .background(Capsule().fill(GuideColors.badge))
                     }
                 }
-                .padding(.horizontal, metrics.rowHeight * 0.14)
+                .padding(.horizontal, metrics.channelCellPadding)
             }
         }
         .overlay(alignment: .leading) {
@@ -66,16 +66,16 @@ struct GuideChannelCell: View {
             if isPlaying {
                 UnevenRoundedRectangle(topLeadingRadius: metrics.cornerRadius, bottomLeadingRadius: metrics.cornerRadius)
                     .fill(GuideColors.accent)
-                    .frame(width: 4)
+                    .frame(width: metrics.playingBarWidth)
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityText)
+        .accessibilityLabel(GuidePresentation.channelAccessibilityLabel(channel, isFavorite: isFavorite, isPlaying: isPlaying))
         .accessibilityAddTraits(.isButton)
     }
     
     private var logo: some View {
-        let size = metrics.rowHeight * (metrics.isCompactColumn ? 0.56 : 0.66)
+        let size = metrics.channelLogoSize
         return LoadImageAsync(url: channel?.logoURL,
                               defaultImage: Image(systemName: "tv"),
                               showProgressView: false)
@@ -95,16 +95,5 @@ struct GuideChannelCell: View {
                         .accessibilityHidden(true)
                 }
             }
-    }
-    
-    private var accessibilityText: String {
-        var parts: [String] = []
-        if let number = channel?.displayChannelNumber {
-            parts.append("Channel \(number)")
-        }
-        parts.append(channel?.title ?? "Channel")
-        if isFavorite { parts.append("Favorite") }
-        if isPlaying { parts.append("Now playing") }
-        return parts.joined(separator: ", ")
     }
 }

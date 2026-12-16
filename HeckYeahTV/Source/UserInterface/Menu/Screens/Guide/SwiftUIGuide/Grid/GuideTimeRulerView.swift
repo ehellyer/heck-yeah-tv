@@ -29,15 +29,16 @@ struct GuideTimeRulerView: View {
         ZStack(alignment: .topLeading) {
             ForEach(timeline.halfHourMarks(in: model.visibleRange), id: \.self) { mark in
                 let x = columnWidth + timeline.x(for: mark)
-                let isHour = Calendar.current.component(.minute, from: mark) == 0
-                let tickHeight = metrics.rulerHeight * (isHour ? 0.3 : 0.18)
+                let isHour = GuidePresentation.isHourMark(mark)
+                let tick = GuidePresentation.rulerTick(isHour: isHour)
+                let tickHeight = metrics.rulerHeight * tick.heightFraction
                 
                 Rectangle()
-                    .fill(Color.white.opacity(isHour ? 0.3 : 0.18))
+                    .fill(Color.white.opacity(tick.opacity))
                     .frame(width: 1, height: tickHeight)
                     .offset(x: x, y: metrics.rulerHeight - tickHeight)
                 
-                Text(label(for: mark, isHour: isHour))
+                Text(GuidePresentation.rulerLabel(for: mark))
                     .font(.system(size: metrics.rulerFontSize, weight: isHour ? .bold : .medium))
                     .foregroundStyle(isHour ? GuideColors.text : GuideColors.secondaryText)
                     .fixedSize()
@@ -52,7 +53,7 @@ struct GuideTimeRulerView: View {
                     .frame(width: 2, height: metrics.rulerHeight - bandHeight)
                     .offset(x: nowX - 1, y: bandHeight)
                 
-                Text(model.now.formatted(.dateTime.hour(.defaultDigits(amPM: .omitted)).minute()))
+                Text(GuidePresentation.shortTime(model.now))
                     .font(.system(size: metrics.rulerFontSize * 0.85, weight: .bold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 5)
@@ -68,12 +69,13 @@ struct GuideTimeRulerView: View {
                         let lineX = proxy.frame(in: .scrollView(axis: .horizontal)).minX + nowX
                         // The pill is wider than the line.  When the line nears the pinned corner, nudge the pill
                         // right so it stays fully inside the guide; hide it once the line itself is under the corner.
-                        let minimumCenterX = columnWidth + halfPillWidth + 2
+                        let minimumCenterX = GuidePresentation.nowPillMinimumCenterX(channelColumnWidth: columnWidth,
+                                                                                     pillWidth: halfPillWidth * 2)
                         return content
                             .offset(x: max(0, minimumCenterX - lineX))
                             .opacity(lineX < columnWidth ? 0 : 1)
                     }
-                    .accessibilityLabel("Current time \(model.now.formatted(date: .omitted, time: .shortened))")
+                    .accessibilityLabel(GuidePresentation.nowPillAccessibilityLabel(model.now))
             }
             
             corner
@@ -97,7 +99,7 @@ struct GuideTimeRulerView: View {
     private var corner: some View {
         HStack(alignment: .top, spacing: 4) {
             if not(metrics.isCompactColumn) {
-                Text(model.now.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
+                Text(GuidePresentation.rulerDateText(model.now))
                     .font(.system(size: metrics.rulerFontSize, weight: .semibold))
                     .foregroundStyle(GuideColors.secondaryText)
                     .frame(height: metrics.rulerLabelBandHeight)
@@ -108,17 +110,5 @@ struct GuideTimeRulerView: View {
         }
         .padding(.horizontal, metrics.isCompactColumn ? 4 : metrics.rulerFontSize * 0.6)
         .frame(maxWidth: .infinity, alignment: .center)
-    }
-    
-    /// "7:00 PM" on the hour, "7:30" on the half hour, and the weekday at midnight.
-    private func label(for mark: Date, isHour: Bool) -> String {
-        let calendar = Calendar.current
-        if calendar.component(.hour, from: mark) == 0, isHour {
-            return mark.formatted(.dateTime.weekday(.abbreviated).hour().minute())
-        }
-        if isHour {
-            return mark.formatted(.dateTime.hour().minute())
-        }
-        return mark.formatted(.dateTime.hour(.defaultDigits(amPM: .omitted)).minute())
     }
 }

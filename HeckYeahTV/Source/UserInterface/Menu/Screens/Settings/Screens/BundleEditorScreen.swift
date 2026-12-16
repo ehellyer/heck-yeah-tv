@@ -37,7 +37,7 @@ struct BundleEditorScreen: View {
             .settingsNavigationTitle(bundle.name)
 #else
             sections
-                .scrollContentBackground(.hidden)
+                .settingsScreenBackground()
                 .settingsNavigationTitle(bundle.name)
                 .navigationBarTitleDisplayMode(.inline)
 #endif

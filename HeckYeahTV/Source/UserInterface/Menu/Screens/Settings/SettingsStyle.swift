@@ -100,6 +100,20 @@ extension View {
         self
 #endif
     }
+
+    /// Paints a whole Settings screen with `SettingsStyle.background` (iOS and macOS), and hides a List's own background.
+    /// Put it on each screen's root view.
+    ///
+    /// Needed on every screen: only the root of a NavigationStack shows the app menu's background through, and a pushed
+    /// screen otherwise gets the system background (black).  tvOS gets the background from the app menu (AppMenuView).
+    func settingsScreenBackground() -> some View {
+#if os(tvOS)
+        self
+#else
+        scrollContentBackground(.hidden)
+            .background(SettingsStyle.background.ignoresSafeArea())
+#endif
+    }
 }
 
 // MARK: - List
@@ -115,6 +129,12 @@ struct SettingsList<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
+        list
+            .settingsScreenBackground()
+    }
+
+    @ViewBuilder
+    private var list: some View {
 #if os(macOS)
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {

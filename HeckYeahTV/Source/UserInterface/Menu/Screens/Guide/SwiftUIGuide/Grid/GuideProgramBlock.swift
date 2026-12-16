@@ -32,8 +32,6 @@ struct GuideProgramBlock: View {
     @State private var isHovered = false
     
     var body: some View {
-        let isNow = program.isAiring(at: now)
-        
         GuideBlockButton(cornerRadius: metrics.cornerRadius, pinnedInsets: GuideBlockPreview.pinnedInsets(metrics: metrics)) {
             model.select(program)
         } label: {
@@ -47,7 +45,7 @@ struct GuideProgramBlock: View {
                 .guideBlockPreviewCrop(visibleRect: visibleRect, height: size.height)
         }
         .onHover { isHovered = $0 }
-        .accessibilityLabel("\(program.title), \(Self.timeText(program.startTime)) to \(Self.timeText(program.endTime))\(isNow ? ", on now" : "")")
+        .accessibilityLabel(GuidePresentation.blockAccessibilityLabel(program, now: now))
         .accessibilityHint("Shows the program above the guide")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
@@ -56,63 +54,37 @@ struct GuideProgramBlock: View {
     /// under it; the long-press preview isn't in the scroll view, so it doesn't use it.
     private func face(width: CGFloat, isSticky: Bool) -> some View {
         let isNow = program.isAiring(at: now)
-        let startedEarlier = program.startTime < timeline.origin
         let shape = RoundedRectangle(cornerRadius: metrics.cornerRadius)
         
         return ZStack(alignment: .bottomLeading) {
-            shape.fill(fillColor(isNow: isNow))
+            shape.fill(GuidePresentation.blockFill(isNow: isNow, isHovered: isHovered))
             
             if isNow {
                 // The share of the program that has aired, as a share of the width shown.
-                let elapsed = now.timeIntervalSince(program.startTime) / program.endTime.timeIntervalSince(program.startTime)
+                let elapsed = GuidePresentation.elapsedFraction(program, now: now)
                 Rectangle()
                     .fill(GuideColors.accent)
-                    .frame(width: max(width * CGFloat(elapsed), 0), height: max(3, metrics.rowHeight * 0.05))
+                    .frame(width: max(width * CGFloat(elapsed), 0), height: metrics.blockProgressHeight)
             }
             
             VStack(alignment: .leading, spacing: 1) {
-                Text(startedEarlier ? "‹ \(program.title)" : program.title)
+                Text(GuidePresentation.blockTitle(program, origin: timeline.origin))
                     .font(.system(size: metrics.blockTitleSize, weight: .semibold))
                     .foregroundStyle(GuideColors.text)
-                Text(subtitle(startedEarlier: startedEarlier))
+                Text(GuidePresentation.blockSubtitle(program, origin: timeline.origin))
                     .font(.system(size: metrics.blockSubtitleSize))
                     .foregroundStyle(GuideColors.secondaryText)
             }
             .lineLimit(1)
-            .padding(.horizontal, metrics.blockTitleSize * 0.65)
+            .padding(.horizontal, metrics.blockTextPadding)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            // Keep the title readable next to the channel column, but leave at least ~70 pt of title inside the block.
-            .stickyLeadingEdge(inset: metrics.channelColumnWidth, maxOffset: isSticky ? width - 70 : 0)
+            // Keep the title readable next to the channel column, but leave some of the title inside the block.
+            .stickyLeadingEdge(inset: metrics.channelColumnWidth, maxOffset: isSticky ? width - metrics.stickyTitleMinWidth : 0)
         }
         .clipShape(shape)
-        .overlay(shape.strokeBorder(strokeColor, lineWidth: isSelected ? 2 : 1))
+        .overlay(shape.strokeBorder(GuidePresentation.blockStroke(isSelected: isSelected, isHovered: isHovered),
+                                    lineWidth: GuidePresentation.blockStrokeWidth(isSelected: isSelected)))
         .contentShape(shape)
-    }
-    
-    private func fillColor(isNow: Bool) -> Color {
-        if isHovered {
-            return GuideColors.blockHover
-        }
-        return isNow ? GuideColors.blockNow : GuideColors.block
-    }
-    
-    private var strokeColor: Color {
-        if isSelected {
-            return GuideColors.accent
-        }
-        return isHovered ? GuideColors.blockHoverStroke : GuideColors.blockStroke
-    }
-    
-    private func subtitle(startedEarlier: Bool) -> String {
-        if startedEarlier {
-            return "Started \(program.startTime.formatted(date: .omitted, time: .shortened))"
-        }
-        return "\(Self.timeText(program.startTime)) – \(Self.timeText(program.endTime))"
-    }
-    
-    /// "7:30" (no AM/PM; the ruler shows it).
-    static func timeText(_ date: Date) -> String {
-        return date.formatted(.dateTime.hour(.defaultDigits(amPM: .omitted)).minute())
     }
 }
 
@@ -141,7 +113,7 @@ struct GuideNoProgramsBlock: View {
                 .frame(width: size.width, height: metrics.rowHeight)
                 .guideBlockPreviewCrop(visibleRect: visibleRect, height: size.height)
         }
-        .accessibilityLabel("No guide information for \(channel?.title ?? "this channel")")
+        .accessibilityLabel(GuidePresentation.noGuideAccessibilityLabel(channel))
         .accessibilityHint("Shows the channel above the guide")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
@@ -150,16 +122,17 @@ struct GuideNoProgramsBlock: View {
     private func face(maxOffset: CGFloat) -> some View {
         let shape = RoundedRectangle(cornerRadius: metrics.cornerRadius)
         
-        return Text("No guide information")
+        return Text(GuidePresentation.noGuideTitle)
             .font(.system(size: metrics.blockTitleSize, weight: .semibold))
             .foregroundStyle(GuideColors.secondaryText)
             .lineLimit(1)
-            .padding(.horizontal, metrics.blockTitleSize * 0.65)
+            .padding(.horizontal, metrics.blockTextPadding)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .stickyLeadingEdge(inset: metrics.channelColumnWidth, maxOffset: maxOffset)
             .background(shape.fill(GuideColors.noGuideBlock))
             .clipShape(shape)
-            .overlay(shape.strokeBorder(isSelected ? GuideColors.accent : GuideColors.blockStroke, lineWidth: isSelected ? 2 : 1))
+            .overlay(shape.strokeBorder(GuidePresentation.blockStroke(isSelected: isSelected),
+                                        lineWidth: GuidePresentation.blockStrokeWidth(isSelected: isSelected)))
             .contentShape(shape)
     }
 }

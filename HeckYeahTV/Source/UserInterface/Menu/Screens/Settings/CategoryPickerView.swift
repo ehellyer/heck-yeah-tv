@@ -69,6 +69,7 @@ struct CategoryPickerView: View {
                 .settingsRowBackground()
             }
             .settingsFocusRoom()
+            .settingsScreenBackground()
             .onAppear {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                     let targetId = selectedCategory ?? "all_categories"

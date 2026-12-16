@@ -202,6 +202,7 @@ struct DocumentScreen: View {
             .padding()
             .frame(maxWidth: .infinity)
         }
+        .settingsScreenBackground()
 #if os(tvOS)
         // No title in the bar on tvOS: the bar is see-through there, so the text scrolled up behind it.  The document's
         // own first heading is the title, and it scrolls away with the text.

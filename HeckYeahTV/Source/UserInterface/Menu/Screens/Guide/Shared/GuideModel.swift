@@ -10,6 +10,8 @@ import SwiftUI
 
 /// Shared state for one open guide: the timeline, the current time, which part of the timeline is on screen, and the
 /// actions rows and the hero band trigger (watch, favorite, details, jump to now).
+///
+/// Used by the SwiftUI guide (iOS, macOS) and the UIKit guide (tvOS).
 @MainActor @Observable
 final class GuideModel {
     
@@ -63,15 +65,20 @@ final class GuideModel {
     }
     
     /// Sets the scale and minimum span from the grid's visible width.
-    func updateLayout(viewportWidth: CGFloat, metrics: GuideMetrics) {
+    /// - Parameters:
+    ///   - viewportWidth: The grid's visible width, channel column included.
+    ///   - channelColumnWidth: The pinned channel column's width (the timeline starts at its trailing edge).
+    ///   - pointsPerMinute: Horizontal scale, usually `GuideMetrics.pointsPerMinute(viewportWidth:)`.
+    func updateLayout(viewportWidth: CGFloat, channelColumnWidth: CGFloat, pointsPerMinute: CGFloat) {
         self.viewportWidth = viewportWidth
-        let pointsPerMinute = metrics.pointsPerMinute(viewportWidth: viewportWidth)
-        let visibleMinutes = Double(max(viewportWidth - metrics.channelColumnWidth, 0) / pointsPerMinute)
+        let visibleMinutes = Double(max(viewportWidth - channelColumnWidth, 0) / pointsPerMinute)
         let minimumSpan = max(visibleMinutes * 60, GuideTimeline.halfHour)
-        guard pointsPerMinute != self.pointsPerMinute || minimumSpan != self.minimumSpan || metrics != self.metrics else { return }
+        guard pointsPerMinute != self.pointsPerMinute
+                || minimumSpan != self.minimumSpan
+                || channelColumnWidth != self.channelColumnWidth else { return }
         self.pointsPerMinute = pointsPerMinute
         self.minimumSpan = minimumSpan
-        self.metrics = metrics
+        self.channelColumnWidth = channelColumnWidth
         rebuildTimeline()
     }
     
@@ -120,15 +127,27 @@ final class GuideModel {
         heroSelection = HeroSelection(channelId: channelId, program: current)
     }
     
-    /// Shows `program` in the hero (a program block was tapped).
+    /// Shows `program` in the hero (a program block was tapped, or on tvOS took focus).
     func select(_ program: ProgramSlot) {
-        heroSelection = HeroSelection(channelId: program.channelId, program: program)
+        let selection = HeroSelection(channelId: program.channelId, program: program)
+        if selection != heroSelection {
+            heroSelection = selection
+        }
     }
     
     /// Shows the channel, with no program, in the hero (a "No guide information" block was tapped).
     func selectNoGuide(channelId: ChannelId?) {
         guard let channelId else { return }
         heroSelection = HeroSelection(channelId: channelId, program: nil)
+    }
+    
+    /// Shows a channel and `program` (or the channel alone) in the hero.  tvOS: a channel cell took focus, and the
+    /// hero shows what's on it now.
+    func selectChannel(_ channelId: ChannelId, program: ProgramSlot?) {
+        let selection = HeroSelection(channelId: channelId, program: program)
+        if selection != heroSelection {
+            heroSelection = selection
+        }
     }
     
     /// Opens the program details carousel on `program` (from the hero band, or a block's context menu).
@@ -150,7 +169,7 @@ final class GuideModel {
     @ObservationIgnored private var latestProgramEnd: Date?
     @ObservationIgnored private var pointsPerMinute: CGFloat = 3
     @ObservationIgnored private var minimumSpan: TimeInterval = 3 * 3600
-    @ObservationIgnored private var metrics: GuideMetrics?
+    @ObservationIgnored private var channelColumnWidth: CGFloat = 0
     @ObservationIgnored private var viewportWidth: CGFloat = 0
     @ObservationIgnored private var lastVisibleMinX: CGFloat = 0
     @ObservationIgnored private var lastVisibleWidth: CGFloat = 0
@@ -168,7 +187,6 @@ final class GuideModel {
     }
     
     private func updateVisibleRange() {
-        let channelColumnWidth = metrics?.channelColumnWidth ?? 0
         // The grid's visible x range (the channel column covers the leading part of the visible rect).
         let gridMinX = lastVisibleMinX
         let gridMaxX = lastVisibleMinX + max(lastVisibleWidth - channelColumnWidth, 0)

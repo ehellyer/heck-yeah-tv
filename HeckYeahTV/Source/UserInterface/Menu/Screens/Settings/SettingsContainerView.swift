@@ -102,6 +102,7 @@ private struct MacSettingsView: View {
             NavigationStack(path: $navigationPath) {
                 detail
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .settingsScreenBackground()
                     .settingsDestinations(navigationPath: $navigationPath)
             }
             // A fresh stack (and fresh screen state, like the channel filters) for each sidebar item.

@@ -52,11 +52,18 @@ struct ProgramDetailView: View {
     @ViewBuilder
     private var programImage: some View {
         if let url = channelProgram.programImageURL {
-            LoadImageAsync(url: url)
+            // A fixed 16:9 box, with the image fitted inside it, so the page is the same size before and after the image
+            // loads.  A page that grew when its image arrived could send the carousel's paging scroll in from the wrong
+            // side.
+            Color.clear
+                .aspectRatio(16 / 9, contentMode: .fit)
                 .frame(maxWidth: .infinity)
-                .tint(.guideForegroundNoFocus)
-                .foregroundColor(.guideForegroundNoFocus)
-                .cornerRadius(15)
+                .overlay {
+                    LoadImageAsync(url: url)
+                        .tint(.guideForegroundNoFocus)
+                        .foregroundColor(.guideForegroundNoFocus)
+                        .cornerRadius(15)
+                }
         }
     }
 }

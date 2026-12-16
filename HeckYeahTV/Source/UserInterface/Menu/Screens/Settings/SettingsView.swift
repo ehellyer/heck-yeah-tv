@@ -80,7 +80,7 @@ struct SettingsView: View {
             }
             .settingsRowBackground()
         }
-        .scrollContentBackground(.hidden)
+        .settingsScreenBackground()
         .settingsDestinations(navigationPath: $navigationPath)
         .trackScreen(.settings)
     }

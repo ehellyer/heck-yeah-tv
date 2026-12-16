@@ -101,7 +101,7 @@ struct GuideGridView: View {
     
     /// Scrolls the playing channel's row to about the middle, with the timeline at Now.
     ///
-    /// The offset is snapped like a scroll gesture's (`GuideSnapScrollBehavior`), since the behavior only applies to
+    /// The offset is snapped like a scroll gesture's (`GuideSnap`), since the behavior only applies to
     /// gestures.  Otherwise the guide would open with a row half under the ruler, and the first swipe, even a
     /// horizontal one, would also shift the rows to snap them.
     private func scrollToSelected() {
@@ -117,13 +117,10 @@ struct GuideGridView: View {
                 position.scrollTo(id: channelId, anchor: UnitPoint(x: 0, y: 0.5))
                 return
             }
-            // Row tops sit at rulerHeight + gap + index × stride in the content.  Center the row in the area below the
-            // pinned ruler, then snap.
-            let stride = metrics.rowHeight + metrics.rowGap
-            let rulerHeight = metrics.rulerHeight + metrics.rulerTopPadding
-            let rowsAreaHeight = verticalExtent.containerHeight - rulerHeight
-            let centeredY = metrics.rowGap + CGFloat(rowIndex) * stride + metrics.rowHeight / 2 - rowsAreaHeight / 2
-            let y = GuideSnapScrollBehavior.snap(centeredY, step: stride, max: verticalExtent.maxOffsetY)
+            let y = GuideSnap.offsetCentering(row: rowIndex,
+                                              metrics: metrics,
+                                              containerHeight: verticalExtent.containerHeight,
+                                              maxOffsetY: verticalExtent.maxOffsetY)
             position.scrollTo(x: 0, y: y)
         }
     }
@@ -141,19 +138,10 @@ struct GuideGridView: View {
     }
 }
 
-/// Where a guide scroll comes to rest: a half-hour mark at the time ruler's left edge, and a row's top just below the
-/// ruler.
+/// Snaps scroll gestures to half-hour marks and whole rows (see `GuideSnap`).
 ///
 /// The system asks this when a scroll gesture ends (with the spot its deceleration would stop at) and when the
 /// scroll view resizes, so the snap happens as part of the glide, not as a second movement.
-///
-/// Dev Note: - Why plain multiples work
-/// - Horizontal: content x = 0 is the timeline origin, which is a half-hour mark, and the channel column is pinned
-///   over the leading edge.  An offset of n half-hour widths puts mark n right at the column's edge.
-/// - Vertical: the ruler is pinned over the top and rows repeat every row height + gap.  An offset of n strides puts
-///   row n right below the ruler, the same as the unscrolled grid shows row 0.
-/// - Ends: within one step of the end, the scroll goes all the way to the end instead.  That keeps the last row fully
-///   on screen (the top row is the one cut, not the last), and keeps the last programs reachable.
 private struct GuideSnapScrollBehavior: ScrollTargetBehavior {
     
     /// Width of 30 minutes on the timeline.
@@ -164,19 +152,7 @@ private struct GuideSnapScrollBehavior: ScrollTargetBehavior {
     func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
         let maxX = context.contentSize.width - context.containerSize.width
         let maxY = context.contentSize.height - context.containerSize.height
-        target.rect.origin.x = Self.snap(target.rect.origin.x, step: halfHourWidth, max: maxX)
-        target.rect.origin.y = Self.snap(target.rect.origin.y, step: rowStride, max: maxY)
-    }
-    
-    /// `offset` rounded to the nearest multiple of `step`, or `max` when that multiple is within one step of it.
-    static func snap(_ offset: CGFloat, step: CGFloat, max: CGFloat) -> CGFloat {
-        guard step > 0, max > 0 else {
-            return offset
-        }
-        let snapped = (offset / step).rounded() * step
-        if snapped + step > max {
-            return max
-        }
-        return Swift.max(snapped, 0)
+        target.rect.origin.x = GuideSnap.snap(target.rect.origin.x, step: halfHourWidth, max: maxX)
+        target.rect.origin.y = GuideSnap.snap(target.rect.origin.y, step: rowStride, max: maxY)
     }
 }

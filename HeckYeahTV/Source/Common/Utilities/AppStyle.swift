@@ -85,23 +85,6 @@ struct AppStyle {
     }
     
     @MainActor
-    struct ProgramView {
-#if os(tvOS)
-        static let internalHorizontalPadding: CGFloat = 15
-        static let internalVerticalPadding: CGFloat = 15
-        static let width: CGFloat = 320
-        static let height : CGFloat = AppStyle.rowHeight
-        static let programSpacing: CGFloat = 15
-#else
-        static let internalHorizontalPadding: CGFloat = 15
-        static let internalVerticalPadding: CGFloat = 15
-        static let width: CGFloat = 260
-        static let height : CGFloat = AppStyle.rowHeight
-        static let programSpacing: CGFloat = 15
-#endif
-    }
-
-    @MainActor
     struct ProgramCarousel {
 #if os(tvOS)
         static let channelNameBottomPadding: CGFloat = 40

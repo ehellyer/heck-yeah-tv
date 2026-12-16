@@ -77,10 +77,10 @@ struct GuideView: View {
             .onGeometryChange(for: CGFloat.self) { proxy in
                 proxy.size.width
             } action: { width in
-                model.updateLayout(viewportWidth: width, metrics: metrics)
+                updateLayout(viewportWidth: width, metrics: metrics)
             }
             .onChange(of: metrics) { _, newMetrics in
-                model.updateLayout(viewportWidth: model.lastViewportWidth, metrics: newMetrics)
+                updateLayout(viewportWidth: model.lastViewportWidth, metrics: newMetrics)
             }
         }
         // The hero's size doesn't change the guide's total height, so this can't feed back on itself.
@@ -108,6 +108,12 @@ struct GuideView: View {
         }
         // On the whole Guide, so it's logged even when the Guide is empty (NoChannelsFavorites also logs "guide_empty").
         .trackScreen(screenName)
+    }
+    
+    private func updateLayout(viewportWidth: CGFloat, metrics: GuideMetrics) {
+        model.updateLayout(viewportWidth: viewportWidth,
+                           channelColumnWidth: metrics.channelColumnWidth,
+                           pointsPerMinute: metrics.pointsPerMinute(viewportWidth: viewportWidth))
     }
 }
 

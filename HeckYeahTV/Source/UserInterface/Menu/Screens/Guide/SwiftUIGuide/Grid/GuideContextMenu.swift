@@ -20,36 +20,30 @@ struct GuideContextMenu: View {
     let model: GuideModel
     
     var body: some View {
-        Button {
+        button(.watch(channelTitle: channel?.title)) {
             model.watch(channel)
-        } label: {
-            Label("Watch \(channel?.title ?? "Channel")", systemImage: "play.fill")
         }
         
-        Button {
+        button(.favorite(isFavorite: isFavorite)) {
             model.toggleFavorite(channel?.id)
-        } label: {
-            if isFavorite {
-                Label("Remove from Favorites", systemImage: "star.slash")
-            } else {
-                Label("Add to Favorites", systemImage: "star")
-            }
         }
         
         if let program {
-            Button {
+            button(.programDetails) {
                 model.showDetails(program)
-            } label: {
-                Label("Program Details…", systemImage: "info.circle")
             }
         }
         
         Divider()
         
-        Button {
+        button(.jumpToNow) {
             model.jumpToNow()
-        } label: {
-            Label("Jump to Now", systemImage: "clock")
+        }
+    }
+    
+    private func button(_ item: GuideMenuItem, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(item.title, systemImage: item.systemImage)
         }
     }
 }
