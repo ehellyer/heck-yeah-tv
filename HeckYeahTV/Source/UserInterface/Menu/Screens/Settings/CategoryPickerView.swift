@@ -30,7 +30,7 @@ struct CategoryPickerView: View {
                             Spacer()
                             if selectedCategory == nil {
                                 Image(systemName: "checkmark")
-                                    .foregroundStyle(.blue)
+                                    .foregroundStyle(GuideColors.accent)
                             }
                         }
                         .foregroundStyle(.primary)
@@ -51,7 +51,7 @@ struct CategoryPickerView: View {
                                 Spacer()
                                 if selectedCategory == category.categoryId {
                                     Image(systemName: "checkmark")
-                                        .foregroundStyle(.blue)
+                                        .foregroundStyle(GuideColors.accent)
                                 }
                             }
                             .foregroundStyle(.primary)
@@ -66,8 +66,10 @@ struct CategoryPickerView: View {
                 } footer: {
                     Text("Choose a category to filter available channels, or select 'All Categories' to show all.")
                 }
+                .settingsRowBackground()
             }
             .settingsFocusRoom()
+            .settingsScreenBackground()
             .onAppear {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                     let targetId = selectedCategory ?? "all_categories"

@@ -23,26 +23,28 @@ struct PlayerDebugPanel: View {
     
     var body: some View {
         if isVisible {
-            // Redraw once per second so the "updated ... ago" ages stay current.
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                VStack(alignment: .leading, spacing: 2) {
-                    section("Player", lines: playerLines)
-                    section("Channel", lines: channelLines)
-                    section("App State", lines: appStateLines)
-                    switch debugInfo.activePlayer {
-                        case .avPlayer:
-                            section("AVPlayer \(age(of: debugInfo.avPlayerUpdatedAt, now: context.date))", lines: debugInfo.avPlayerLines)
-                        case .vlc:
-                            section("SwiftVLC \(age(of: debugInfo.vlcUpdatedAt, now: context.date))", lines: debugInfo.vlcLines)
+            ScrollView {
+                // Redraw once per second so the "updated ... ago" ages stay current.
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    VStack(alignment: .leading, spacing: 2) {
+                        section("Player", lines: playerLines)
+                        section("Channel", lines: channelLines)
+                        section("App State", lines: appStateLines)
+                        switch debugInfo.activePlayer {
+                            case .avPlayer:
+                                section("AVPlayer \(age(of: debugInfo.avPlayerUpdatedAt, now: context.date))", lines: debugInfo.avPlayerLines)
+                            case .vlc:
+                                section("SwiftVLC \(age(of: debugInfo.vlcUpdatedAt, now: context.date))", lines: debugInfo.vlcLines)
+                        }
                     }
+                    .padding(10)
+                    .frame(maxWidth: Self.panelWidth, alignment: .leading)
+                    .background(.black.opacity(0.65), in: RoundedRectangle(cornerRadius: 10))
                 }
-                .padding(10)
-                .frame(maxWidth: Self.panelWidth, alignment: .leading)
-                .background(.black.opacity(0.65), in: RoundedRectangle(cornerRadius: 10))
+                .padding(Self.panelInset)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
             }
-            .padding(Self.panelInset)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
         }
     }
     

@@ -420,6 +420,19 @@ class BaseSwiftDataController: SwiftDataProvider {
         }
     }
     
+    /// The program with `id`, from the main context.  The guide gets `ProgramSlot` snapshots from the background
+    /// repository; views that need the real model (the program details carousel) look it up here.
+    func channelProgram(id: ChannelProgramId) -> ChannelProgram? {
+        do {
+            var fetchDescriptor = FetchDescriptor<ChannelProgram>(predicate: #Predicate { $0.id == id })
+            fetchDescriptor.fetchLimit = 1
+            return try viewContext.fetch(fetchDescriptor).first
+        } catch {
+            logError("Failed to fetch channel program id: \(id).  Error \(error)")
+            return nil
+        }
+    }
+    
     func addRecentlyViewedChannel(channel: Channel) {
         let recentlyViewed = RecentlyViewedChannel(channel: channel, viewedAt: Date())
         viewContext.insert(recentlyViewed)
@@ -429,13 +442,12 @@ class BaseSwiftDataController: SwiftDataProvider {
     
     // MARK: - Delete / clean up operations
     
-    func deletePastChannelPrograms() {
+    func deletePastChannelPrograms(endingBefore cutoff: Date) {
         guard not(PreviewDetector.isRunningInPreview) else { return }
         do {
-            logDebug("Deleting program data for programs that ended more than now.")
-            let now = Date()
+            logDebug("Deleting program data for programs that ended before \(cutoff).")
             let oldProgramsPredicate = #Predicate<ChannelProgram> { program in
-                program.endTime < now
+                program.endTime < cutoff
             }
             try viewContext.delete(model: ChannelProgram.self, where: oldProgramsPredicate)
             try viewContext.saveChangesIfNeeded()

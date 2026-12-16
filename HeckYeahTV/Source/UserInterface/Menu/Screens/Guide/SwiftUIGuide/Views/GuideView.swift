@@ -9,119 +9,122 @@
 import SwiftUI
 import SwiftData
 
+/// The program guide (iOS and macOS): a hero band showing the selected program, and below it a time grid where each
+/// program block's left and right edges sit on its start and end times.
+///
+/// The guide is an opaque dark surface; the video keeps playing (and is heard) behind it.
+///
+/// tvOS uses the UIKit guide (GuideViewController) instead.
 struct GuideView: View {
     
-    @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
     @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
-    @State private var rebuildChannelBundleMapTask: Task<Void, Never>? = nil
-    @State private var scrollToSelectedTask: Task<Void, Never>? = nil
-    @State private var guideWidth: CGFloat = 20 // Will update dynamically
+    /// The time ruler's left edge, fixed when the guide opens.  The timeline starts here, and only programs that ended
+    /// before it are deleted, so the leading edge has no gaps.
+    @State private var guideStart: Date
+    @State private var model: GuideModel
     
-    private let corner: CGFloat = 14
-    private let hideGuideInfo: Bool = false
-    private let screenName = ScreenName.guide
-
-    private func isHorizontallyCompact(width: CGFloat) -> Bool {
-        // Behave as compact when showing recents view.  This prevents the guide info to the right.
-        if hideGuideInfo {
-            return true
-        }
-        return width < 600
+    init() {
+        let guideStart = ProgramRequestWindow.guideStart()
+        _guideStart = State(initialValue: guideStart)
+        _model = State(initialValue: GuideModel(origin: guideStart))
     }
     
-    private var combinedFCWidth: CGFloat {
-        return  AppStyle.FavoritesView.width +
-        AppStyle.ChannelView.favButtonTrailing +
-        AppStyle.ChannelView.minWidth
+#if os(iOS)
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+#endif
+    
+    private let screenName = ScreenName.guide
+    
+    /// The guide's height, for picking the regular layout's hero size.
+    @State private var guideHeight: CGFloat = 0
+    
+    private var metrics: GuideMetrics {
+#if os(iOS)
+        if verticalSizeClass == .compact {
+            return .compactLandscape
+        }
+        if horizontalSizeClass == .compact {
+            return .compactPortrait
+        }
+#endif
+        // A short iPad or Mac window: the full hero would take too much of the height (iPadOS still reports a regular
+        // vertical size class for a short window, so this goes by the measured height).
+        if guideHeight > 0, guideHeight < GuideMetrics.compactHeroBelowGuideHeight {
+            return GuideMetrics.regular.withCompactHero()
+        }
+        return .regular
     }
     
     var body: some View {
-        let compact = isHorizontallyCompact(width: guideWidth)
+        let metrics = metrics
         
-        ZStack {
-            if swiftDataController.channelBundleMap.mapCount > 0 {
-                
-                //Guide content vertical scroll view.
-                ScrollViewReader { proxy in
-                    ScrollView(.vertical) {
-                        LazyVStack(alignment: .leading,
-                                   spacing: AppStyle.GuideView.rowSpacing) {
-                            ForEach(swiftDataController.channelBundleMap.channelIds, id: \.self) { channelId in
-                                HStack(alignment: .top,
-                                       spacing: AppStyle.GuideView.programSpacing) {
-                                    ChannelViewLoader(channelId: channelId, screenName: screenName)
-                                        .id(channelId)
-                                        .frame(minWidth: combinedFCWidth)
-                                        .frame(width: (compact) ? nil : combinedFCWidth)
-                                    
-                                    if !compact {
-                                        ChannelProgramListView(channelId: channelId)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    .contentMargins(.top, 5)
-                    .contentMargins(.bottom, 5)
-                    .background(
-                        GeometryReader { geo in
-                            Color.clear
-                                .onAppear { guideWidth = geo.size.width }
-                                .onChange(of: geo.size.width) { _, newWidth in
-                                    if guideWidth != newWidth {
-                                        guideWidth = newWidth
-                                    }
-                                }
-                        }
-                    )
-#if os(tvOS)
-                    .focusSection()
-#endif
-                    .onAppear {
-                        swiftDataController.deletePastChannelPrograms()
-                        
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                            scrollToSelected(proxy: proxy)
-                        }
-                    }
-                    
-                    .onChange(of: swiftDataController.channelBundleMap.mapCount) { _, _ in
-                        scrollToSelected(proxy: proxy)
-                    }
-                }
-                
-            } else {
-                if swiftDataController.showFavoritesOnly {
-                    NoChannelsFavorites()
+        VStack(spacing: 0) {
+            GuideHeroView(metrics: metrics, model: model)
+            
+            Group {
+                if swiftDataController.channelBundleMap.mapCount > 0 {
+                    GuideGridView(metrics: metrics, model: model)
                 } else {
-                    NoChannelsInChannelBundle()
+                    if swiftDataController.showFavoritesOnly {
+                        NoChannelsFavorites()
+                    } else {
+                        NoChannelsInChannelBundle()
+                    }
                 }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.width
+            } action: { width in
+                updateLayout(viewportWidth: width, metrics: metrics)
+            }
+            .onChange(of: metrics) { _, newMetrics in
+                updateLayout(viewportWidth: model.lastViewportWidth, metrics: newMetrics)
+            }
+        }
+        // The hero's size doesn't change the guide's total height, so this can't feed back on itself.
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.height
+        } action: { height in
+            guideHeight = height
+        }
+        .background(GuideColors.surface.ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+        .task {
+            swiftDataController.deletePastChannelPrograms(endingBefore: guideStart)
+            await model.loadLatestProgramEnd()
+        }
+        .task {
+            await model.selectPlayingChannel()
+        }
+        .task {
+            // Keep the clock, now line and progress bars current: tick at the top of every minute.
+            while not(Task.isCancelled) {
+                model.tick()
+                let seconds = 60 - Calendar.current.component(.second, from: .now)
+                try? await Task.sleep(for: .seconds(seconds))
             }
         }
         // On the whole Guide, so it's logged even when the Guide is empty (NoChannelsFavorites also logs "guide_empty").
         .trackScreen(screenName)
     }
-}
-
-//MARK: - GuideView extension
-
-private extension GuideView {
     
-    private func scrollToSelected(proxy: ScrollViewProxy) {
-        // Avoid multiple consecutive calls by cancelling the previous task.
-        scrollToSelectedTask?.cancel()
-        scrollToSelectedTask = Task { @MainActor in
-            try? await Task.sleep(nanoseconds: codeDebounceNanoseconds)
-            guard !Task.isCancelled else { return }
-            
-            if let channelId = swiftDataController.selectedChannel?.id {
-                proxy.scrollTo(channelId, anchor: .center)
-            }
-        }
+    private func updateLayout(viewportWidth: CGFloat, metrics: GuideMetrics) {
+        model.updateLayout(viewportWidth: viewportWidth,
+                           channelColumnWidth: metrics.channelColumnWidth,
+                           pointsPerMinute: metrics.pointsPerMinute(viewportWidth: viewportWidth))
     }
 }
 
 //MARK: - PREVIEWS
+
+/// Points the program repository at the injected (mock) SwiftData store.  Call after injecting the mock controller.
+@MainActor
+private func injectPreviewProgramRepository() {
+    let container = InjectedValues[\.swiftDataController].container
+    InjectedValues[\.channelProgramRepository] = LocalChannelProgramRepository(modelContainer: container)
+}
 
 #Preview("GuideView") {
     // Override the injected AppStateProvider
@@ -130,16 +133,27 @@ private extension GuideView {
     InjectedValues[\.sharedAppState] = appState
     InjectedValues[\.analytics] = MockAnalyticsService()
     InjectedValues[\.swiftDataController] = MockSwiftDataController()
+    injectPreviewProgramRepository()
     
-//    let swiftDataController = InjectedValues[\.swiftDataController]
+    // Playing a channel with guide data, so the hero starts on its current program.
+    let swiftDataController = InjectedValues[\.swiftDataController]
+    swiftDataController.selectedChannel = swiftDataController.channel(for: swiftDataController.channelBundleMap.channelIds[1])
     
-    //Test show only favorites
-//    swiftDataController.showFavoritesOnly = true
+    return GuideView()
+}
 
-    //Test the no channels view
-//    swiftDataController.channelBundleMap.update(channelBundleId: "123", map: [:], channelIds: [])
+#Preview("GuideView – short window") {
+    // A short iPad or Mac window: the regular layout with the short hero.
+    @Previewable @State var appState: AppStateProvider = MockSharedAppState()
 
-    return TVPreviewView() {
-        GuideView()
-    }
+    InjectedValues[\.sharedAppState] = appState
+    InjectedValues[\.analytics] = MockAnalyticsService()
+    InjectedValues[\.swiftDataController] = MockSwiftDataController()
+    injectPreviewProgramRepository()
+    
+    let swiftDataController = InjectedValues[\.swiftDataController]
+    swiftDataController.selectedChannel = swiftDataController.channel(for: swiftDataController.channelBundleMap.channelIds[1])
+    
+    return GuideView()
+        .frame(height: 460)
 }

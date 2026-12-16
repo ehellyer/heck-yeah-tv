@@ -17,6 +17,19 @@ struct ChannelProgramsCarousel: View {
     @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
     @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
     @State private var scrollPositionId: Int?
+    @State private var sideSafeAreaInsets = EdgeInsets()
+
+    /// Space between a page's content and the safe area edge.
+    private static let edgeMargin: CGFloat = 20
+
+    /// A page's inset from one screen edge.  tvOS's safe area already includes the overscan margin, so it isn't added to.
+    private static func pageInset(safeArea inset: CGFloat) -> CGFloat {
+#if os(tvOS)
+        max(edgeMargin, inset)
+#else
+        inset + edgeMargin
+#endif
+    }
 
     var body: some View {
         
@@ -43,29 +56,37 @@ struct ChannelProgramsCarousel: View {
             }
             .padding(.bottom, AppStyle.ProgramCarousel.channelNameBottomPadding)
             
-            GeometryReader { proxy in
-                ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(spacing: 0) {
-                        ForEach(0..<channelPrograms.count, id: \.self) { index in
-                            let padding = max(20, ((proxy.safeAreaInsets.leading + proxy.safeAreaInsets.trailing) / 2))
-                            let channelProgram = channelPrograms[index]
-                            
-                            ProgramDetailView(channelProgram: channelProgram)
-                                .padding(.leading, padding)
-                                .padding(.trailing, padding)
-                                .containerRelativeFrame(.horizontal)
-                                .id(index)
-                                .scrollTransition(.animated) { content, phase in
-                                    content
-                                        .opacity(phase.isIdentity ? 1 : 0.0)
-                                }
-                        }
+            // The pages scroll edge to edge, but each page's content is inset by its own side's safe area plus a margin,
+            // so nothing sits under the notch / rounded corners or touches the screen edge.
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: 0) {
+                    ForEach(0..<channelPrograms.count, id: \.self) { index in
+                        let channelProgram = channelPrograms[index]
+                        
+                        ProgramDetailView(channelProgram: channelProgram)
+                            .padding(.leading, Self.pageInset(safeArea: sideSafeAreaInsets.leading))
+                            .padding(.trailing, Self.pageInset(safeArea: sideSafeAreaInsets.trailing))
+                            .containerRelativeFrame(.horizontal)
+                            .id(index)
+                            .scrollTransition(.animated) { content, phase in
+                                content
+                                    .opacity(phase.isIdentity ? 1 : 0.0)
+                            }
                     }
                 }
-                .scrollTargetLayout()
-                .scrollTargetBehavior(.paging)
-                .ignoresSafeArea(.all)
-                .scrollPosition(id: $scrollPositionId)
+            }
+            .scrollTargetLayout()
+            .scrollTargetBehavior(.paging)
+            .ignoresSafeArea(.all)
+            .scrollPosition(id: $scrollPositionId)
+            .background {
+                // Measured from a view that respects the safe area, so these are the real side insets.
+                Color.clear
+                    .onGeometryChange(for: EdgeInsets.self) { proxy in
+                        proxy.safeAreaInsets
+                    } action: { newValue in
+                        sideSafeAreaInsets = newValue
+                    }
             }
             
             PageControlView(numberOfPages: channelPrograms.count,
@@ -82,7 +103,7 @@ struct ChannelProgramsCarousel: View {
 #endif
         }
         .frame(maxHeight: .infinity)
-        .background(.black.opacity(0.9))
+        .background(.black)
         .focusable()
         .onAppear() {
             

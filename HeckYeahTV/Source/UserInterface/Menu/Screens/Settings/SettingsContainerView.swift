@@ -25,6 +25,18 @@ struct SettingsContainerView: View {
 #endif
 
     var body: some View {
+#if os(tvOS)
+        // No tint on tvOS: it colors the focusable menu and button backgrounds, which get their look from focus.
+        settings
+#else
+        settings
+            // The guide's sky blue for switches, links and checkmarks.
+            .tint(GuideColors.accent)
+#endif
+    }
+
+    @ViewBuilder
+    private var settings: some View {
 #if os(macOS)
         MacSettingsView()
 #elseif os(tvOS)
@@ -81,12 +93,16 @@ private struct MacSettingsView: View {
         HStack(spacing: 0) {
             sidebar
                 .frame(width: SettingsStyle.macSidebarWidth)
+                .background(SettingsStyle.sidebarBackground)
 
-            Divider()
+            Rectangle()
+                .fill(SettingsStyle.separator)
+                .frame(width: 1)
 
             NavigationStack(path: $navigationPath) {
                 detail
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .settingsScreenBackground()
                     .settingsDestinations(navigationPath: $navigationPath)
             }
             // A fresh stack (and fresh screen state, like the channel filters) for each sidebar item.
@@ -139,6 +155,7 @@ private struct MacSettingsView: View {
             }
         }
         .listStyle(.sidebar)
+        .scrollContentBackground(.hidden)
     }
 
     @ViewBuilder

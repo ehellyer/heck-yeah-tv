@@ -23,7 +23,7 @@ struct ChannelRow: View {
                 Spacer()
                 
                 Image(systemName: isInBundle ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(isInBundle ? .blue : .secondary)
+                    .foregroundStyle(isInBundle ? AnyShapeStyle(GuideColors.accent) : AnyShapeStyle(.secondary))
                     .font(.title2)
                     .contentTransition(.symbolEffect(.replace))
             }

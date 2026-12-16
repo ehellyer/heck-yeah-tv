@@ -44,7 +44,6 @@ struct TunerDetailScreen: View {
                 TunerDetailsSection(provider: provider)
                 ForgetTunerSection(provider: provider)
             }
-            .scrollContentBackground(.hidden)
             .settingsNavigationTitle("Tuner")
 #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)

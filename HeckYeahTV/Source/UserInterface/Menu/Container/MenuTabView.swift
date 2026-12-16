@@ -113,7 +113,6 @@ struct MenuTabView: View {
         switch appState.selectedTab {
             case .guide, .playerControls:
                 ChannelsContainer()
-                    .padding(.leading, -20) // Expand on the left edge to prevent the clipping of the focus effect on the fav toggle view.
                     .onExitCommand(perform: expandSidebar)
             case .recents:
                 RecentsView()

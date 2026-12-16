@@ -37,7 +37,7 @@ struct BundleEditorScreen: View {
             .settingsNavigationTitle(bundle.name)
 #else
             sections
-                .scrollContentBackground(.hidden)
+                .settingsScreenBackground()
                 .settingsNavigationTitle(bundle.name)
                 .navigationBarTitleDisplayMode(.inline)
 #endif
@@ -47,10 +47,13 @@ struct BundleEditorScreen: View {
 
     private var sections: some View {
         List {
-            BundleNameSection(bundle: bundle)
-            BundleSourcesSection(bundle: bundle)
-            BundleChannelsSection(bundle: bundle)
-            DeleteBundleSection(bundle: bundle, navigationPath: $navigationPath)
+            Group {
+                BundleNameSection(bundle: bundle)
+                BundleSourcesSection(bundle: bundle)
+                BundleChannelsSection(bundle: bundle)
+                DeleteBundleSection(bundle: bundle, navigationPath: $navigationPath)
+            }
+            .settingsRowBackground()
         }
     }
 }

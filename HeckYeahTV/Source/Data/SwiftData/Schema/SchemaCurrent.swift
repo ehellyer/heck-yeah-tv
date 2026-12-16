@@ -42,7 +42,7 @@ typealias ChannelBundleId = String
 /// Type used as the unique identifier of a ChannelBundleProvider.  The id is a stable hash of ChannelBundleId and ChannelProviderId.
 typealias ChannelBundleProviderId = String
 
-/// Type used as the unique identifier of a ChannelProvider.  Assigned by the app as max(id) + 1, because SwiftData doesn't do auto-increment.
+/// Type used as the unique identifier of a ChannelProvider.  Assigned by the app as max(id) + 1, because SwiftData doesn't do auto-increment.  These are not bulk loaded so performance cost of calculating the next id is not a factor.
 typealias ChannelProviderId = Int
 
 /// Type used as the natural key of an IPTVSource.  e.g. "iptv-org"

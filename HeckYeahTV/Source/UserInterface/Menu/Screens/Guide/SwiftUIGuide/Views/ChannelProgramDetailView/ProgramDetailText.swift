@@ -51,6 +51,7 @@ struct ProgramDetailText: View {
                     .multilineTextAlignment(.leading)
                     .font(.body)
                     .foregroundStyle(Color.white)
+                    .layoutPriority(2)
             }
             
             if !channelProgram.filter.isEmpty {
@@ -76,15 +77,16 @@ struct ProgramDetailText: View {
     InjectedValues[\.swiftDataController] = MockSwiftDataController()
     
     let swiftDataController = InjectedValues[\.swiftDataController]
-    let channelId = "7a9b1eebc340e54fd8e0383b3952863ba491fcb655c7bbdefa6ab2afd2e57dfd"
+    let channelId = "4cda32dfb986150902c1017db8da2acdfbfbf5f114d6cd4f5cc899102799d6de"
     let channelPrograms = swiftDataController.channelPrograms(for: channelId)
     
     return TVPreviewView() {
         
         VStack {
-            if let channelProgram = channelPrograms.first {
+            let channelProgram = channelPrograms[10]
+//            if let channelProgram = channelPrograms.first {
                 ProgramDetailText(channelProgram: channelProgram)
-            }
+//            }
         }
     }
 }

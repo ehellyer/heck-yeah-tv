@@ -15,16 +15,17 @@ enum SettingsStyle {
     /// The solid background behind Settings.
     ///
     /// The rest of the app menu lets the video show through, but Settings covers it.  The player keeps running
-    /// underneath, so the audio carries on.  (The app is always dark, see Heck_Yeah_TVApp.)
-    static var background: Color {
-#if os(tvOS)
-        Color(red: 0.05, green: 0.06, blue: 0.08)
-#elseif os(iOS)
-        Color(uiColor: .systemGroupedBackground)
-#else
-        Color(nsColor: .windowBackgroundColor)
-#endif
-    }
+    /// underneath, so the audio carries on.  (The app is always dark, see Heck_Yeah_TVApp.)  The same navy as the guide.
+    static let background = GuideColors.surface
+
+    /// The fill of a row (iOS) or card (macOS), like a guide program block.
+    static let rowBackground = GuideColors.block
+
+    /// The lines between rows, like the outline of a guide program block.
+    static let separator = GuideColors.blockStroke
+
+    /// The macOS Settings sidebar, like the guide's channel column.
+    static let sidebarBackground = GuideColors.channelCell
 
     /// Space between a row's icon and its text.
     static var iconSpacing: CGFloat {
@@ -86,6 +87,33 @@ extension View {
         self
 #endif
     }
+
+    /// Gives a Settings list's rows the guide's colors (iOS only): block-colored rows with block-outline separators.  Put
+    /// it on the list's contents, not on the List.
+    ///
+    /// tvOS keeps the system rows, whose look comes from focus.  macOS draws cards (see `SettingsList`).
+    func settingsRowBackground() -> some View {
+#if os(iOS)
+        listRowBackground(SettingsStyle.rowBackground)
+            .listRowSeparatorTint(SettingsStyle.separator)
+#else
+        self
+#endif
+    }
+
+    /// Paints a whole Settings screen with `SettingsStyle.background` (iOS and macOS), and hides a List's own background.
+    /// Put it on each screen's root view.
+    ///
+    /// Needed on every screen: only the root of a NavigationStack shows the app menu's background through, and a pushed
+    /// screen otherwise gets the system background (black).  tvOS gets the background from the app menu (AppMenuView).
+    func settingsScreenBackground() -> some View {
+#if os(tvOS)
+        self
+#else
+        scrollContentBackground(.hidden)
+            .background(SettingsStyle.background.ignoresSafeArea())
+#endif
+    }
 }
 
 // MARK: - List
@@ -101,6 +129,12 @@ struct SettingsList<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
+        list
+            .settingsScreenBackground()
+    }
+
+    @ViewBuilder
+    private var list: some View {
 #if os(macOS)
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
@@ -118,6 +152,7 @@ struct SettingsList<Content: View>: View {
 #else
         List {
             content
+                .settingsRowBackground()
         }
 #endif
     }
@@ -144,12 +179,14 @@ private struct SettingsCard: View {
                         .padding(.horizontal, 12)
                         .padding(.vertical, 10)
                     if row.id != section.content.last?.id {
-                        Divider()
+                        Rectangle()
+                            .fill(SettingsStyle.separator)
+                            .frame(height: 1)
                             .padding(.leading, 12)
                     }
                 }
             }
-            .background(.quinary, in: RoundedRectangle(cornerRadius: 10))
+            .background(SettingsStyle.rowBackground, in: RoundedRectangle(cornerRadius: 10))
 
             if not(section.footer.isEmpty) {
                 section.footer
@@ -200,7 +237,7 @@ struct SettingsRowButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack {
             configuration.label
-                .foregroundStyle(configuration.role == .destructive ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
+                .foregroundStyle(configuration.role == .destructive ? AnyShapeStyle(SettingsTint.destructive.color(isFocused: false)) : AnyShapeStyle(.primary))
             Spacer()
             if showsChevron {
                 Image(systemName: "chevron.right")
@@ -229,17 +266,18 @@ extension View {
 
 // MARK: - Tint
 
-/// The colors used for icons and status text in Settings rows.
+/// The colors used for icons and status text in Settings rows: the guide's sky blue and red, and green for online (the
+/// guide has no green).
 ///
 /// On tvOS a focused row turns white, where the bright green and red are hard to read, so focused rows use darker shades.
 enum SettingsTint {
-    /// Blue, for most icons.
+    /// The guide's sky blue, for most icons.
     case accent
     /// Green: a tuner that's online.
     case online
-    /// Red: a tuner that's offline.
+    /// The guide's red: a tuner that's offline.
     case offline
-    /// Red: delete and remove.
+    /// The guide's red: delete and remove.
     case destructive
     /// Grey: nothing to see here.
     case muted
@@ -255,9 +293,9 @@ enum SettingsTint {
         }
 #endif
         switch self {
-            case .accent: return .blue
+            case .accent: return GuideColors.accent
             case .online: return .green
-            case .offline, .destructive: return .red
+            case .offline, .destructive: return GuideColors.nowLine
             case .muted: return .secondary
         }
     }

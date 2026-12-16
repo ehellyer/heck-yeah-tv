@@ -49,35 +49,38 @@ struct SettingsView: View {
 
     var body: some View {
         List {
-            GuideBundleSection()
-            BundleListSection(navigationPath: $navigationPath)
+            Group {
+                GuideBundleSection()
+                BundleListSection(navigationPath: $navigationPath)
 
-            Section("Channel Sources") {
-                NavigationLink {
-                    List {
-                        InternetTVSettingsContent()
+                Section("Channel Sources") {
+                    NavigationLink {
+                        SettingsList {
+                            InternetTVSettingsContent()
+                        }
+                        .settingsNavigationTitle("Internet TV")
+                        .trackScreen(.internetTV)
+                    } label: {
+                        InternetTVRowLabel()
                     }
-                    .settingsNavigationTitle("Internet TV")
-                    .trackScreen(.internetTV)
-                } label: {
-                    InternetTVRowLabel()
+                    TunerRows()
                 }
-                TunerRows()
-            }
 
-            Section {
-                NavigationLink {
-                    List {
-                        AboutSettingsContent()
+                Section {
+                    NavigationLink {
+                        SettingsList {
+                            AboutSettingsContent()
+                        }
+                        .settingsNavigationTitle("About")
+                        .trackScreen(.about)
+                    } label: {
+                        SettingsRowLabel("About Heck Yeah TV", systemImage: SettingsSection.about.systemImage, tint: .muted)
                     }
-                    .settingsNavigationTitle("About")
-                    .trackScreen(.about)
-                } label: {
-                    SettingsRowLabel("About Heck Yeah TV", systemImage: SettingsSection.about.systemImage, tint: .muted)
                 }
             }
+            .settingsRowBackground()
         }
-        .scrollContentBackground(.hidden)
+        .settingsScreenBackground()
         .settingsDestinations(navigationPath: $navigationPath)
         .trackScreen(.settings)
     }
@@ -200,7 +203,7 @@ private extension View {
             .menuIndicator(.hidden)
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .background(.quinary, in: RoundedRectangle(cornerRadius: 8))
+            .background(SettingsStyle.rowBackground, in: RoundedRectangle(cornerRadius: 8))
 #else
         self
 #endif

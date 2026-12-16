@@ -50,10 +50,10 @@ struct MainAppContentView: View {
             // A separate layer from UnifiedPlayerView, which ignores the safe area, so the panel stays clear of the status bar and Dynamic Island.
             PlayerDebugPanel()
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .zIndex(1)
                 .accessibilityHidden(true)
-                .allowsHitTesting(false)
+                //.allowsHitTesting(false)
                 .focusable(false)
+                .zIndex(60)
 #endif
             
 #if os(macOS)
@@ -92,6 +92,7 @@ struct MainAppContentView: View {
                     .onAppear {
                         focusedSection = .activationView
                     }
+                    .zIndex(40)
             }
         }
         // Reports user input app-wide to the inactivity monitor, which auto-dismisses the app menu.

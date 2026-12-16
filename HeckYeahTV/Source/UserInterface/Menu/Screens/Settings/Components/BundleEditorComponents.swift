@@ -61,7 +61,7 @@ struct BundleSummaryView: View {
         VStack(spacing: 16) {
             Image(systemName: SettingsSection.bundles.systemImage)
                 .font(.system(size: 80))
-                .foregroundStyle(.blue)
+                .foregroundStyle(GuideColors.accent)
                 .frame(width: 200, height: 200)
                 .background(RoundedRectangle(cornerRadius: 40).fill(.white.opacity(0.08)))
 

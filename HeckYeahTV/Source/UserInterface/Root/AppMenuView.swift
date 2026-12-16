@@ -14,8 +14,23 @@ struct AppMenuView: View {
 
     var body: some View {
         menu
-            // Settings hides the video behind a solid background.  The player keeps playing, so the audio carries on.
-            .background(appState.selectedTab == .settings ? SettingsStyle.background : .clear)
+            // Settings (and the tvOS guide) hide the video behind a solid background.  The player keeps playing, so the
+            // audio carries on.
+            .background(isOpaque ? SettingsStyle.background : .clear)
+    }
+
+    /// Whether the active section covers the video.  The iOS/macOS guide paints its own opaque background.
+    private var isOpaque: Bool {
+        switch appState.selectedTab {
+            case .settings:
+                return true
+#if os(tvOS)
+            case .guide, .playerControls:
+                return true
+#endif
+            default:
+                return false
+        }
     }
 
     @ViewBuilder

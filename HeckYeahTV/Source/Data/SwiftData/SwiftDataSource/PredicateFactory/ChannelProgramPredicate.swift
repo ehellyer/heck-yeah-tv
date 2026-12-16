@@ -14,10 +14,14 @@ import Foundation
 /// Non-nil filter criteria are AND-ed together; all must match.
 struct ChannelProgramPredicate {
 
-    /// Sets up optional filter criteria. Currently just `channelId` — quality over quantity.
-    /// - Parameter channelId: Only programs for this channel. Leave `nil` to get the whole TV guide.
-    init(channelId: ChannelId? = nil) {
+    /// Sets up optional filter criteria.
+    /// - Parameters:
+    ///   - channelId: Only programs for this channel. Leave `nil` to get the whole TV guide.
+    ///   - overlapping: Only programs that are on the air at some point in this range (they end after it starts and
+    ///     start before it ends).  Leave `nil` for all times.
+    init(channelId: ChannelId? = nil, overlapping: DateInterval? = nil) {
         self.channelId = channelId
+        self.overlapping = overlapping
     }
 
     /// Returns a fetch descriptor sorted by `startTime` ascending — because time travel isn't supported yet.
@@ -51,6 +55,12 @@ struct ChannelProgramPredicate {
             conditions.append( #Predicate<ChannelProgram> { $0.channelId == channelId })
         }
 
+        if let overlapping {
+            let rangeStart = overlapping.start
+            let rangeEnd = overlapping.end
+            conditions.append( #Predicate<ChannelProgram> { $0.endTime > rangeStart && $0.startTime < rangeEnd })
+        }
+
         // Combine conditions using '&&' (AND)
         if conditions.isEmpty {
             return #Predicate { _ in true } // Return a predicate that always evaluates to true if no predicate conditions exist.
@@ -65,4 +75,5 @@ struct ChannelProgramPredicate {
     //MARK: - Private API
 
     private var channelId: ChannelId?
+    private var overlapping: DateInterval?
 }
