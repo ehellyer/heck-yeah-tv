@@ -158,6 +158,26 @@ libVLC 4's default clock (`clock-master` "auto", audio drives the clock) is kept
 
 The app has one `AVAudioSession`. The boot chime (`BootSoundPlayer` in `BootSplashView.swift`) uses `.ambient`. When it finishes (or can't play), it switches the session to `.playback` + `.moviePlayback`, so the players start on a TV-appropriate session.
 
+## iOS: Calls, Background Playback and Picture in Picture
+
+iPhone and iPad only. `PlaybackSession` (`PlaybackSession/PlaybackSession.swift`) holds the rules both players follow. Each player asks `allowsPlayback(in: scenePhase)` instead of checking for an active scene. When the answer turns false, the player stops. When it turns true again, the player reloads, so playback always rejoins the live stream. tvOS and macOS keep the old rule: play only while the scene is active.
+
+| Situation | Plays? | Why |
+|---|---|---|
+| App on screen (`.active`) | Yes | |
+| Control Center, Notification Center, call banner, app switcher (`.inactive`) | Yes | The app is still on screen; this used to stop playback |
+| App in the background, Picture in Picture showing | Yes | Video continues in the PiP window |
+| App in the background, Background Playback on | Yes | Audio continues (e.g. phone locked) |
+| PiP closed with its X while in the background | No, until the app is opened again | Like Apple's TV app.  Now Playing is cleared and the audio session released, so the app doesn't stay in the Dynamic Island or on the lock screen |
+| Audio interruption (call, alarm, Siri) | No | A stop, not a pause; see below |
+
+- **Interruptions (F2):** when an interruption begins, playback stops. When it ends, playback rejoins the live stream if it was playing before and iOS sends `.shouldResume`. Otherwise it loads paused and the play badge shows. iOS doesn't promise an "ended" for every "began", so if the app is back on screen and still interrupted 3 seconds later, it ends as paused.
+- **Background Playback (F3):** Settings → Playback → Background Playback, on by default (`PlaybackSession.isBackgroundPlaybackEnabledKey`). It keeps audio playing in the background, and lets PiP start by itself when going to the Home Screen. Needs `UIBackgroundModes` `audio` in the iOS Info.plist.
+- **Now Playing (F3):** Control Center and the lock screen show the channel name, "Channel N" and the logo. The logo is drawn on a square in the guide's logo tile colors (`GuideColors.channelCell` with 8% white), because Now Playing artwork goes through JPEG, which has no transparency. Play/pause there set `isPlayerPaused`; skip and seek are off (live TV).
+- **Picture in Picture (F4):** a PiP button in the iOS player controls, shown when the current player can do PiP. AVPlayer uses `AVPictureInPictureController` (`AVPlayerPictureInPicture`). VLC uses SwiftVLC's `PiPVideoView` in place of `VideoView` on iOS. "Return to app" closes the app menu so the video shows. Neither player reliably reports why PiP closed, so `pictureInPictureDidStop()` waits 1 second: if the app is still in the background, the X closed it.
+- **Pause isn't saved:** `isPlayerPaused` is no longer stored in UserDefaults; every launch starts playing.
+- **Main actor and system callbacks:** the Now Playing artwork closure and the PiP "possible" KVO closure are made in `nonisolated` helpers. iOS calls them on its own queues, and closures made inside these main actor classes would stop the app when called off the main thread.
+
 ## Related Fix: VLC Audio Track Selection
 
 With VLCKit 3, track "indexes" were elementary stream (ES) ids tied to one media instance. Stale ids after reloads selected the wrong rendition, and a late-arriving audio rendition led to a `-1` selection, which VLC treats as **Disable** (silent audio).
@@ -197,6 +217,9 @@ Useful console lines:
 | `SwiftVLC: Marking stream as unplayable: …` | Final failure; overlay shown |
 | `SwiftVLC: A/V drift of N ms (limit 500 ms) - reloading stream. libVLC: …` | Drift reload in progress |
 | `AVPlayer: Detected N audio tracks and M subtitle tracks …` | Track menus populated |
+| `PlaybackSession: Audio interrupted - stopping playback …` | Call, alarm or Siri took the audio |
+| `PlaybackSession: Audio interruption ended - resuming live` / `staying paused` | Interruption over |
+| `PlaybackSession: Picture in Picture closed in the background - stopping playback` | PiP closed with its X |
 
 libVLC's own log is forwarded to the app log in DEBUG builds at `.error` (`libVLC [module] message`). To investigate VLC stalls, temporarily lower `minimumLevel` in `startLibVLCLoggingIfNeeded()` in `SwiftVLCPlayerView.swift` and look for:
 
@@ -210,6 +233,9 @@ libVLC's own log is forwarded to the app log in DEBUG builds at `.error` (`libVL
 - **Drift detection relies on libVLC's warnings.** If audio falls behind video without libVLC logging it as late, the drift reload won't trigger; `no-ts-trust-pcr` is the next thing to try.
 - **The fallback lasts only one session.** A stream that fails in AVPlayer goes back to AVPlayer on the next launch.
 - **AVPlayer volume is capped.** App volume settings above 100 play at normal level, because AVPlayer can't amplify.
+- **VLC subtitles don't show in PiP.** SwiftVLC's native iOS PiP shows the video only.
+- **SwiftVLC audio session warnings.** Xcode flags "AVAudioSession Hang Risk" in SwiftVLC's `PiPController+AudioSession.swift` (it sets up the session on the main thread). It's package code, left as is.
+- **VLC PiP needs a device.** SwiftVLC reports PiP as unavailable on the iOS Simulator.
 - **The Simulator differs from devices.** The tvOS Simulator can't decode video for some streams in AVPlayer (BBC Top Gear), and the iOS device plays them fine. Fallback covers it, but test on devices.
 
 ## Source Files
@@ -221,4 +247,6 @@ libVLC's own log is forwarded to the app log in DEBUG builds at `.error` (`libVL
 | `VLCPlayer/VLCPlayerView.swift` | VLC host view; unplayable overlay and switching indicator |
 | `VLCPlayer/SwiftVLCPlayerView.swift` | `SwiftVLCPlayerView`, `SwiftVLCPlaybackController` (libVLC 4 player, media options, watchdog and reload, track handling) |
 | `Watchdog.swift` | Shared once-per-second polling actor used by both players |
-| `Menu/Screens/PlayerOverlay/PlayerOverlay.swift` | Audio track and closed caption menus |
+| `PlaybackSession/PlaybackSession.swift` | iOS: interruptions, background playback, Now Playing, PiP controls |
+| `PlaybackSession/AVPlayerPictureInPicture.swift` | iOS: AVPlayer's Picture in Picture |
+| `Menu/Screens/PlayerOverlay/PlayerOverlay.swift` | Audio track and closed caption menus; PiP button (iOS) |

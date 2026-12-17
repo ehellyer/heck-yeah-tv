@@ -121,7 +121,6 @@ struct AppKeys {
     /// navigation state, tuner scanning preferences, and channel guide filter criteria.
     struct SharedAppState {
         static let showAppMenuKey = "SharedAppState.showAppMenuKey"
-        static let isPlayerPausedKey = "SharedAppState.isPlayerPausedKey"
         static let recentlyPlayedKey = "SharedAppState.recentlyPlayedKey"
         static let selectedTabKey = "SharedAppState.selectedTabKey"
         static let scanForTunersKey = "SharedAppState.scanForTunersKey"

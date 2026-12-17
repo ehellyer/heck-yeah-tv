@@ -16,17 +16,8 @@ final class SharedAppState: AppStateProvider {
     
     private init() { }
     
-    var isPlayerPaused: Bool {
-        get {
-            access(keyPath: \.isPlayerPaused)
-            return UserDefaults.isPlayerPaused
-        }
-        set {
-            withMutation(keyPath: \.isPlayerPaused) {
-                UserDefaults.isPlayerPaused = newValue
-            }
-        }
-    }
+    /// Not saved: every launch starts playing.
+    var isPlayerPaused: Bool = false
     
     var showAppMenu: Bool {
         get {

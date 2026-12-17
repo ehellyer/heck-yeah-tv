@@ -42,6 +42,23 @@ struct UnifiedPlayerView: View {
     /// IPTV stream URLs AVPlayer failed to play this session. These play through VLC instead.
     @State private var avPlayerFailedURLs: Set<URL> = []
 
+#if os(iOS)
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
+    @State private var playbackSession = PlaybackSession.shared
+
+    /// What Now Playing (lock screen, Control Center) shows.
+    private struct NowPlayingState: Equatable {
+        let channelId: ChannelId?
+        let isPlaying: Bool
+    }
+
+    private var nowPlayingState: NowPlayingState {
+        let isPlaying = not(appState.isPlayerPaused) && playbackSession.allowsPlayback(in: scenePhase)
+        return NowPlayingState(channelId: swiftDataController.selectedChannel?.id, isPlaying: isPlaying)
+    }
+#endif
+
     var body: some View {
         Group {
             if let channel = swiftDataController.selectedChannel,
@@ -54,6 +71,16 @@ struct UnifiedPlayerView: View {
                 VLCPlayerView(channel: swiftDataController.selectedChannel)
             }
         }
+#if os(iOS)
+        .onChange(of: nowPlayingState, initial: true) { _, state in
+            playbackSession.updateNowPlaying(channel: swiftDataController.selectedChannel, isPlaying: state.isPlaying)
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active {
+                playbackSession.sceneDidBecomeActive()
+            }
+        }
+#endif
 #if DEBUG
         // Dev note: PlayerDebugPanel is drawn by MainAppContentView, not here.  This view ignores the safe area, so the panel would hide under the Dynamic Island.
         .onChange(of: debugSelection, initial: true) { _, selection in

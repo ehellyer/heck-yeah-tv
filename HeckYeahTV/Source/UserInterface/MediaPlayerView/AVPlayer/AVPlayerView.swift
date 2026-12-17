@@ -25,6 +25,9 @@ struct AVPlayerView: View {
     @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
     @State private var controller = AVPlaybackController()
     @State private var playbackAnalytics = PlaybackAnalytics()
+#if os(iOS)
+    @State private var playbackSession = PlaybackSession.shared
+#endif
 
     var body: some View {
         ZStack {
@@ -41,7 +44,9 @@ struct AVPlayerView: View {
                 onPlaybackFailure(url)
             }
             controller.setVolume(appState.playerVolume)
-            loadChannel(url: channel.url)
+            if allowsPlayback {
+                loadChannel(url: channel.url)
+            }
         }
         .onDisappear {
             playbackAnalytics.stopped()
@@ -49,17 +54,34 @@ struct AVPlayerView: View {
         }
         .onChange(of: channel.url) { _, newURL in
             playbackAnalytics.stopped()
-            loadChannel(url: newURL)
+            if allowsPlayback {
+                loadChannel(url: newURL)
+            }
         }
-        .onChange(of: scenePhase) { _, newPhase in
-            if newPhase == .active {
-                // Live stream: reload to rejoin at the live edge when returning to the foreground.
+        .onChange(of: allowsPlayback) { _, allowed in
+            if allowed {
+                // Live stream: reload to rejoin at the live edge.
                 loadChannel(url: channel.url)
             } else {
                 playbackAnalytics.stopped()
                 controller.stop()
             }
         }
+#if os(iOS)
+        .onChange(of: playbackSession.isBackgroundPlaybackEnabled, initial: true) { _, isEnabled in
+            controller.setBackgroundPlaybackEnabled(isEnabled)
+        }
+        .onChange(of: controller.pictureInPicture == nil, initial: true) {
+            if let pictureInPicture = controller.pictureInPicture {
+                playbackSession.register(pictureInPicture)
+            }
+        }
+        .onDisappear {
+            if let pictureInPicture = controller.pictureInPicture {
+                playbackSession.unregister(pictureInPicture)
+            }
+        }
+#endif
         .onChange(of: controller.hasStartedPlaying) { _, hasStarted in
             if hasStarted {
                 playbackAnalytics.started(channel)
@@ -77,6 +99,15 @@ struct AVPlayerView: View {
         .onChange(of: appState.selectedSubtitleTrackIndex) { _, index in
             controller.selectSubtitleTrack(index: index)
         }
+    }
+
+    /// iOS: PlaybackSession's rules (Control Center, background, interruptions).  Elsewhere: only while active.
+    private var allowsPlayback: Bool {
+#if os(iOS)
+        return playbackSession.allowsPlayback(in: scenePhase)
+#else
+        return scenePhase == .active
+#endif
     }
 
     private func loadChannel(url: URL) {
@@ -121,7 +152,33 @@ final class AVPlaybackController {
     @ObservationIgnored var onPlaybackFailure: ((URL) -> Void)?
 
     /// The layer rendering `player`; used to confirm video frames are actually displayed.
-    @ObservationIgnored weak var playerLayer: AVPlayerLayer?
+    @ObservationIgnored weak var playerLayer: AVPlayerLayer? {
+        didSet {
+#if os(iOS)
+            guard let playerLayer, playerLayer !== oldValue else { return }
+            // Set from the view's makeView, so wait for the view update to finish before changing observed state.
+            Task { @MainActor [weak self] in
+                guard let self, self.playerLayer === playerLayer else { return }
+                self.pictureInPicture = AVPlayerPictureInPicture(playerLayer: playerLayer)
+                self.pictureInPicture?.setStartsAutomaticallyFromInline(self.isBackgroundPlaybackEnabled)
+            }
+#endif
+        }
+    }
+
+#if os(iOS)
+    /// Picture in Picture for `playerLayer`; nil until the layer exists, or when the device can't do it.
+    private(set) var pictureInPicture: AVPlayerPictureInPicture?
+
+    /// Background Playback (Settings): keep playing in the background, and let Picture in Picture start by itself.
+    func setBackgroundPlaybackEnabled(_ isEnabled: Bool) {
+        isBackgroundPlaybackEnabled = isEnabled
+        player.audiovisualBackgroundPlaybackPolicy = isEnabled ? .continuesIfPossible : .automatic
+        pictureInPicture?.setStartsAutomaticallyFromInline(isEnabled)
+    }
+
+    @ObservationIgnored private var isBackgroundPlaybackEnabled = false
+#endif
 
     //MARK: - Private API
 

@@ -15,6 +15,9 @@ struct PlayerOverlay: View {
     @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
     @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
     @Injected(\.analytics) private var analytics
+#if os(iOS)
+    @State private var playbackSession = PlaybackSession.shared
+#endif
 #if DEBUG
     @AppStorage(PlayerDebugInfo.panelVisibleKey) private var isDebugPanelVisible = false
 #endif
@@ -81,7 +84,22 @@ struct PlayerOverlay: View {
 #endif
 
                 Spacer()
-                
+
+#if os(iOS)
+                // Picture in Picture, when the player on screen can do it (not on the Simulator).
+                if playbackSession.isPictureInPicturePossible || playbackSession.isPictureInPictureActive {
+                    Button(action: playbackSession.togglePictureInPicture) {
+                        Image(systemName: playbackSession.isPictureInPictureActive ? "pip.exit" : "pip.enter")
+                            .font(.system(size: 24))
+                            .foregroundStyle(.white)
+                            .frame(width: 50, height: 50)
+                            .glassEffect()
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(playbackSession.isPictureInPictureActive ? "Stop Picture in Picture" : "Picture in Picture")
+                }
+#endif
+
                 // Audio track selector button
                 if !appState.availableAudioTracks.isEmpty {
                     Menu {

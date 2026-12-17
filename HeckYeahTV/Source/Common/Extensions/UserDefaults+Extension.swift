@@ -47,22 +47,6 @@ extension UserDefaults {
         }
     }
     
-    /// A boolean indicating whether video playback is currently paused.
-    ///
-    /// This represents the paused state of the player, which is distinct from stopped playback.
-    /// Note that not all streams support pausing (e.g., live streams). The value is persisted
-    /// in `UserDefaults.standard`.
-    ///
-    /// - Returns: `true` if playback is paused, `false` if playing or stopped.
-    static var isPlayerPaused: Bool {
-        get {
-            standard.bool(forKey: AppKeys.SharedAppState.isPlayerPausedKey)
-        }
-        set {
-            standard.set(newValue, forKey: AppKeys.SharedAppState.isPlayerPausedKey)
-        }
-    }
-
     /// The app section (tab) that was last selected by the user.
     ///
     /// This property stores the user's last active tab to restore navigation state across
