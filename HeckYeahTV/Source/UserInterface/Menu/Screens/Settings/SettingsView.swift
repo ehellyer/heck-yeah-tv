@@ -66,6 +66,8 @@ struct SettingsView: View {
                     TunerRows()
                 }
 
+                PlaybackSettingsSection()
+
                 Section {
                     NavigationLink {
                         SettingsList {
@@ -83,6 +85,26 @@ struct SettingsView: View {
         .settingsScreenBackground()
         .settingsDestinations(navigationPath: $navigationPath)
         .trackScreen(.settings)
+    }
+}
+
+// MARK: - Playback (iOS)
+
+/// Background Playback: keep playing when the app leaves the screen.  See PlaybackSession.
+struct PlaybackSettingsSection: View {
+
+    @State private var playbackSession = PlaybackSession.shared
+
+    var body: some View {
+        Section {
+            Toggle(isOn: $playbackSession.isBackgroundPlaybackEnabled) {
+                SettingsRowLabel("Background Playback", systemImage: "pip")
+            }
+        } header: {
+            Text("Playback")
+        } footer: {
+            Text("Keeps playing when you leave the app or lock the screen. Going to the Home Screen moves the video into Picture in Picture.")
+        }
     }
 }
 #endif

@@ -15,6 +15,9 @@ struct VLCPlayerView: View {
     @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
     @State private var isStreamUnplayable = false
     @State private var isSwitchingStreams = false
+#if os(iOS)
+    @State private var playbackSession = PlaybackSession.shared
+#endif
 
     /// The channel to play, handed in by UnifiedPlayerView only when VLC is the chosen player.
     /// (Not read from `selectedChannel` here: this view would see an IPTV channel in the same update that
@@ -26,7 +29,7 @@ struct VLCPlayerView: View {
             SwiftVLCPlayerView(
                 selectedChannel: channel,
                 shouldPause: appState.isPlayerPaused,
-                scenePhase: scenePhase,
+                allowsPlayback: allowsPlayback,
                 playerVolume: appState.playerVolume,
                 isStreamUnplayable: $isStreamUnplayable,
                 isSwitchingStreams: $isSwitchingStreams
@@ -36,18 +39,28 @@ struct VLCPlayerView: View {
             if isStreamUnplayable {
                 UnplayableStreamOverlay()
             }
-            
+
             if isSwitchingStreams {
                 StreamSwitchingActivity()
             }
         }
         .trackScreen(.vlcPlayer)
-        .onChange(of: scenePhase) { oldPhase, newPhase in
-            // Resets flags when resuming from BG.
-            if newPhase == .active {
+        .onChange(of: allowsPlayback) { _, allowed in
+            // Resets flags when playback is allowed again (back from the background, or an interruption ended), so
+            // an unplayable stream gets another try.
+            if allowed {
                 isStreamUnplayable = false
                 isSwitchingStreams = false
             }
         }
+    }
+
+    /// iOS: PlaybackSession's rules (Control Center, background, interruptions).  Elsewhere: only while active.
+    private var allowsPlayback: Bool {
+#if os(iOS)
+        return playbackSession.allowsPlayback(in: scenePhase)
+#else
+        return scenePhase == .active
+#endif
     }
 }

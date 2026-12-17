@@ -46,7 +46,8 @@ struct SwiftVLCPlayerView: View {
 
     let selectedChannel: Channel?
     let shouldPause: Bool
-    let scenePhase: ScenePhase
+    /// False stops playback (scene, interruption and background rules - see VLCPlayerView).
+    let allowsPlayback: Bool
     let playerVolume: Int32
     @Binding var isStreamUnplayable: Bool
     @Binding var isSwitchingStreams: Bool
@@ -54,9 +55,15 @@ struct SwiftVLCPlayerView: View {
     @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
     @State private var controller = SwiftVLCPlaybackController()
     @State private var playbackAnalytics = PlaybackAnalytics()
+#if os(iOS)
+    @State private var playbackSession = PlaybackSession.shared
+    @State private var pictureInPicture: PiPController?
+    /// Listens for the Picture in Picture window closing (see PlaybackSession.pictureInPictureDidStop()).
+    @State private var pictureInPictureEventsTask: Task<Void, Never>?
+#endif
 
     var body: some View {
-        VideoView(controller.player)
+        videoView
             .onAppear {
                 controller.setVolume(playerVolume)
                 reconcile()
@@ -70,8 +77,8 @@ struct SwiftVLCPlayerView: View {
                 reconcile()
             }
             .onChange(of: shouldPause) { reconcile() }
-            .onChange(of: scenePhase) { _, newPhase in
-                if newPhase != .active {
+            .onChange(of: allowsPlayback) { _, allowed in
+                if not(allowed) {
                     playbackAnalytics.stopped()
                 }
                 reconcile()
@@ -102,16 +109,67 @@ struct SwiftVLCPlayerView: View {
             .onChange(of: controller.isSwitchingStreams) { _, isSwitching in
                 isSwitchingStreams = isSwitching
             }
+#if os(iOS)
+            .onChange(of: pictureInPicture) { oldValue, newValue in
+                pictureInPictureEventsTask?.cancel()
+                pictureInPictureEventsTask = nil
+                if let oldValue {
+                    playbackSession.unregister(oldValue)
+                }
+                if let newValue {
+                    newValue.onRestoreUserInterface = { completion in
+                        PlaybackSession.shared.restoreUserInterfaceFromPictureInPicture()
+                        completion(true)
+                    }
+                    playbackSession.register(newValue)
+                    // A plain task, not .task: it has to hear the window close while the app is in the background.
+                    pictureInPictureEventsTask = Task { @MainActor in
+                        for await event in newValue.pipEvents {
+                            if case .didStop = event {
+                                PlaybackSession.shared.pictureInPictureDidStop()
+                            }
+                        }
+                    }
+                }
+            }
+            .onDisappear {
+                pictureInPictureEventsTask?.cancel()
+                pictureInPictureEventsTask = nil
+                if let pictureInPicture {
+                    playbackSession.unregister(pictureInPicture)
+                }
+            }
+#endif
     }
 
-    /// Pushes the current channel, pause intent and scene phase to the controller.
+    /// iOS: SwiftVLC's Picture in Picture capable view.  It only lets Picture in Picture start by itself (going to the
+    /// Home Screen) with Background Playback on.  That choice is fixed when the view is made, so the view is rebuilt
+    /// when the setting changes.
+    @ViewBuilder
+    private var videoView: some View {
+#if os(iOS)
+        PiPVideoView(controller.player,
+                     controller: $pictureInPicture,
+                     startsAutomaticallyFromInline: playbackSession.isBackgroundPlaybackEnabled)
+            .id(playbackSession.isBackgroundPlaybackEnabled)
+#else
+        VideoView(controller.player)
+#endif
+    }
+
+    /// Pushes the current channel, pause intent and whether playback is allowed to the controller.
     private func reconcile() {
         controller.update(url: selectedChannel?.url,
                           shouldPause: shouldPause,
-                          isSceneActive: scenePhase == .active,
+                          isPlaybackAllowed: allowsPlayback,
                           isMarkedUnplayable: isStreamUnplayable)
     }
 }
+
+#if os(iOS)
+/// SwiftVLC's Picture in Picture controller already has what PlaybackSession needs.
+extension PiPController: PictureInPictureControlling {}
+#endif
 
 //MARK: - SwiftVLCPlaybackController
 
@@ -172,11 +230,11 @@ final class SwiftVLCPlaybackController {
     //MARK: - Player controls
 
     /// Reconciles the selected channel and play/pause intent with the player state.
-    func update(url: URL?, shouldPause: Bool, isSceneActive: Bool, isMarkedUnplayable: Bool) {
+    func update(url: URL?, shouldPause: Bool, isPlaybackAllowed: Bool, isMarkedUnplayable: Bool) {
         self.shouldPause = shouldPause
 
-        // Very coarse: if the app is not active, stop.
-        guard isSceneActive, let url else {
+        // Not allowed to play (scene, interruption or background rules): stop.  Allowed again reloads, below.
+        guard isPlaybackAllowed, let url else {
             stop()
             return
         }

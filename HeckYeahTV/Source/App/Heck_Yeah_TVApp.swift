@@ -147,8 +147,7 @@ struct Heck_Yeah_TVApp: App {
         if appState.isFirstLaunch {
             let multilineMessage: NSString = """
             ⚠️ Resetting some appState values on first launch...
-            
-            appState.isPlayerPaused = false
+
             appState.showAppMenu = false
             appState.showProgramDetailCarousel = nil
             appState.scanForTuners = nil
@@ -156,8 +155,7 @@ struct Heck_Yeah_TVApp: App {
             appState.dateLastIPTVChannelFetch = nil
             UserDefaults.lastLANAuthorizationStatus = .notDetermined
             """
-            
-            appState.isPlayerPaused = false
+
             appState.showAppMenu = false
             appState.showProgramDetailCarousel = nil
             appState.scanForTuners = nil
