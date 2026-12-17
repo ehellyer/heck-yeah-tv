@@ -136,6 +136,28 @@ How it works:
 - **Unplayable:** sets `isStreamUnplayable`. `VLCPlayerView` shows `UnplayableStreamOverlay` and the controller stops the player. Selecting a different channel clears the flag.
 - **VLC errors:** libVLC's own error state/event is handled separately: up to `maxErrorRetries` (3) retries in `handleError()`.
 
+### A/V Drift Reload
+
+On HDHomeRun streams, audio and video could drift apart after a blip (lost packets) or an ad break, and only a channel change put them back in sync. libVLC has no A/V offset API, but it logs how late audio or video is, so the controller watches those warnings (in every build) and reloads the stream when the drift is too large.
+
+| Item | Value | Why |
+|---|---|---|
+| Signals | `picture is too late to be displayed (missing N ms)` (video), `playback (way) too late (N µs)` (audio) | libVLC's own lateness warnings |
+| `driftThreshold` | 500 ms | Short bursts (up to ~400 ms) recover by themselves |
+| `driftStartupGrace` | 10s after `.playing` | Startup bursts of ~1s are normal |
+| `driftReloadCooldown` | 30s | A channel can't get stuck reloading |
+
+- The reload is `restartCurrentStream()`: fresh media for the same URL, the same thing a channel change does.
+- No reload while paused. Drift reloads don't count toward `maxStallRecoveries`.
+
+### Clock Master
+
+libVLC 4's default clock (`clock-master` "auto", audio drives the clock) is kept on purpose. `clock-master=input` (follow the stream's PCR, as VLC 3 did) was tried and made audio cut in and out: audio was always ~200 ms "too late" for the input clock, so libVLC flushed its buffers every 2–3 s (`playback way too late (…): flushing buffers`).
+
+### Audio Session After the Boot Chime
+
+The app has one `AVAudioSession`. The boot chime (`BootSoundPlayer` in `BootSplashView.swift`) uses `.ambient`. When it finishes (or can't play), it switches the session to `.playback` + `.moviePlayback`, so the players start on a TV-appropriate session.
+
 ## Related Fix: VLC Audio Track Selection
 
 With VLCKit 3, track "indexes" were elementary stream (ES) ids tied to one media instance. Stale ids after reloads selected the wrong rendition, and a late-arriving audio rendition led to a `-1` selection, which VLC treats as **Disable** (silent audio).
@@ -173,6 +195,7 @@ Useful console lines:
 | `SwiftVLC: Playback stalled mid-stream … reloading attempt n of 3` | VLC reload in progress |
 | `SwiftVLC: Playback healthy since last stall recovery - resetting recovery count` | Reload budget restored |
 | `SwiftVLC: Marking stream as unplayable: …` | Final failure; overlay shown |
+| `SwiftVLC: A/V drift of N ms (limit 500 ms) - reloading stream. libVLC: …` | Drift reload in progress |
 | `AVPlayer: Detected N audio tracks and M subtitle tracks …` | Track menus populated |
 
 libVLC's own log is forwarded to the app log in DEBUG builds at `.error` (`libVLC [module] message`). To investigate VLC stalls, temporarily lower `minimumLevel` in `startLibVLCLoggingIfNeeded()` in `SwiftVLCPlayerView.swift` and look for:
@@ -183,7 +206,8 @@ libVLC's own log is forwarded to the app log in DEBUG builds at `.error` (`libVL
 
 ## Known Limitations & Future Work
 
-- **VLC media options are minimal.** libVLC 4 runs with its defaults plus `network-caching=1000` and `http-reconnect`. The VLC 3 tuning options (and `forceSoftwareDecode`) were not carried over; add them back only if a need is shown.
+- **VLC media options are minimal.** libVLC 4 runs with its defaults plus `network-caching=1000` and `http-reconnect`. The VLC 3 tuning options (and `forceSoftwareDecode`) were not carried over; add them back only if a need is shown. `clock-master=input` was tried and reverted (see Clock Master).
+- **Drift detection relies on libVLC's warnings.** If audio falls behind video without libVLC logging it as late, the drift reload won't trigger; `no-ts-trust-pcr` is the next thing to try.
 - **The fallback lasts only one session.** A stream that fails in AVPlayer goes back to AVPlayer on the next launch.
 - **AVPlayer volume is capped.** App volume settings above 100 play at normal level, because AVPlayer can't amplify.
 - **The Simulator differs from devices.** The tvOS Simulator can't decode video for some streams in AVPlayer (BBC Top Gear), and the iOS device plays them fine. Fallback covers it, but test on devices.

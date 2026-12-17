@@ -17,8 +17,6 @@ struct BootSplashView: View {
     private var title: String
     private var subtitle: String
     private var autoPlaySound: Bool
-    private var soundName: String
-    private var soundExt: String
     
     @Injected(\.sharedAppState) private var appState: AppStateProvider
     
@@ -30,14 +28,10 @@ struct BootSplashView: View {
     
     init(title: String = "Heck\(nonBreakingSpace)Yeah\(nonBreakingSpace)TV",
          subtitle: String = "Discovering channels",
-         autoPlaySound: Bool = true,
-         soundName: String = "soft-startup-sound",
-         soundExt: String = "mp3") {
+         autoPlaySound: Bool = true) {
         self.title = title
         self.subtitle = subtitle
         self.autoPlaySound = autoPlaySound
-        self.soundName = soundName
-        self.soundExt = soundExt
     }
     
     // Adaptive font sizes based on platform
@@ -166,23 +160,31 @@ struct BootSplashView: View {
     private func playBootChimeIfNeeded() {
         guard autoPlaySound, !didPlay else { return }
         didPlay = true
-        BootSoundPlayer.shared.play(resource: soundName, ext: soundExt)
+        BootSoundPlayer.shared.play()
     }
 }
 
 //MARK: - Audio helper
 
-final class BootSoundPlayer: NSObject, @unchecked Sendable {
+/// Plays the boot chime, then sets the app's audio session up for TV.
+///
+/// Dev Note: - The audio session is shared by the whole app
+/// `AVAudioSession.sharedInstance()` is one session for every player in the app (this chime, AVPlayer for IPTV, and
+/// libVLC).  The chime uses `.ambient` so it mixes with other audio, but that would otherwise stay in place for TV
+/// playback too: AVPlayer doesn't set the session itself (libVLC does).  So when the chime ends, the session switches
+/// to `.playback` + `.moviePlayback`, as a TV app should be.
+nonisolated final class BootSoundPlayer: NSObject, AVAudioPlayerDelegate, @unchecked Sendable {
     static let shared = BootSoundPlayer()
     private var player: AVAudioPlayer?
-    
-    func play(resource: String, ext: String) {
-        guard let audioDataAsset = NSDataAsset(name: "BootSound") else {
-            return
-        }
-        
-        // Session activation and player setup are blocking calls, so run them off the main thread.
+
+    /// Plays the "BootSound" data asset.
+    func play() {
+        // Session setup and player setup are blocking calls, so run them off the main thread.
         Task.detached(priority: .userInitiated) { [weak self] in
+            guard let audioDataAsset = NSDataAsset(name: "BootSound") else {
+                Self.configureSessionForTV()
+                return
+            }
 #if !os(macOS)
             let session = AVAudioSession.sharedInstance()
             try? session.setCategory(.ambient, mode: .default, options: [.duckOthers])
@@ -190,14 +192,37 @@ final class BootSoundPlayer: NSObject, @unchecked Sendable {
 #endif
             do {
                 let audio = try AVAudioPlayer(data: audioDataAsset.data)
+                audio.delegate = self
                 audio.volume = 1.0
                 audio.prepareToPlay()
                 audio.play()
                 self?.player = audio
             } catch {
-                // Ignore: boot chime is optional
+                // The boot chime is optional, but the session still needs setting up for TV.
+                Self.configureSessionForTV()
             }
         }
+    }
+
+    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        self.player = nil
+        Task.detached(priority: .userInitiated) {
+            Self.configureSessionForTV()
+        }
+    }
+
+    /// Switches the app's shared audio session to movie playback (see the Dev Note on this class).  Skipped when it's
+    /// already set, e.g. libVLC set it when a tuner channel started before the chime ended.
+    private static func configureSessionForTV() {
+#if !os(macOS)
+        let session = AVAudioSession.sharedInstance()
+        guard session.category != .playback || session.mode != .moviePlayback else { return }
+        do {
+            try session.setCategory(.playback, mode: .moviePlayback)
+        } catch {
+            logError("BootSoundPlayer: Unable to set the audio session for TV playback - \(error)")
+        }
+#endif
     }
 }
 

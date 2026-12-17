@@ -28,6 +28,18 @@ import SwiftVLC
 //   5) Stall before the stream ever played, or reloads exhausted -> isStreamUnplayable. VLCPlayerView shows
 //      UnplayableStreamOverlay and the player stops. Selecting another channel clears the flag.
 // Separately, libVLC's own error state is retried up to maxErrorRetries in handleError().
+//
+// Dev Note: - A/V drift reload (B14)
+// Why: on HDHomeRun streams, audio and video can drift apart after a blip (lost packets) or an ad break, and only a
+// channel change put them back in sync.  libVLC has no A/V offset API, but it logs how late audio or video is.
+// How:
+//   1) startDriftMonitor() subscribes to libVLC's warnings in every build (low volume at warning level).
+//   2) lateness(in:) reads "picture is too late to be displayed (missing N ms)" (video) and
+//      "playback (way) too late (N µs)" (audio).
+//   3) Over driftThreshold (500 ms) -> restartCurrentStream(), the same fresh media a channel change uses.
+//   4) Not in the first driftStartupGrace (10s) after .playing (startup bursts of ~1s are normal), not while paused,
+//      and at most once per driftReloadCooldown (30s), so a channel can't get stuck reloading.  Drift reloads don't
+//      count toward maxStallRecoveries.
 
 /// VLC player view backed by SwiftVLC (libVLC 4).
 struct SwiftVLCPlayerView: View {
@@ -116,6 +128,7 @@ final class SwiftVLCPlaybackController {
 
     init() {
         startEventLoop()
+        startDriftMonitor()
         Self.startLibVLCLoggingIfNeeded()
     }
 
@@ -147,6 +160,14 @@ final class SwiftVLCPlaybackController {
     // nil until playback has actually progressed; marks "startup" for the threshold.
     @ObservationIgnored private var lastPlaybackTime: Duration?
     @ObservationIgnored private var lastProgressDate = Date()
+
+    // Drift recovery - see the "A/V drift reload" Dev Note at the top of this file.
+    @ObservationIgnored private let driftThreshold: Duration = .milliseconds(500)
+    @ObservationIgnored private let driftStartupGrace: TimeInterval = 10
+    @ObservationIgnored private let driftReloadCooldown: TimeInterval = 30
+    /// When libVLC last reported .playing after a load, reload or buffering; nil while (re)starting.
+    @ObservationIgnored private var playingSince: Date?
+    @ObservationIgnored private var lastDriftReloadDate: Date?
 
     //MARK: - Player controls
 
@@ -203,6 +224,8 @@ final class SwiftVLCPlaybackController {
         hasReachedPlaying = false
         stallRecoveryCount = 0
         lastStallRecoveryDate = nil
+        playingSince = nil
+        lastDriftReloadDate = nil
         isStreamUnplayable = false
         isSwitchingStreams = true
         resetTracks()
@@ -237,6 +260,10 @@ final class SwiftVLCPlaybackController {
 
     /// Builds media for a live stream. libVLC 4 uses its defaults except for the options below; the old VLC 3
     /// tuning options were intentionally not carried over until a need is shown.
+    ///
+    /// libVLC 4's default clock (clock-master "auto") is kept on purpose.  "input" (follow the stream's PCR, as VLC 3
+    /// did) was tried for B14 and made audio cut in and out: audio was always ~200 ms "too late" for the input clock,
+    /// so libVLC flushed it every 2-3 s.  Drift is handled by the watchdog's drift reload instead.
     private func makeMedia(url: URL) throws(VLCError) -> Media {
         let media = try Media(url: url)
         media.addOption(":network-caching=1000")   // Network buffer in milliseconds.
@@ -244,15 +271,21 @@ final class SwiftVLCPlaybackController {
         return media
     }
 
-    /// Fresh media for the same URL - what a manual channel switch away and back does.
+    /// Stall recovery: reloads the stream, counted against maxStallRecoveries.
     private func reloadCurrentStream() {
-        guard let url = currentURL else { return }
         stallRecoveryCount += 1
         lastStallRecoveryDate = Date()
+        logWarning("SwiftVLC: Playback stalled mid-stream (likely ad discontinuity) - reloading attempt \(stallRecoveryCount) of \(maxStallRecoveries)")
+        restartCurrentStream()
+    }
+
+    /// Fresh media for the same URL - what a manual channel switch away and back does.
+    private func restartCurrentStream() {
+        guard let url = currentURL else { return }
         lastPlaybackTime = nil
         lastProgressDate = Date()
+        playingSince = nil
         resetTracks()
-        logWarning("SwiftVLC: Playback stalled mid-stream (likely ad discontinuity) - reloading attempt \(stallRecoveryCount) of \(maxStallRecoveries)")
         do {
             try player.play(try makeMedia(url: url))
         } catch {
@@ -304,6 +337,7 @@ final class SwiftVLCPlaybackController {
                         if not(hasReachedPlaying) {
                             hasReachedPlaying = true
                         }
+                        playingSince = Date()
                         errorRetryCount = 0
                         isSwitchingStreams = false
                         isStreamUnplayable = false
@@ -340,6 +374,7 @@ final class SwiftVLCPlaybackController {
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(0.5))
             guard let self, self.hasActiveMedia, self.currentURL == url else { return }
+            self.playingSince = nil
             do {
                 try self.player.play(try self.makeMedia(url: url))
             } catch {
@@ -455,6 +490,54 @@ final class SwiftVLCPlaybackController {
         }
         markUnplayable()
         return false
+    }
+
+    //MARK: - A/V drift monitoring
+
+    /// Watches libVLC's warnings for audio or video running late, in every build.  See the "A/V drift reload" Dev Note.
+    private func startDriftMonitor() {
+        let stream = VLCInstance.shared.logStream(minimumLevel: .warning)
+        // Ends on the first log entry after the controller is released (weak self).
+        Task { @MainActor [weak self] in
+            for await entry in stream {
+                guard let self else { return }
+                if let lateness = Self.lateness(in: entry.message) {
+                    self.handleLateness(lateness, message: entry.message)
+                }
+            }
+        }
+    }
+
+    /// How late libVLC says audio or video is, from its warnings:
+    /// - "picture is too late to be displayed (missing 384 ms)": video behind the clock, in milliseconds.
+    /// - "playback too late (154610): up-sampling" / "playback way too late (191693): flushing buffers": audio behind
+    ///   the clock, in microseconds.
+    private static func lateness(in message: String) -> Duration? {
+        if let match = message.firstMatch(of: /picture is too late to be displayed \(missing (\d+) ms\)/),
+           let milliseconds = Int(match.1) {
+            return .milliseconds(milliseconds)
+        }
+        if let match = message.firstMatch(of: /playback (?:way )?too late \((\d+)\)/),
+           let microseconds = Int(match.1) {
+            return .microseconds(microseconds)
+        }
+        return nil
+    }
+
+    /// Reloads the stream (what a channel change does) when audio or video is more than driftThreshold late.
+    private func handleLateness(_ lateness: Duration, message: String) {
+        guard lateness > driftThreshold,
+              hasActiveMedia,
+              not(shouldPause),
+              player.state.isPlaying,
+              let playingSince,
+              Date().timeIntervalSince(playingSince) > driftStartupGrace else { return }
+        if let lastDriftReloadDate, Date().timeIntervalSince(lastDriftReloadDate) < driftReloadCooldown {
+            return
+        }
+        lastDriftReloadDate = Date()
+        logDebug("SwiftVLC: A/V drift of \(lateness.formatted(.units(allowed: [.milliseconds]))) (limit \(driftThreshold.formatted(.units(allowed: [.milliseconds])))) - reloading stream.  libVLC: \(message)")
+        restartCurrentStream()
     }
 
     //MARK: - DEBUG panel publishing
