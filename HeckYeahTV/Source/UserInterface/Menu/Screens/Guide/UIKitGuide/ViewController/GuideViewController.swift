@@ -448,10 +448,10 @@ class GuideViewController: UIViewController {
             case .jumpToNow:
                 jumpToNow()
             case .carousel:
-                if appState.showProgramDetailCarousel == nil, let view = targetFocusView {
+                if appState.showProgramDetailCarousel == nil, case .program = focusTarget {
                     // Keep didUpdateFocus from redirecting this restore to the selected channel.
                     isRestoringCarouselFocus = true
-                    requestFocus(on: view)
+                    requestFocus(focusTarget)
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
                         self?.isRestoringCarouselFocus = false
                     }
@@ -546,8 +546,9 @@ class GuideViewController: UIViewController {
             }
         }
         collectionView.layoutIfNeeded()
-        if let cell = collectionView.cellForItem(at: IndexPath(item: item, section: row)) {
-            requestFocus(on: cell)
+        let indexPath = IndexPath(item: item, section: row)
+        if collectionView.cellForItem(at: indexPath) != nil, let target = focusTarget(for: indexPath) {
+            requestFocus(target)
         }
     }
 
@@ -636,7 +637,23 @@ class GuideViewController: UIViewController {
 
     //MARK: - Private API - Focus
 
-    private weak var targetFocusView: UIView?
+    /// What focus should go to.  An identifier, not a cell: cells are reused, so after a reload (for example when the
+    /// timeline's range arrives) a stored cell can be showing a different row.  The view is looked up when needed.
+    private enum FocusTarget: Equatable {
+        /// The playing channel's cell (or the first row's, with nothing playing).
+        case selectedChannel
+        /// A row's channel cell.
+        case channel(ChannelId)
+        /// A program block, for example the one the program details carousel was opened from.
+        case program(channelId: ChannelId, programId: ChannelProgramId)
+        /// A row's "No guide information" block.
+        case noGuide(ChannelId)
+        /// The "Turn Off Favorites Only" button in the no favorites view.
+        case noFavoritesButton
+    }
+
+    /// Starts on the selected channel, so focus entering the guide goes straight there.
+    private var focusTarget: FocusTarget = .selectedChannel
 
     /// True for a moment after the program carousel closes, while focus goes back to its program cell.
     private var isRestoringCarouselFocus = false
@@ -651,23 +668,54 @@ class GuideViewController: UIViewController {
         return collectionView.indexPath(for: cell)
     }
 
-    private func selectedChannelView() -> UIView? {
-        guard let channelId = targetChannelId, let row = rowByChannelId[channelId],
-              let cell = collectionView.cellForItem(at: IndexPath(item: 0, section: row)) else {
-            logError("Cell for targetChannelId not found in visible cells")
-            return nil
+    /// The view currently showing `target`, if it's on screen.  `cellForItem(at:)` only returns visible cells, and
+    /// returns whichever cell shows that index path right now.
+    private func view(for target: FocusTarget) -> UIView? {
+        switch target {
+            case .selectedChannel:
+                guard let channelId = targetChannelId else { return nil }
+                return view(for: .channel(channelId))
+            case .channel(let channelId):
+                guard let row = rowByChannelId[channelId] else { return nil }
+                return collectionView.cellForItem(at: IndexPath(item: 0, section: row))
+            case .program(let channelId, let programId):
+                guard let row = rowByChannelId[channelId],
+                      let index = programStore.programs(for: channelId)?.firstIndex(where: { $0.id == programId }) else { return nil }
+                return collectionView.cellForItem(at: IndexPath(item: index + 1, section: row))
+            case .noGuide(let channelId):
+                guard let row = rowByChannelId[channelId] else { return nil }
+                return collectionView.cellForItem(at: IndexPath(item: 1, section: row))
+            case .noFavoritesButton:
+                return noFavoriteChannelsHostingController.parent != nil ? noFavoriteChannelsHostingController.view : nil
         }
-        return cell
+    }
+
+    /// The focus target for what an index path shows.
+    private func focusTarget(for indexPath: IndexPath) -> FocusTarget? {
+        switch gridItem(at: indexPath) {
+            case .channel(let channelId):
+                return .channel(channelId)
+            case .program(let program):
+                return .program(channelId: program.channelId, programId: program.id)
+            case .noGuide(let channelId):
+                return .noGuide(channelId)
+            case nil:
+                return nil
+        }
     }
 
     private func applySelectedChannelFocus() {
-        targetFocusView = selectedChannelView()
-        if let view = targetFocusView {
-            requestFocus(on: view)
-        }
+        requestFocus(.selectedChannel)
     }
 
-    private func requestFocus(on view: UIView) {
+    private func requestFocus(_ target: FocusTarget) {
+        // Set the target FIRST so preferredFocusEnvironments returns it.  Set even when its cell isn't on screen yet,
+        // so a later focus update (the delayed one below, or focus entering the guide) still finds it.
+        focusTarget = target
+        guard let view = view(for: target) else {
+            logError("No visible view for focus target \(target)")
+            return
+        }
         guard view.canBecomeFocused else {
             logError("View is not focusable: \(type(of: view))")
             return
@@ -680,12 +728,11 @@ class GuideViewController: UIViewController {
         }
 
         logDebug("Requesting focus on: \(type(of: view))")
-        // Set the target view FIRST so preferredFocusEnvironments returns it
-        targetFocusView = view
         updateFocusIfNeeded()
         setNeedsFocusUpdate()
 
         // Calling a 2nd time after a delay because the Focus engine is a real pain in the ass.  Yes this is a hack to get around an Apple Framework bug.
+        // preferredFocusEnvironments looks the target's view up again, so a reload in between can't redirect this.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
             // Request focus update on the view controller which triggers call to preferredFocusEnvironments
             self.updateFocusIfNeeded()
@@ -712,7 +759,8 @@ extension GuideViewController {
 
     override var preferredFocusEnvironments: [any UIFocusEnvironment] {
         var environments: [UIFocusEnvironment] = [UIFocusEnvironment]()
-        self.targetFocusView.map { environments.append($0) }
+        let targetView = view(for: focusTarget)
+        targetView.map { environments.append($0) }
         environments.append(self.collectionView)
         return environments
     }
@@ -743,12 +791,14 @@ extension GuideViewController {
             .compactMap { $0 as? GuideGridChannelCell }
             .filter { $0 !== removedCell }
         let removedY = removedCell?.frame.minY ?? 0
-        if let replacement = candidates.min(by: { abs($0.frame.minY - removedY) < abs($1.frame.minY - removedY) }) {
-            requestFocus(on: replacement)
+        if let replacement = candidates.min(by: { abs($0.frame.minY - removedY) < abs($1.frame.minY - removedY) }),
+           let indexPath = collectionView.indexPath(for: replacement),
+           let target = focusTarget(for: indexPath) {
+            requestFocus(target)
         } else if noFavoriteChannelsHostingController.parent != nil {
-            // The hosting view itself can't take focus, so requestFocus(on:) won't do.  As a preferred environment,
+            // The hosting view itself can't take focus, so requestFocus(_:) won't do.  As a preferred environment,
             // the focus system finds its only focusable view, the "Turn Off Favorites Only" button.
-            targetFocusView = noFavoriteChannelsHostingController.view
+            focusTarget = .noFavoritesButton
             setNeedsFocusUpdate()
             updateFocusIfNeeded()
         }
@@ -803,7 +853,7 @@ extension GuideViewController {
         // Moving down from the Favorites button keeps the default behavior.
         guard context.focusHeading == .right || context.focusHeading.isEmpty else { return }
         // Focus returning to its own target (for example the program cell after the carousel closes) is already right.
-        if let targetFocusView, nextView === targetFocusView || nextView.isDescendant(of: targetFocusView) { return }
+        if let targetView = view(for: focusTarget), nextView === targetView || nextView.isDescendant(of: targetView) { return }
         let isReturningFromCarousel = isRestoringCarouselFocus
 
         DispatchQueue.main.async { [weak self] in
@@ -811,8 +861,8 @@ extension GuideViewController {
             // After the carousel closes, focus belongs on the program cell it was opened from.
             // The restore request alone doesn't always land there, so redirect to it.
             if isReturningFromCarousel {
-                if let programView = self.targetFocusView, programView.window != nil, not(programView.isFocused) {
-                    self.requestFocus(on: programView)
+                if let programView = self.view(for: self.focusTarget), programView.window != nil, not(programView.isFocused) {
+                    self.requestFocus(self.focusTarget)
                 }
                 return
             }
@@ -821,8 +871,8 @@ extension GuideViewController {
             if not(self.isSelectedChannelVisible) {
                 self.scrollToSelectedChannel(animated: false)
             }
-            guard let target = self.selectedChannelView(), not(target.isFocused) else { return }
-            self.requestFocus(on: target)
+            guard let target = self.view(for: .selectedChannel), not(target.isFocused) else { return }
+            self.requestFocus(.selectedChannel)
         }
     }
 
@@ -914,7 +964,7 @@ extension GuideViewController: UICollectionViewDelegate {
                 watch(channelId)
             case .program(let program):
                 // Focus goes back to this block when the carousel closes.
-                targetFocusView = collectionView.cellForItem(at: indexPath)
+                focusTarget = .program(channelId: program.channelId, programId: program.id)
                 model.showDetails(program)
             case nil:
                 break
@@ -953,7 +1003,7 @@ extension GuideViewController: UICollectionViewDelegate {
             if let program {
                 actions.append(Self.action(.programDetails) {
                     guard let self else { return }
-                    self.targetFocusView = self.collectionView.cellForItem(at: indexPath)
+                    self.focusTarget = .program(channelId: program.channelId, programId: program.id)
                     self.model.showDetails(program)
                 })
             }
