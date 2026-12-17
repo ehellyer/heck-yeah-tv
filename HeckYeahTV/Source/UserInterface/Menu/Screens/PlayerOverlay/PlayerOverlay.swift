@@ -26,6 +26,9 @@ struct PlayerOverlay: View {
 
             Spacer()
 
+            // tvOS has no play/pause or volume buttons: the Siri Remote has play/pause, and its volume buttons control
+            // the TV or receiver.
+#if !os(tvOS)
             // Play/Pause button
             Button(action: {
                 appState.isPlayerPaused.toggle()
@@ -40,9 +43,11 @@ struct PlayerOverlay: View {
             .buttonStyle(.plain)
 
             Spacer()
+#endif
 
             // Bottom controls (volume, audio track selector, and closed caption selector)
             HStack(spacing: 20) {
+#if !os(tvOS)
                 // Volume controls (left side)
                 HStack(spacing: 15) {
                     Button(action: volumeDown) {
@@ -73,7 +78,8 @@ struct PlayerOverlay: View {
                     .buttonStyle(.plain)
                 }
                 .padding(.leading, 30)
-                
+#endif
+
                 Spacer()
                 
                 // Audio track selector button

@@ -38,7 +38,7 @@ struct MenuTabView: View {
                 // The collapsed sidebar.  Select or Back on it opens the sidebar.
                 // Keeps its row while the sidebar is open so the content doesn't shift.
                 HStack {
-                    MenuSidebarPill(section: appState.selectedTab, action: expandSidebar)
+                    MenuSidebarPill(item: .section(appState.selectedTab), action: expandSidebar)
                         // Also hidden while the program carousel is open, so it doesn't show through behind the carousel title,
                         // and on screens below a section's root, where its chevron looks like a Back button but it opens
                         // the sidebar.  (Back on the remote goes back there.)
@@ -75,12 +75,6 @@ struct MenuTabView: View {
         .frame(maxWidth: .infinity)
         .background(Color.clear)
         .task {
-            // Sanity check.  Now Playing is an action, not a section, so the menu always opens on a section.
-            if appState.selectedTab == .playerControls {
-                appState.selectedTab = .guide
-            }
-        }
-        .task {
             await expandSidebarWhenLeftMovementFails()
         }
         .task(id: sidebar.isExpanded) {
@@ -111,8 +105,11 @@ struct MenuTabView: View {
     @ViewBuilder
     private var sectionContent: some View {
         switch appState.selectedTab {
-            case .guide, .playerControls:
+            case .guide:
                 ChannelsContainer()
+                    .onExitCommand(perform: expandSidebar)
+            case .playerControls:
+                PlayerOverlay()
                     .onExitCommand(perform: expandSidebar)
             case .recents:
                 RecentsView()
@@ -135,18 +132,19 @@ struct MenuTabView: View {
         sidebar.collapse()
     }
 
-    private func select(_ section: AppSection) {
-        if section == .playerControls {
-            // Now Playing closes the menu.  The current section is kept, so MenuActivationView's reopen rule still applies.
-            analytics.log(.screenViewed(screenName: ScreenName.nowPlaying.rawValue))
-            collapseSidebar()
-            withAnimation {
-                appState.showAppMenu = false
-            }
-            return
+    private func select(_ item: SidebarItem) {
+        switch item {
+            case .nowPlaying:
+                // Now Playing closes the menu.  The current section is kept, so MenuActivationView's reopen rule still applies.
+                analytics.log(.screenViewed(screenName: ScreenName.nowPlaying.rawValue))
+                collapseSidebar()
+                withAnimation {
+                    appState.showAppMenu = false
+                }
+            case .section(let section):
+                appState.selectedTab = section
+                collapseSidebar()
         }
-        appState.selectedTab = section
-        collapseSidebar()
     }
 
     /// Expands the sidebar when the user presses Left and focus can't move any further left in the content
@@ -226,9 +224,33 @@ final class MenuSidebarModel {
 
 // MARK: - Sidebar
 
+/// A sidebar menu item: Now Playing, which closes the menu, or a section of the menu.
+private enum SidebarItem: Hashable, Identifiable {
+    case nowPlaying
+    case section(AppSection)
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+            case .nowPlaying: return "Now Playing"
+            case .section(let section): return section.title
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+            case .nowPlaying: return "play.fill"
+            // The Player section shares AppSection's "play.fill" with Now Playing, so it gets its own icon here.
+            case .section(.playerControls): return "slider.horizontal.3"
+            case .section(let section): return section.systemImage
+        }
+    }
+}
+
 /// What can have focus in the sidebar: a menu item, or one of the contextual options below the divider.
 private enum SidebarFocus: Hashable {
-    case section(AppSection)
+    case item(SidebarItem)
     case favoritesOnly
 }
 
@@ -242,13 +264,17 @@ private struct MenuSidebar: View {
 
     /// The section the content is showing.  Gets default focus, a subtle highlight, and decides the contextual options.
     let selectedSection: AppSection
-    let onSelect: (AppSection) -> Void
+    let onSelect: (SidebarItem) -> Void
     let onDismiss: () -> Void
 
     @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
 
     /// Now Playing first, then the sections.
-    private let items: [AppSection] = [.playerControls, .guide, .recents, .settings]
+    private let items: [SidebarItem] = [.nowPlaying,
+                                        .section(.playerControls),
+                                        .section(.guide),
+                                        .section(.recents),
+                                        .section(.settings)]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -259,15 +285,15 @@ private struct MenuSidebar: View {
                 .padding(.horizontal, 24)
                 .padding(.bottom, 24)
 
-            ForEach(items) { section in
+            ForEach(items) { item in
                 Button {
-                    onSelect(section)
+                    onSelect(item)
                 } label: {
-                    Label(title(for: section), systemImage: section.systemImage)
+                    Label(item.title, systemImage: item.systemImage)
                 }
-                .buttonStyle(SidebarItemButtonStyle(isFocused: focusedItem == .section(section),
-                                                    isSelected: section == selectedSection))
-                .focused($focusedItem, equals: .section(section))
+                .buttonStyle(SidebarItemButtonStyle(isFocused: focusedItem == .item(item),
+                                                    isSelected: item == .section(selectedSection)))
+                .focused($focusedItem, equals: .item(item))
             }
 
             contextualOptions
@@ -279,7 +305,7 @@ private struct MenuSidebar: View {
         .frame(maxHeight: .infinity, alignment: .top)
         .glassEffect(.regular, in: .rect(cornerRadius: 40))
         .focusSection()
-        .defaultFocus($focusedItem, .section(selectedSection))
+        .defaultFocus($focusedItem, .item(.section(selectedSection)))
         .onMoveCommand { direction in
             if direction == .right {
                 onDismiss()
@@ -289,7 +315,7 @@ private struct MenuSidebar: View {
             // Take focus from the content behind (disabling the UIKit guide doesn't move its focus).
             // Wait a runloop so the buttons are in the hierarchy before focusing one.
             DispatchQueue.main.async {
-                focusedItem = .section(selectedSection)
+                focusedItem = .item(.section(selectedSection))
             }
         }
     }
@@ -314,10 +340,6 @@ private struct MenuSidebar: View {
             case .playerControls, .recents, .settings:
                 EmptyView()
         }
-    }
-
-    private func title(for section: AppSection) -> String {
-        section == .playerControls ? "Now Playing" : section.title
     }
 }
 
@@ -366,7 +388,7 @@ private struct FavoritesOnlyLabel: View {
 /// Selecting it, or pressing Back on it, opens the sidebar.
 private struct MenuSidebarPill: View {
 
-    let section: AppSection
+    let item: SidebarItem
     let action: () -> Void
 
     @FocusState private var isFocused: Bool
@@ -376,7 +398,7 @@ private struct MenuSidebarPill: View {
             HStack(spacing: 14) {
                 Image(systemName: "chevron.left")
                     .font(.callout.weight(.bold))
-                Label(section.title, systemImage: section.systemImage)
+                Label(item.title, systemImage: item.systemImage)
                     .labelStyle(.titleAndIcon)
                     .font(.callout.weight(.semibold))
             }
@@ -384,7 +406,7 @@ private struct MenuSidebarPill: View {
         .buttonStyle(MenuSidebarPillButtonStyle(isFocused: isFocused))
         .focused($isFocused)
         .onExitCommand(perform: action)
-        .accessibilityLabel("\(section.title) menu")
+        .accessibilityLabel("\(item.title) menu")
     }
 }
 

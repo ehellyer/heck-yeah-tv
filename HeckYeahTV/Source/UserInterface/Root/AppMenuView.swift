@@ -25,7 +25,7 @@ struct AppMenuView: View {
             case .settings:
                 return true
 #if os(tvOS)
-            case .guide, .playerControls:
+            case .guide:
                 return true
 #endif
             default:
