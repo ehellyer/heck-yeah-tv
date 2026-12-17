@@ -51,9 +51,15 @@ struct MainAppContentView: View {
             PlayerDebugPanel()
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .accessibilityHidden(true)
-                //.allowsHitTesting(false)
                 .focusable(false)
+#if os(tvOS)
+                // On tvOS, below the app menu (5) and MenuActivationView (40).  tvOS won't focus a view that another view
+                // covers, so a panel on top blocked focus on the sidebar under it.  It still shows over the video, and
+                // through the Player section.
+                .zIndex(4)
+#else
                 .zIndex(60)
+#endif
 #endif
             
 #if os(macOS)

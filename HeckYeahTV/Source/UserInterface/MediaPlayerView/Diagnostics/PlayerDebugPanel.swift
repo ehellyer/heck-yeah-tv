@@ -23,28 +23,64 @@ struct PlayerDebugPanel: View {
     
     var body: some View {
         if isVisible {
+#if os(tvOS)
+            // No ScrollView on tvOS.  A tvOS scroll view whose content overflows becomes focusable (so the remote can
+            // scroll it), which pulled focus away from the menu.  The two-column layout keeps the panel on screen instead.
+            panel
+#else
             ScrollView {
-                // Redraw once per second so the "updated ... ago" ages stay current.
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    VStack(alignment: .leading, spacing: 2) {
-                        section("Player", lines: playerLines)
-                        section("Channel", lines: channelLines)
-                        section("App State", lines: appStateLines)
-                        switch debugInfo.activePlayer {
-                            case .avPlayer:
-                                section("AVPlayer \(age(of: debugInfo.avPlayerUpdatedAt, now: context.date))", lines: debugInfo.avPlayerLines)
-                            case .vlc:
-                                section("SwiftVLC \(age(of: debugInfo.vlcUpdatedAt, now: context.date))", lines: debugInfo.vlcLines)
-                        }
-                    }
-                    .padding(10)
-                    .frame(maxWidth: Self.panelWidth, alignment: .leading)
-                    .background(.black.opacity(0.65), in: RoundedRectangle(cornerRadius: 10))
-                }
-                .padding(Self.panelInset)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
+                panel
             }
+#endif
+        }
+    }
+
+    private var panel: some View {
+        // Redraw once per second so the "updated ... ago" ages stay current.
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+#if os(tvOS)
+            // Two columns side by side: one column of every section is taller than the tvOS screen.
+            HStack(alignment: .top, spacing: 20) {
+                column { appSections }
+                column { playerStatsSection(now: context.date) }
+            }
+#else
+            column {
+                appSections
+                playerStatsSection(now: context.date)
+            }
+#endif
+        }
+        .padding(Self.panelInset)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// One panel box.
+    private func column<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            content()
+        }
+        .padding(10)
+        .frame(maxWidth: Self.panelWidth, alignment: .leading)
+        .background(.black.opacity(0.65), in: RoundedRectangle(cornerRadius: 10))
+    }
+
+    @ViewBuilder
+    private var appSections: some View {
+        section("Player", lines: playerLines)
+        section("Channel", lines: channelLines)
+        section("App State", lines: appStateLines)
+    }
+
+    /// The active player's watchdog state and stream stats.
+    @ViewBuilder
+    private func playerStatsSection(now: Date) -> some View {
+        switch debugInfo.activePlayer {
+            case .avPlayer:
+                section("AVPlayer \(age(of: debugInfo.avPlayerUpdatedAt, now: now))", lines: debugInfo.avPlayerLines)
+            case .vlc:
+                section("SwiftVLC \(age(of: debugInfo.vlcUpdatedAt, now: now))", lines: debugInfo.vlcLines)
         }
     }
     
@@ -119,9 +155,10 @@ struct PlayerDebugPanel: View {
     }
     
 #if os(tvOS)
-    private static let fontSize: CGFloat = 20
-    private static let labelWidth: CGFloat = 230
-    private static let panelWidth: CGFloat = 900
+    // Two columns of this width fit across the screen, and each column (about 20 rows) fits its height.
+    private static let fontSize: CGFloat = 18
+    private static let labelWidth: CGFloat = 200
+    private static let panelWidth: CGFloat = 760
     private static let panelInset: CGFloat = 40
 #else
     private static let fontSize: CGFloat = 10
