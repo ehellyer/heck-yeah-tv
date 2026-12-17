@@ -59,23 +59,10 @@ struct ChannelProgramsCarousel: View {
             // The pages scroll edge to edge, but each page's content is inset by its own side's safe area plus a margin,
             // so nothing sits under the notch / rounded corners or touches the screen edge.
             ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(spacing: 0) {
-                    ForEach(0..<channelPrograms.count, id: \.self) { index in
-                        let channelProgram = channelPrograms[index]
-                        
-                        ProgramDetailView(channelProgram: channelProgram)
-                            .padding(.leading, Self.pageInset(safeArea: sideSafeAreaInsets.leading))
-                            .padding(.trailing, Self.pageInset(safeArea: sideSafeAreaInsets.trailing))
-                            .containerRelativeFrame(.horizontal)
-                            .id(index)
-                            .scrollTransition(.animated) { content, phase in
-                                content
-                                    .opacity(phase.isIdentity ? 1 : 0.0)
-                            }
-                    }
-                }
+                CarouselPages(channelPrograms: channelPrograms,
+                              leadingInset: Self.pageInset(safeArea: sideSafeAreaInsets.leading),
+                              trailingInset: Self.pageInset(safeArea: sideSafeAreaInsets.trailing))
             }
-            .scrollTargetLayout()
             .scrollTargetBehavior(.paging)
             .ignoresSafeArea(.all)
             .scrollPosition(id: $scrollPositionId)
@@ -89,11 +76,8 @@ struct ChannelProgramsCarousel: View {
                     }
             }
             
-            PageControlView(numberOfPages: channelPrograms.count,
-                            activePage: scrollPositionId,
-                            onPageChange: { index in
-                scrollPositionId = index
-            })
+            CarouselPageControl(channelPrograms: channelPrograms,
+                                scrollPositionId: $scrollPositionId)
             .fixedSize(horizontal: false, vertical: true)
             .tint(.white)
             .foregroundStyle(Color.white)
@@ -146,6 +130,53 @@ struct ChannelProgramsCarousel: View {
             }
         }
 #endif
+    }
+}
+
+/// The carousel's pages.  This is its own Equatable view so that when the carousel's body re-runs on a page change,
+/// SwiftUI sees the same inputs and skips this body, instead of re-running the ForEach for every page in the lazy
+/// stack's window.
+private struct CarouselPages: View, Equatable {
+
+    let channelPrograms: [ChannelProgram]
+    let leadingInset: CGFloat
+    let trailingInset: CGFloat
+
+    static func == (lhs: CarouselPages, rhs: CarouselPages) -> Bool {
+        lhs.leadingInset == rhs.leadingInset
+            && lhs.trailingInset == rhs.trailingInset
+            && lhs.channelPrograms.map(\.id) == rhs.channelPrograms.map(\.id)
+    }
+
+    var body: some View {
+        LazyHStack(spacing: 0) {
+            ForEach(0..<channelPrograms.count, id: \.self) { index in
+                let channelProgram = channelPrograms[index]
+                ProgramDetailView(channelProgram: channelProgram)
+                    .padding(.leading, leadingInset)
+                    .padding(.trailing, trailingInset)
+                    .containerRelativeFrame(.horizontal)
+                    .id(index)
+            }
+        }
+        .scrollTargetLayout()
+    }
+}
+
+/// The carousel's page dots.  Shows the active page from the scroll position (a page index), and tapping a dot scrolls
+/// to that page.
+private struct CarouselPageControl: View {
+
+    let channelPrograms: [ChannelProgram]
+
+    @Binding var scrollPositionId: Int?
+
+    var body: some View {
+        PageControlView(numberOfPages: channelPrograms.count,
+                        activePage: scrollPositionId,
+                        onPageChange: { index in
+            scrollPositionId = index
+        })
     }
 }
 

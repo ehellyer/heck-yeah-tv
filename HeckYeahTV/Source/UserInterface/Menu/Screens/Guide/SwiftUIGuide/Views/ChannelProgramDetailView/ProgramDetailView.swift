@@ -14,11 +14,12 @@ struct ProgramDetailView: View {
     
 #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 #endif
-    
+
     var body: some View {
         ScrollView {
-            if isWidthCompact {
+            if isPhonePortrait {
                 // iPhone portrait: too narrow for side by side, so the image goes above the text.
                 VStack(alignment: .leading, spacing: 10) {
                     programImage
@@ -40,10 +41,10 @@ struct ProgramDetailView: View {
             }
         }
     }
-    
-    private var isWidthCompact: Bool {
+
+    private var isPhonePortrait: Bool {
 #if os(iOS)
-        return horizontalSizeClass == .compact
+        return horizontalSizeClass == .compact && verticalSizeClass == .regular
 #else
         return false
 #endif
