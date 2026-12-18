@@ -13,10 +13,10 @@ struct StreamSwitchingActivity: View {
     
     var body: some View {
         ZStack {
-            Color.black
+            Color.playerBackground
             
             ProgressView()
-                .progressViewStyle(CircularProgressViewStyle(tint: .gray))
+                .progressViewStyle(CircularProgressViewStyle(tint: .activityIndicator))
                 .controlSize(.large)
                 .scaleEffect(2)
         }

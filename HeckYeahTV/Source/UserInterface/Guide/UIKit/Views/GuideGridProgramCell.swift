@@ -145,7 +145,7 @@ final class GuideGridProgramCell: UICollectionViewCell {
             cardView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
         ])
 
-        progressView.backgroundColor = UIColor(GuideColors.accent)
+        progressView.backgroundColor = UIColor(resource: .guideAccent)
         cardView.addSubview(progressView)
 
         titleLabel.lineBreakMode = .byTruncatingTail
@@ -161,7 +161,7 @@ final class GuideGridProgramCell: UICollectionViewCell {
         textTrailing = trailing
         NSLayoutConstraint.activate([leading, trailing, textStack.centerYAnchor.constraint(equalTo: cardView.centerYAnchor)])
 
-        contentView.layer.shadowColor = UIColor.black.cgColor
+        contentView.layer.shadowColor = UIColor(resource: .shadow).cgColor
         contentView.layer.shadowOffset = CGSize(width: 0, height: 12)
         contentView.layer.shadowRadius = 18
         contentView.layer.shadowOpacity = 0
@@ -187,11 +187,11 @@ final class GuideGridProgramCell: UICollectionViewCell {
 
     private func updateAppearance() {
         if isFocused {
-            cardView.backgroundColor = .white
+            cardView.backgroundColor = UIColor(resource: .focusedBackground)
             cardView.layer.borderWidth = 0
-            titleLabel.textColor = UIColor(GuideColors.surface)
-            subtitleLabel.textColor = UIColor(GuideColors.surface).withAlphaComponent(0.7)
-            contentView.layer.shadowOpacity = 0.5
+            titleLabel.textColor = UIColor(resource: .guideSurface)
+            subtitleLabel.textColor = UIColor(resource: .guideFocusedSecondaryText)
+            contentView.layer.shadowOpacity = 1
             return
         }
         let fill = isNoGuide ? GuideColors.noGuideBlock : GuidePresentation.blockFill(isNow: isAiring)
@@ -199,7 +199,7 @@ final class GuideGridProgramCell: UICollectionViewCell {
         cardView.layer.borderColor = UIColor(GuidePresentation.blockStroke(isSelected: isHeroSelected)).cgColor
         cardView.layer.borderWidth = GuidePresentation.blockStrokeWidth(isSelected: isHeroSelected)
         titleLabel.textColor = UIColor(isNoGuide ? GuideColors.secondaryText : GuideColors.text)
-        subtitleLabel.textColor = UIColor(GuideColors.secondaryText)
+        subtitleLabel.textColor = UIColor(resource: .guideSecondaryText)
         contentView.layer.shadowOpacity = 0
     }
 

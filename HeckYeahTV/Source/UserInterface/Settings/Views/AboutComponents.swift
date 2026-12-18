@@ -144,7 +144,7 @@ struct ContactSupportScreen: View {
                     .resizable()
                     .frame(width: 320, height: 320)
                     .padding(20)
-                    .background(RoundedRectangle(cornerRadius: 24).fill(.white))
+                    .background(RoundedRectangle(cornerRadius: 24).fill(.settingsQRCodeBackground))
                     .accessibilityLabel("QR code for an email to \(AboutInfo.supportEmail)")
             }
 
@@ -315,7 +315,7 @@ private struct DocumentBlockView: View {
 #if os(tvOS)
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
-            .background(RoundedRectangle(cornerRadius: 12).fill(.white.opacity(isFocused ? 0.08 : 0)))
+            .background(RoundedRectangle(cornerRadius: 12).fill(isFocused ? Color.settingsRowFocus : .clear))
             .focusable()
             .focused($isFocused)
 #endif

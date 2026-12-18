@@ -70,7 +70,7 @@ struct MainAppContentView: View {
                 AppMenuView()
                     .presentationBackground(.clear)
                     .zIndex(5)
-                    .background(Color.guideTransparency)
+                    .background(Color.menuBackdrop)
             }
 #elseif os(tvOS)
             if appState.showAppMenu {
@@ -78,7 +78,7 @@ struct MainAppContentView: View {
                     .background(TransparentBackground())
                     .presentationBackground(.clear)
                     .zIndex(5)
-                    .background(Color.guideTransparency)
+                    .background(Color.menuBackdrop)
                 
                     .focusScope(guideScope)
                     // No programmatic focus on the whole menu here.  Focusing the container hands focus to its first focusable view,
@@ -117,7 +117,7 @@ struct MainAppContentView: View {
                 .background(TransparentBackground())
                 .presentationBackground(.clear)
                 .zIndex(5)
-                .background(Color.guideTransparency)
+                .background(Color.menuBackdrop)
                 // The cover hogs the spotlight, so alerts from the views beneath it can't show.  It presents the new tuner prompt itself (e.g. after Settings > Refresh Devices).
                 .newTunerPrompt(isActive: appState.showAppMenu)
         }
@@ -241,8 +241,6 @@ extension MainAppContentView {
 //    let selectedChannelId = swiftDataController.channelBundleMap.map[3]
     
     return ZStack {
-        //Color.yellow.ignoresSafeArea()
-        
         MainAppContentView()
             .background(Color.clear)
             .onAppear {
@@ -266,8 +264,6 @@ extension MainAppContentView {
     let selectedChannel = swiftDataController.channel(for: channelId)
     
     return ZStack {
-        //Color.yellow.ignoresSafeArea()
-        
         MainAppContentView()
             .background(Color.clear)
             .onAppear {

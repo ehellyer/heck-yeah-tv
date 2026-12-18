@@ -137,21 +137,21 @@ final class GuideGridChannelCell: UICollectionViewCell {
         contentView.addSubview(cardView)
 
         accentBar.translatesAutoresizingMaskIntoConstraints = false
-        accentBar.backgroundColor = UIColor(GuideColors.accent)
+        accentBar.backgroundColor = UIColor(resource: .guideAccent)
         cardView.addSubview(accentBar)
 
         // Logo in a rounded tile, with the favorite star badge over its top-right corner.
         logoBackground.translatesAutoresizingMaskIntoConstraints = false
-        logoBackground.backgroundColor = UIColor.white.withAlphaComponent(0.08)
+        logoBackground.backgroundColor = UIColor(resource: .logoTileBackground)
         logoImageView.translatesAutoresizingMaskIntoConstraints = false
         logoImageView.contentMode = .scaleAspectFit
-        logoImageView.tintColor = UIColor(GuideColors.secondaryText)
+        logoImageView.tintColor = UIColor(resource: .guideSecondaryText)
         logoBackground.addSubview(logoImageView)
 
         starBadge.translatesAutoresizingMaskIntoConstraints = false
-        starBadge.backgroundColor = UIColor(GuideColors.surface)
+        starBadge.backgroundColor = UIColor(resource: .guideSurface)
         starImageView.translatesAutoresizingMaskIntoConstraints = false
-        starImageView.tintColor = UIColor(GuideColors.star)
+        starImageView.tintColor = UIColor(resource: .guideStar)
         starImageView.contentMode = .scaleAspectFit
         starBadge.addSubview(starImageView)
         contentView.addSubview(starBadge)
@@ -164,9 +164,9 @@ final class GuideGridChannelCell: UICollectionViewCell {
         textStack.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         textStack.setContentHuggingPriority(.defaultLow, for: .horizontal)
 
-        qualityBadge.backgroundColor = UIColor(GuideColors.badge)
+        qualityBadge.backgroundColor = UIColor(resource: .guideBadge)
         qualityLabel.translatesAutoresizingMaskIntoConstraints = false
-        qualityLabel.textColor = UIColor(GuideColors.secondaryText)
+        qualityLabel.textColor = UIColor(resource: .guideSecondaryText)
         qualityBadge.addSubview(qualityLabel)
         qualityBadge.setContentHuggingPriority(.required, for: .horizontal)
         qualityBadge.setContentCompressionResistancePriority(.required, for: .horizontal)
@@ -225,7 +225,7 @@ final class GuideGridChannelCell: UICollectionViewCell {
             qualityBadge.bottomAnchor.constraint(equalTo: qualityLabel.bottomAnchor, constant: 4),
         ])
 
-        contentView.layer.shadowColor = UIColor.black.cgColor
+        contentView.layer.shadowColor = UIColor(resource: .shadow).cgColor
         contentView.layer.shadowOffset = CGSize(width: 0, height: 12)
         contentView.layer.shadowRadius = 18
         contentView.layer.shadowOpacity = 0
@@ -256,14 +256,14 @@ final class GuideGridChannelCell: UICollectionViewCell {
         starBadge.isHidden = not(isFavorite)
         accentBar.isHidden = not(isPlaying)
         if isFocused {
-            cardView.backgroundColor = .white
-            titleLabel.textColor = UIColor(GuideColors.surface)
-            subtitleLabel.textColor = UIColor(GuideColors.surface).withAlphaComponent(0.7)
-            contentView.layer.shadowOpacity = 0.5
+            cardView.backgroundColor = UIColor(resource: .focusedBackground)
+            titleLabel.textColor = UIColor(resource: .guideSurface)
+            subtitleLabel.textColor = UIColor(resource: .guideFocusedSecondaryText)
+            contentView.layer.shadowOpacity = 1
         } else {
             cardView.backgroundColor = UIColor(isPlaying ? GuideColors.channelCellPlaying : GuideColors.channelCell)
-            titleLabel.textColor = UIColor(GuideColors.text)
-            subtitleLabel.textColor = UIColor(GuideColors.secondaryText)
+            titleLabel.textColor = UIColor(resource: .guideText)
+            subtitleLabel.textColor = UIColor(resource: .guideSecondaryText)
             contentView.layer.shadowOpacity = 0
         }
     }

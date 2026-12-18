@@ -55,7 +55,7 @@ struct HDHomeRunProbeTestView: View {
                     .padding()
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.black.opacity(0.8))
+            .background(Color.debugProbeBackground)
             .cornerRadius(8)
             .padding()
         }

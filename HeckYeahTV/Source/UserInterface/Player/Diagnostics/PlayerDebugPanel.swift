@@ -63,7 +63,7 @@ struct PlayerDebugPanel: View {
         }
         .padding(10)
         .frame(maxWidth: Self.panelWidth, alignment: .leading)
-        .background(.black.opacity(0.65), in: RoundedRectangle(cornerRadius: 10))
+        .background(.debugPanelBackground, in: RoundedRectangle(cornerRadius: 10))
     }
 
     @ViewBuilder
@@ -132,15 +132,15 @@ struct PlayerDebugPanel: View {
     private func section(_ title: String, lines: [DebugLine]) -> some View {
         Text(title)
             .font(.system(size: Self.fontSize, weight: .bold, design: .monospaced))
-            .foregroundStyle(.yellow)
+            .foregroundStyle(.debugHighlight)
             .padding(.top, 4)
         ForEach(lines) { line in
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(line.label)
-                    .foregroundStyle(.white.opacity(0.7))
+                    .foregroundStyle(.debugLabel)
                     .frame(width: Self.labelWidth, alignment: .leading)
                 Text(line.value)
-                    .foregroundStyle(line.isWarning ? .orange : .white)
+                    .foregroundStyle(line.isWarning ? .debugWarning : .lightContent)
                     .lineLimit(2)
                     .truncationMode(.middle)
             }
@@ -196,7 +196,7 @@ struct PlayerDebugPanel: View {
     
     return TVPreviewView {
         ZStack(alignment: .topLeading) {
-            Color.gray
+            Color.previewNeutralBackground
             PlayerDebugPanel()
         }
     }

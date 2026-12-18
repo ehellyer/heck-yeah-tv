@@ -105,7 +105,7 @@ struct LoadImageAsync: View {
     let channel = swiftDataController.channel(for: channelId)!
     
     return ZStack {
-        Color.white.edgesIgnoringSafeArea(.all)
+        Color.previewLightBackground.edgesIgnoringSafeArea(.all)
 //        let url = URL(string: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTautuE9CFa_e3-R9rmr1ohpatXGj6m8xWyqg&s")!
         let url = channel.logoURL!
         LoadImageAsync(url: url,

@@ -46,7 +46,7 @@ private struct RecentCardButtonBody: View {
                 }
             }
             .contentShape(shape)
-            .shadow(color: .black.opacity(isFocused ? 0.5 : 0), radius: 18, y: 12)
+            .shadow(color: isFocused ? .shadow : .clear, radius: 18, y: 12)
             .scaleEffect(scale(isPressed: configuration.isPressed))
             .animation(.easeOut(duration: 0.15), value: isFocused)
             .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
@@ -72,7 +72,7 @@ private struct RecentCardBackground: ViewModifier {
     
     func body(content: Content) -> some View {
         if isFocused {
-            content.background(shape.fill(Color.white))
+            content.background(shape.fill(Color.focusedBackground))
         } else {
             content.glassEffect(glass, in: shape)
         }

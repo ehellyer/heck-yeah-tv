@@ -61,7 +61,7 @@ struct DustyView: View {
                                               height: particleSize)
                     
                     gContext.fill(Path(ellipseIn: particleRect),
-                                  with: .color(.white.opacity(opacity)))
+                                  with: .color(.bootDust.opacity(opacity)))
                     
                     // Add multiple glow layers for softer appearance
                     for glowLayer in 1...2 {
@@ -75,7 +75,7 @@ struct DustyView: View {
                                               height: glowSize)
                         
                         gContext.fill(Path(ellipseIn: glowRect),
-                                      with: .color(.white.opacity(glowOpacity * 0.3)))
+                                      with: .color(.bootDust.opacity(glowOpacity * 0.3)))
                     }
                 }
             }
@@ -86,5 +86,5 @@ struct DustyView: View {
 #Preview("Dusty View") {
     DustyView()
         .ignoresSafeArea()
-        .background(Color.black)
+        .background(Color.previewDarkBackground)
 }

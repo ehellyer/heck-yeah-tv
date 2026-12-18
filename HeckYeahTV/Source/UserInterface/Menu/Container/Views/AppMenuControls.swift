@@ -43,7 +43,7 @@ struct AppSectionMenu<MenuLabel: View>: View {
                             })
                 ) {
                     Label("Favorites Only", systemImage: "star.fill")
-                        .tint(Color.yellow)
+                        .tint(Color.favoriteStar)
                         .labelStyle(.titleAndIcon)
                 }
             }
@@ -53,7 +53,7 @@ struct AppSectionMenu<MenuLabel: View>: View {
                 .labelStyle(.titleAndIcon)
         }
         .buttonStyle(.automatic)
-        .tint(.white)
+        .tint(.lightContent)
         .accessibilityLabel("Menu")
     }
 }
@@ -90,7 +90,7 @@ struct AppMenuDoneButton<ButtonLabel: View>: View {
             label
         }
         .buttonStyle(.automatic)
-        .tint(.white)
+        .tint(.lightContent)
         .accessibilityLabel("Done")
     }
 }

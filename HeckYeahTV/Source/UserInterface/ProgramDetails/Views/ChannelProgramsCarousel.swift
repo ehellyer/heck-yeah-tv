@@ -40,7 +40,7 @@ struct ChannelProgramsCarousel: View {
             HStack {
                 Spacer()
                 ChannelName(channel: channel)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.lightContent)
                 Spacer()
 #if !os(tvOS)
                 Button {
@@ -50,7 +50,7 @@ struct ChannelProgramsCarousel: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .font(.system(size: 32))
-                        .foregroundColor(.white.opacity(0.8))
+                        .foregroundStyle(.programDetailsCloseButton)
                 }
                 .buttonStyle(.plain)
                 .padding()
@@ -81,15 +81,15 @@ struct ChannelProgramsCarousel: View {
             CarouselPageControl(channelPrograms: channelPrograms,
                                 scrollPositionId: $scrollPositionId)
             .fixedSize(horizontal: false, vertical: true)
-            .tint(.white)
-            .foregroundStyle(Color.white)
+            .tint(.lightContent)
+            .foregroundStyle(Color.lightContent)
             .padding(.top, 10)
 #if os(macOS)
             .padding(.bottom, 10)
 #endif
         }
         .frame(maxHeight: .infinity)
-        .background(.black)
+        .background(.programDetailsBackground)
         .focusable()
         .onAppear() {
             

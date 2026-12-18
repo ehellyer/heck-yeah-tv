@@ -62,7 +62,7 @@ struct GuideHeroView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .bottom) {
             Rectangle()
-                .fill(Color.white.opacity(0.06))
+                .fill(Color.guideHeroDivider)
                 .frame(height: 1)
         }
         .task(id: FavoriteKey(channelId: channel?.id, revision: model.favoritesRevision)) {

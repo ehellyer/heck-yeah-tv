@@ -17,13 +17,13 @@ struct NoChannelsInChannelBundle: View {
         VStack(spacing: 12) {
             Image(systemName: "tv.slash")
                 .font(.system(size: 56))
-                .foregroundStyle(.guideForegroundNoFocus)
+                .foregroundStyle(.lightContent)
             Text("There are no channels in this bundle")
                 .font(.headline)
-                .foregroundStyle(.guideForegroundNoFocus)
+                .foregroundStyle(.lightContent)
             Text("Go to Settings to create your channel bundle")
                 .font(.subheadline)
-                .foregroundStyle(.guideForegroundNoFocus)
+                .foregroundStyle(.lightContent)
             
             // Wrap button in a focusable region that spans the width
             HStack {

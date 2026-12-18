@@ -39,7 +39,7 @@ enum RecentsPresentation {
     
     /// The card's glass tint: the guide's channel cell colors, see-through so the video shows behind.
     static func glassTint(isPlaying: Bool) -> Color {
-        return isPlaying ? GuideColors.channelCellPlaying.opacity(0.75) : GuideColors.channelCell.opacity(0.55)
+        return isPlaying ? Color.recentsCardTintPlaying : Color.recentsCardTint
     }
     
     /// Primary text: dark on the white focused card (tvOS), else the guide's text color.
@@ -49,6 +49,6 @@ enum RecentsPresentation {
     
     /// Secondary text (channel name, times, "No guide information").
     static func secondaryTextColor(isFocused: Bool) -> Color {
-        return isFocused ? GuideColors.surface.opacity(0.7) : GuideColors.secondaryText
+        return isFocused ? GuideColors.focusedSecondaryText : GuideColors.secondaryText
     }
 }

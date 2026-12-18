@@ -34,7 +34,7 @@ struct GuideTimeRulerView: View {
                 let tickHeight = metrics.rulerHeight * tick.heightFraction
                 
                 Rectangle()
-                    .fill(Color.white.opacity(tick.opacity))
+                    .fill(Color.guideRulerTick.opacity(tick.opacity))
                     .frame(width: 1, height: tickHeight)
                     .offset(x: x, y: metrics.rulerHeight - tickHeight)
                 
@@ -55,7 +55,7 @@ struct GuideTimeRulerView: View {
                 
                 Text(GuidePresentation.shortTime(model.now))
                     .font(.system(size: metrics.rulerFontSize * 0.85, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.guideNowPillText)
                     .padding(.horizontal, 5)
                     .padding(.vertical, 1)
                     .background(Capsule().fill(GuideColors.nowLine))
@@ -90,7 +90,7 @@ struct GuideTimeRulerView: View {
         .background(GuideColors.ruler)
         .overlay(alignment: .bottom) {
             Rectangle()
-                .fill(Color.white.opacity(0.08))
+                .fill(Color.guideRulerLine)
                 .frame(height: 1)
         }
     }

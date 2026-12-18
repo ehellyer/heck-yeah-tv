@@ -45,7 +45,7 @@ struct GuideTVHeroView: View {
         .overlay(alignment: .bottom) {
             // The divider runs to the screen edge, like the grid's ruler below it.
             Rectangle()
-                .fill(Color.white.opacity(0.06))
+                .fill(Color.guideHeroDivider)
                 .frame(height: 1)
                 .ignoresSafeArea(edges: .horizontal)
         }

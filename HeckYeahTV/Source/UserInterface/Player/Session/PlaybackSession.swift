@@ -289,9 +289,9 @@ final class PlaybackSession {
         return UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { context in
             let tile = CGRect(x: 0, y: 0, width: side, height: side)
             // Same as the guide's logo tile: the channel cell color with 8% white on top.
-            UIColor(GuideColors.channelCell).setFill()
+            UIColor(resource: .guideChannelCell).setFill()
             context.fill(tile)
-            UIColor.white.withAlphaComponent(0.08).setFill()
+            UIColor(resource: .logoTileBackground).setFill()
             context.fill(tile)
 
             // Fit the logo inside the padding, keeping its shape.

@@ -62,8 +62,8 @@ struct ProgramDetailView: View {
                 .frame(maxWidth: .infinity)
                 .overlay {
                     LoadImageAsync(url: url)
-                        .tint(.guideForegroundNoFocus)
-                        .foregroundColor(.guideForegroundNoFocus)
+                        .tint(.lightContent)
+                        .foregroundStyle(.lightContent)
                         .cornerRadius(15)
                 }
         }

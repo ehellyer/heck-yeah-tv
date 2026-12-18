@@ -32,7 +32,7 @@ struct TVPreviewView<T: View>: View {
                     )
                     .ignoresSafeArea()
                 
-                Color.guideTransparency
+                Color.menuBackdrop
                     .ignoresSafeArea()
                 
                 self.contentView()
