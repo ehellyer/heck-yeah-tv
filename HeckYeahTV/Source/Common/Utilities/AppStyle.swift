@@ -8,23 +8,13 @@
 
 import SwiftUI
 
-/// Sizes and fonts for the older screens (splash, Recents rows, program carousel), per platform.  The guide uses
-/// `GuideMetrics` and `GuideColors`; Settings uses `SettingsStyle`.
+/// Sizes and fonts for the older screens (splash, channel name rows, program carousel), per platform.  The guide uses
+/// `GuideMetrics` and `GuideColors`, Recents `RecentsMetrics`, and Settings `SettingsStyle`.
 @MainActor
 struct AppStyle {
 
     /// The space around each app menu screen on macOS (see MenuPickerView).
     static let macMenuPadding: CGFloat = 16
-    
-    static var cornerRadius: CGFloat {
-        return 20
-    }
-    
-#if os(tvOS)
-    static let rowHeight : CGFloat = 110
-#else
-    static let rowHeight : CGFloat = 70
-#endif
     
     @MainActor
     struct BootSplashScreen {
@@ -48,40 +38,16 @@ struct AppStyle {
         
     }
     
-    @MainActor
-    struct FavoritesView {
-#if os(tvOS)
-        static let width: CGFloat = 100
-        static let scaleEffect: CGFloat = 1.2
-        static let height : CGFloat = AppStyle.rowHeight
-        static let internalHorizontalPadding: CGFloat = 15
-        static let internalVerticalPadding: CGFloat = 15
-#else
-        static let width: CGFloat = 60
-        static let scaleEffect: CGFloat = 1.5
-        static let height : CGFloat = AppStyle.rowHeight
-        static let internalHorizontalPadding: CGFloat = 15
-        static let internalVerticalPadding: CGFloat = 15
-#endif
-    }
-    
+    /// `ChannelName` and `ChannelViewSubTitle` (Settings channel rows, program carousel).
     @MainActor
     struct ChannelView {
 #if os(tvOS)
-        static let minWidth: CGFloat = 420
-        static let height: CGFloat = AppStyle.rowHeight
         static let logoFrame: CGFloat = 70
         static let internalHorizontalPadding: CGFloat = 15
-        static let internalVerticalPadding: CGFloat = 15
-        static let favButtonTrailing: CGFloat = 25
         static let countryFlagSize = CGSize(width: 30, height: 20)
 #else
-        static let minWidth: CGFloat = 300
-        static let height : CGFloat = AppStyle.rowHeight
         static let logoFrame: CGFloat = 60
         static let internalHorizontalPadding: CGFloat = 15
-        static let internalVerticalPadding: CGFloat = 15
-        static let favButtonTrailing: CGFloat = 15
         static let countryFlagSize = CGSize(width: 20, height: 13)
 #endif
     }
@@ -93,41 +59,6 @@ struct AppStyle {
 #else
         static let channelNameBottomPadding: CGFloat = 20
 #endif
-    }
-    
-    /// Recents row spacing, plus the colors and focus grow for `FocusableButtonStyle`.
-    @MainActor
-    struct ChannelRow {
-#if os(tvOS)
-        static let rowSpacing: CGFloat = 15
-#else
-        static let rowSpacing: CGFloat = 10
-#endif
-        
-        private static let focusGrowth: CGFloat = 5 // Fixed pixel growth
-        
-        static func scaleAmount(for size: CGSize, isFocused: Bool) -> CGFloat {
-            guard isFocused else { return 1.0 }
-            let minDimension = max(size.width, 1.0)
-            let scaleFactor = (minDimension + focusGrowth) / minDimension
-            return scaleFactor
-        }
-        
-        static func foregroundColor(isFocused: Bool) -> Color {
-            if isFocused {
-                return .guideForegroundFocused
-            } else {
-                return .guideForegroundNoFocus
-            }
-        }
-        
-        static func backgroundColor(isFocused: Bool, isPlaying: Bool) -> Color {
-            if isFocused {
-                return .guideBackgroundFocused
-            } else {
-                return isPlaying ? .guideSelectedChannelBackground : .guideBackgroundNoFocus
-            }
-        }
     }
     
     @MainActor

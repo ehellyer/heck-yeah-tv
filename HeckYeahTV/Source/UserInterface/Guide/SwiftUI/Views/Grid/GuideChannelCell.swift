@@ -75,25 +75,6 @@ struct GuideChannelCell: View {
     }
     
     private var logo: some View {
-        let size = metrics.channelLogoSize
-        return LoadImageAsync(url: channel?.logoURL,
-                              defaultImage: Image(systemName: "tv"),
-                              showProgressView: false)
-            .padding(size * 0.1)
-            .frame(width: size, height: size)
-            .background(RoundedRectangle(cornerRadius: size * 0.2).fill(Color.white.opacity(0.08)))
-            .clipShape(RoundedRectangle(cornerRadius: size * 0.2))
-            .tint(GuideColors.secondaryText)
-            .overlay(alignment: .topTrailing) {
-                if isFavorite {
-                    Image(systemName: "star.fill")
-                        .font(.system(size: size * 0.24, weight: .bold))
-                        .foregroundStyle(GuideColors.star)
-                        .padding(size * 0.06)
-                        .background(Circle().fill(GuideColors.surface))
-                        .offset(x: size * 0.12, y: -size * 0.12)
-                        .accessibilityHidden(true)
-                }
-            }
+        ChannelLogoTile(logoURL: channel?.logoURL, isFavorite: isFavorite, size: metrics.channelLogoSize)
     }
 }

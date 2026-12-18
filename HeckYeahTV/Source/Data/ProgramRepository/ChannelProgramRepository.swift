@@ -30,6 +30,12 @@ protocol ChannelProgramRepository: Sendable {
     /// complete answer for the range so far, then finishes.  Cancelling the consuming task stops the stream.
     func programs(for channelId: ChannelId, in range: DateInterval) -> AsyncStream<[ProgramSlot]>
     
+    /// What's on each of `channelIds` at `date`, keyed by channel.  Channels with nothing airing are left out.
+    ///
+    /// One request for many channels (Recents asks for its 10 at once), so the planned EPG API can answer it in one
+    /// call.  Like `programs(for:in:)`, the stream yields one or more snapshots (cached, then complete), then finishes.
+    func currentPrograms(for channelIds: [ChannelId], at date: Date) -> AsyncStream<[ChannelId: ProgramSlot]>
+    
     /// The end time of the last program stored for any channel, or `nil` when there are no programs.
     /// The guide uses it to size the timeline.
     func latestProgramEnd() async -> Date?
