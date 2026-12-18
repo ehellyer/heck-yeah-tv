@@ -23,7 +23,7 @@ struct PlayPauseBadge: View {
                 .font(.headline)
                 .minimumScaleFactor(0.8)
         }
-        .foregroundStyle(Color.white)
+        .foregroundStyle(Color.lightContent)
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .background(
@@ -31,11 +31,11 @@ struct PlayPauseBadge: View {
                 .fill(.ultraThinMaterial)
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .strokeBorder(.white.opacity(0.25))
+                        .strokeBorder(.playPauseBadgeStroke)
                 )
         )
         
-        .shadow(color: .black.opacity(0.5), radius: 2, x: 1, y: 1)
+        .shadow(color: .shadow, radius: 2, x: 1, y: 1)
 #if os(tvOS)
         .focusable(false)
 #endif

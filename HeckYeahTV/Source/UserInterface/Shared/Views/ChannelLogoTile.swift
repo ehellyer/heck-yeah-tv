@@ -24,7 +24,7 @@ struct ChannelLogoTile: View {
                        showProgressView: false)
             .padding(size * 0.1)
             .frame(width: size, height: size)
-            .background(RoundedRectangle(cornerRadius: size * 0.2).fill(Color.white.opacity(0.08)))
+            .background(RoundedRectangle(cornerRadius: size * 0.2).fill(Color.logoTileBackground))
             .clipShape(RoundedRectangle(cornerRadius: size * 0.2))
             .tint(GuideColors.secondaryText)
             .overlay(alignment: .topTrailing) {

@@ -30,17 +30,17 @@ final class GuideGridRulerView: GuideGridReusableView {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        backgroundColor = UIColor(GuideColors.ruler)
+        backgroundColor = UIColor(resource: .guideRuler)
         clipsToBounds = true
 
-        bottomLine.backgroundColor = UIColor.white.withAlphaComponent(0.08)
+        bottomLine.backgroundColor = UIColor(resource: .guideRulerLine)
         addSubview(bottomLine)
 
-        nowLine.backgroundColor = UIColor(GuideColors.nowLine)
+        nowLine.backgroundColor = UIColor(resource: .guideNowLine)
         addSubview(nowLine)
 
-        nowPill.backgroundColor = UIColor(GuideColors.nowLine)
-        nowPill.textColor = .white
+        nowPill.backgroundColor = UIColor(resource: .guideNowLine)
+        nowPill.textColor = UIColor(resource: .guideNowPillText)
         nowPill.textAlignment = .center
         nowPill.clipsToBounds = true
         addSubview(nowPill)
@@ -98,7 +98,7 @@ final class GuideGridRulerView: GuideGridReusableView {
 
             let tick = ticks[index]
             tick.isHidden = false
-            tick.backgroundColor = UIColor.white.withAlphaComponent(tickStyle.opacity)
+            tick.backgroundColor = UIColor(resource: .guideRulerTick).withAlphaComponent(tickStyle.opacity)
             tick.frame = CGRect(x: x, y: top + metrics.rulerHeight - tickHeight, width: 1, height: tickHeight)
 
             let label = labels[index]
@@ -173,13 +173,13 @@ final class GuideGridCornerView: GuideGridReusableView {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        backgroundColor = UIColor(GuideColors.ruler)
+        backgroundColor = UIColor(resource: .guideRuler)
 
-        dateLabel.textColor = UIColor(GuideColors.secondaryText)
+        dateLabel.textColor = UIColor(resource: .guideSecondaryText)
         dateLabel.lineBreakMode = .byTruncatingTail
         addSubview(dateLabel)
 
-        bottomLine.backgroundColor = UIColor.white.withAlphaComponent(0.08)
+        bottomLine.backgroundColor = UIColor(resource: .guideRulerLine)
         addSubview(bottomLine)
     }
 
@@ -222,7 +222,7 @@ final class GuideGridCornerView: GuideGridReusableView {
 final class GuideGridNowLineView: GuideGridReusableView {
     override init(frame: CGRect) {
         super.init(frame: frame)
-        backgroundColor = UIColor(GuideColors.nowLine)
+        backgroundColor = UIColor(resource: .guideNowLine)
         isUserInteractionEnabled = false
     }
 
@@ -235,7 +235,7 @@ final class GuideGridNowLineView: GuideGridReusableView {
 final class GuideGridColumnBackgroundView: GuideGridReusableView {
     override init(frame: CGRect) {
         super.init(frame: frame)
-        backgroundColor = UIColor(GuideColors.surface)
+        backgroundColor = UIColor(resource: .guideSurface)
         isUserInteractionEnabled = false
     }
 
@@ -248,7 +248,7 @@ final class GuideGridColumnBackgroundView: GuideGridReusableView {
 final class GuideGridPlayingRowView: GuideGridReusableView {
     override init(frame: CGRect) {
         super.init(frame: frame)
-        backgroundColor = UIColor(GuideColors.playingRow)
+        backgroundColor = UIColor(resource: .guidePlayingRow)
         isUserInteractionEnabled = false
     }
 

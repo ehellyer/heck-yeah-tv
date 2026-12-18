@@ -59,8 +59,7 @@ struct MenuTabView: View {
             .disabled(sidebar.isContentDisabled)
 
             if sidebar.isExpanded {
-                Color.black
-                    .opacity(0.4)
+                Color.menuSidebarScrim
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
                     .transition(.opacity)
@@ -284,7 +283,7 @@ private struct MenuSidebar: View {
             Text("Heck Yeah TV")
                 .font(.title3)
                 .bold()
-                .foregroundStyle(.white)
+                .foregroundStyle(.lightContent)
                 .padding(.horizontal, 24)
                 .padding(.bottom, 24)
 
@@ -351,7 +350,7 @@ private struct SidebarDivider: View {
 
     var body: some View {
         Capsule()
-            .fill(Color.white.opacity(0.25))
+            .fill(Color.menuSidebarHandle)
             .frame(height: 4)
             .glassEffect(.regular, in: .capsule)
             .padding(.horizontal, 24)
@@ -375,7 +374,7 @@ private struct FavoritesOnlyLabel: View {
             } icon: {
                 Image(systemName: isOn ? "star.fill" : "star")
                     // Yellow, except on the white focused row, where yellow is hard to read.
-                    .foregroundStyle(isFocused ? Color.black : Color.yellow)
+                    .foregroundStyle(isFocused ? Color.menuFocusedContent : Color.favoriteStar)
             }
             Spacer(minLength: 12)
             Text(isOn ? "On" : "Off")
@@ -420,7 +419,7 @@ private struct MenuSidebarPillButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .foregroundStyle(isFocused ? Color.black : Color.white)
+            .foregroundStyle(isFocused ? Color.menuFocusedContent : Color.lightContent)
             .padding(.horizontal, 24)
             .padding(.vertical, 12)
             .modifier(PillBackground(isFocused: isFocused))
@@ -436,7 +435,7 @@ private struct PillBackground: ViewModifier {
 
     func body(content: Content) -> some View {
         if isFocused {
-            content.background(Capsule().fill(Color.white))
+            content.background(Capsule().fill(Color.focusedBackground))
         } else {
             content.glassEffect(.regular, in: .capsule)
         }
@@ -453,13 +452,13 @@ private struct SidebarItemButtonStyle: ButtonStyle {
         configuration.label
             .labelStyle(.titleAndIcon)
             .font(.headline)
-            .foregroundStyle(isFocused ? Color.black : Color.white)
+            .foregroundStyle(isFocused ? Color.menuFocusedContent : Color.lightContent)
             .padding(.horizontal, 24)
             .padding(.vertical, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
                 Capsule()
-                    .fill(isFocused ? Color.white : (isSelected ? Color.white.opacity(0.15) : Color.clear))
+                    .fill(isFocused ? Color.focusedBackground : (isSelected ? Color.menuTabSelected : Color.clear))
             }
             .scaleEffect(isFocused ? 1.04 : (configuration.isPressed ? 0.97 : 1.0))
             .animation(.easeOut(duration: 0.15), value: isFocused)

@@ -20,30 +20,30 @@ struct ProgramDetailText: View {
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .font(.largeTitle)
-                .foregroundColor(.guideForegroundNoFocus)
+                .foregroundStyle(.lightContent)
                 .layoutPriority(1)
             
             Text(channelProgram.formattedDayTimeSlot)
                 .font(AppStyle.Fonts.gridRowFont)
-                .foregroundColor(.guideForegroundNoFocus)
+                .foregroundStyle(.lightContent)
             
             if let originalAirDate = channelProgram.formattedOriginalAirDate {
                 Text("Original air date: \(originalAirDate)")
                     .font(AppStyle.Fonts.gridRowFont)
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(Color.lightContent)
             }
             
             VStack(alignment: .leading, spacing: 0) {
                 if let episodeTitle = channelProgram.episodeTitle?.nilIfEmpty() {
                     Text(episodeTitle.trim())
                         .font(.title3)
-                        .foregroundStyle(Color.white)
+                        .foregroundStyle(Color.lightContent)
                 }
                 
                 if let episodeNumber = channelProgram.episodeNumber?.nilIfEmpty() {
                     Text(episodeNumber)
                         .font(.title3)
-                        .foregroundStyle(Color.white)
+                        .foregroundStyle(Color.lightContent)
                 }
             }
             
@@ -51,7 +51,7 @@ struct ProgramDetailText: View {
                 Text(synopsis)
                     .multilineTextAlignment(.leading)
                     .font(.body)
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(Color.lightContent)
                     .layoutPriority(2)
             }
             
@@ -60,7 +60,7 @@ struct ProgramDetailText: View {
                     ForEach(channelProgram.filter, id: \.self) { filter in
                         Text(filter.trim())
                             .font(AppStyle.Fonts.gridRowFont)
-                            .foregroundStyle(.guideForegroundNoFocus)
+                            .foregroundStyle(.lightContent)
                     }
                 }
             }

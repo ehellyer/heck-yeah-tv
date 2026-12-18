@@ -23,7 +23,7 @@ struct MainTitleView: View {
             Image(systemName: "tv")
                 .resizable()
                 .scaledToFill()
-                .foregroundStyle(Color.white.opacity(0.4))
+                .foregroundStyle(Color.bootTitle)
                 .frame(width: AppStyle.BootSplashScreen.imageFrame,
                        height: AppStyle.BootSplashScreen.imageFrame)
             
@@ -31,7 +31,7 @@ struct MainTitleView: View {
                 .font(.system(size: titleFontSize,
                               weight: .heavy,
                               design: .rounded))
-                .foregroundStyle(Color.white.opacity(0.4))
+                .foregroundStyle(Color.bootTitle)
                 .multilineTextAlignment(.center)
         }
     }

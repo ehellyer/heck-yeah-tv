@@ -74,7 +74,7 @@ class StreamQualityView: PlatformView {
         label.adjustsFontForContentSizeCategory = true
 #endif
         
-        label.textColor = .white
+        label.textColor = PlatformColor(resource: .lightContent)
 #if os(macOS)
         label.stringValue = streamQuality.name ?? ""
         label.isEditable = false
@@ -110,7 +110,7 @@ class StreamQualityView: PlatformView {
         if self.wantsLayer == false { self.wantsLayer = true }
         layer?.cornerRadius = 6.0
         layer?.borderWidth = 0.8
-        layer?.borderColor = PlatformColor.white.cgColor
+        layer?.borderColor = PlatformColor(resource: .lightContent).cgColor
         layer?.masksToBounds = false
         layer?.backgroundColor = NSColor.clear.cgColor
         layer?.contentsScale = 4.0
@@ -120,7 +120,7 @@ class StreamQualityView: PlatformView {
 #else
         layer.cornerRadius = 6.0
         layer.borderWidth = 1.0
-        layer.borderColor = PlatformColor.white.cgColor
+        layer.borderColor = PlatformColor(resource: .lightContent).cgColor
         layer.masksToBounds = false
         self.backgroundColor = .clear
 #endif

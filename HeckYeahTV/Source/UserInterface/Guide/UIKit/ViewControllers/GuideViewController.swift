@@ -50,7 +50,7 @@ class GuideViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor(GuideColors.surface)
+        view.backgroundColor = UIColor(resource: .guideSurface)
 
         setupHero()
         setupCollectionView()

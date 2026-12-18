@@ -23,7 +23,7 @@ struct ChannelName: View {
                            defaultImage: Image(systemName: "tv.circle.fill"),
                            showProgressView: true)
             .frame(width: logoFrame, height: logoFrame)
-            .tint(.gray)
+            .tint(.activityIndicator)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(channel?.title ?? "PlaceholderSizingText")

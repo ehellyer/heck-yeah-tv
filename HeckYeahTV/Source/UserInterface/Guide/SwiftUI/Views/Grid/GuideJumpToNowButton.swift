@@ -28,7 +28,7 @@ struct GuideJumpToNowButton: View {
                 .padding(.horizontal, metrics.rulerFontSize * 1.1)
                 .padding(.vertical, metrics.rulerFontSize * 0.35)
                 .background(Capsule().fill(GuideColors.rulerButton))
-                .overlay(Capsule().strokeBorder(Color.white.opacity(0.18)))
+                .overlay(Capsule().strokeBorder(GuideColors.rulerButtonStroke))
                 // Center the text in the same band as the ruler's time labels…
                 .frame(height: metrics.rulerLabelBandHeight)
                 // …but let the tap area run the full ruler height.

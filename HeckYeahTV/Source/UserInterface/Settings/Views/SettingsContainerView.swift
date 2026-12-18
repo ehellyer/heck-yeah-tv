@@ -307,7 +307,7 @@ private struct SettingsSplitView: View {
                 // The chosen section keeps a highlight while focus is over in the contents.
                 .listRowBackground(
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(section == selectedSection && focusedSection == nil ? Color.white.opacity(0.12) : .clear)
+                        .fill(section == selectedSection && focusedSection == nil ? Color.settingsSidebarSelection : .clear)
                 )
             }
         }

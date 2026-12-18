@@ -77,7 +77,7 @@ struct ToastView: View {
     var body: some View {
         Text(message)
             .font(.body)
-            .foregroundStyle(.white)
+            .foregroundStyle(.lightContent)
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
             .glassEffect()
@@ -129,7 +129,7 @@ extension View {
     @Previewable @State var showToast = false
     
     ZStack {
-        Color.black.ignoresSafeArea()
+        Color.previewDarkBackground.ignoresSafeArea()
         
         VStack(spacing: 20) {
             Button("Message 1") {

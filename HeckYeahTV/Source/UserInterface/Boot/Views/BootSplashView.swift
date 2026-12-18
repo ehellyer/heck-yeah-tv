@@ -48,7 +48,7 @@ struct BootSplashView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                LinearGradient(colors: [.mainAppTheme, .black],
+                LinearGradient(colors: [.mainAppTheme, .bootGradientEnd],
                                startPoint: gradientStart,
                                endPoint: gradientEnd)
                 .ignoresSafeArea()
@@ -68,13 +68,13 @@ struct BootSplashView: View {
                             .font(.system(size: subtitleFontSize,
                                           weight: .heavy,
                                           design: .rounded))
-                            .foregroundStyle(Color.white.opacity(0.6))
+                            .foregroundStyle(Color.bootSubtitle)
                         
                         Text(String(repeating: ".", count: dotCount))
                             .font(.system(size: subtitleFontSize,
                                           weight: .heavy,
                                           design: .rounded))
-                            .foregroundStyle(Color.white.opacity(0.6))
+                            .foregroundStyle(Color.bootSubtitle)
                             .frame(width: subtitleFontSize * 1.5, alignment: .leading)
                     }
                     
@@ -83,7 +83,7 @@ struct BootSplashView: View {
                             .font(.system(size: subtitleFontSize,
                                           weight: .heavy,
                                           design: .rounded))
-                            .foregroundStyle(Color.white.opacity(0.6))
+                            .foregroundStyle(Color.bootSubtitle)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 40)
                             .padding(.top, 40)
@@ -243,8 +243,8 @@ nonisolated final class BootSoundPlayer: NSObject, AVAudioPlayerDelegate, @unche
                 Text("Main App Start")
                     .font(.largeTitle)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color.black.opacity(0.9))
-                    .foregroundStyle(.white)
+                    .background(Color.bootErrorBackground)
+                    .foregroundStyle(.lightContent)
             }
             .task {
                 try? await Task.sleep(nanoseconds: 4_500_000_000)

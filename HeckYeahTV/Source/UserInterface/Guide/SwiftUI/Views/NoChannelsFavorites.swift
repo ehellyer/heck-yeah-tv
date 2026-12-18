@@ -17,13 +17,13 @@ struct NoChannelsFavorites: View {
         VStack(spacing: 15) {
             Image(systemName: "star.slash.fill")
                 .font(.system(size: 48))
-                .foregroundStyle(.yellow)
+                .foregroundStyle(.favoriteStar)
             Text("You have no favorite channels")
                 .font(.headline)
-                .foregroundStyle(.guideForegroundNoFocus)
+                .foregroundStyle(.lightContent)
             Text("Turn off the Favorites Only filter, then add some channels as your favorites by tapping the star icon.")
                 .font(.subheadline)
-                .foregroundStyle(.guideForegroundNoFocus)
+                .foregroundStyle(.lightContent)
             
             Button {
                 swiftDataController.showFavoritesOnly = false

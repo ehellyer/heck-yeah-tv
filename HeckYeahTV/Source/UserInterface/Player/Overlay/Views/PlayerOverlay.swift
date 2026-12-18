@@ -44,7 +44,7 @@ struct PlayerOverlay: View {
             }) {
                 Image(systemName: appState.isPlayerPaused ? "play.fill" : "pause.fill")
                     .font(.system(size: 50))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.lightContent)
                     .frame(width: 60, height: 60)
                     .padding(20)
                     .glassEffect()
@@ -62,7 +62,7 @@ struct PlayerOverlay: View {
                     Button(action: volumeDown) {
                         Image(systemName: "speaker.minus.fill")
                             .font(.system(size: 24))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(.lightContent)
                             .frame(width: 50, height: 50)
                             .glassEffect()
                     }
@@ -71,7 +71,7 @@ struct PlayerOverlay: View {
                     Button(action: volumeUp) {
                         Image(systemName: "speaker.plus.fill")
                             .font(.system(size: 24))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(.lightContent)
                             .frame(width: 50, height: 50)
                             .glassEffect()
                     }
@@ -80,7 +80,7 @@ struct PlayerOverlay: View {
                     Button(action: toggleMute) {
                         Image(systemName: appState.playerVolume == 0 ? "speaker.slash.circle" : "speaker.circle")
                             .font(.system(size: 24))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(.lightContent)
                             .frame(width: 50, height: 50)
                             .glassEffect()
                     }
@@ -97,7 +97,7 @@ struct PlayerOverlay: View {
                     Button(action: playbackSession.togglePictureInPicture) {
                         Image(systemName: playbackSession.isPictureInPictureActive ? "pip.exit" : "pip.enter")
                             .font(.system(size: 24))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(.lightContent)
                             .frame(width: 50, height: 50)
                             .glassEffect()
                     }
@@ -121,7 +121,7 @@ struct PlayerOverlay: View {
                     } label: {
                         Image(systemName: "waveform.circle")
                             .font(.system(size: 24))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(.lightContent)
                             .frame(width: 50, height: 50)
                             .glassEffect()
                     }
@@ -152,7 +152,7 @@ struct PlayerOverlay: View {
                     } label: {
                         Image(systemName: closedCaptionsEnabled ? "captions.bubble.fill" : "captions.bubble")
                             .font(.system(size: 24))
-                            .foregroundStyle(closedCaptionsEnabled ? .blue : .white)
+                            .foregroundStyle(closedCaptionsEnabled ? .playerControlActive : .lightContent)
                             .frame(width: 50, height: 50)
                             .glassEffect()
                     }
@@ -177,7 +177,7 @@ struct PlayerOverlay: View {
             }) {
                 Image(systemName: isDebugPanelVisible ? "ladybug.fill" : "ladybug")
                     .font(.system(size: 24))
-                    .foregroundStyle(isDebugPanelVisible ? .yellow : .white)
+                    .foregroundStyle(isDebugPanelVisible ? .debugHighlight : .lightContent)
                     .frame(width: 50, height: 50)
                     .glassEffect()
             }

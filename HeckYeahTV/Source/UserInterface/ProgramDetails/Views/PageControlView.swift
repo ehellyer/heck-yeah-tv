@@ -34,8 +34,8 @@ struct PageControlView: CrossPlatformRepresentable {
         let view = PlatformPageControl()
 #if canImport(UIKit)
         view.backgroundStyle = .prominent
-        view.currentPageIndicatorTintColor = PlatformColor.white
-        view.pageIndicatorTintColor = PlatformColor.white.withAlphaComponent(0.5)
+        view.currentPageIndicatorTintColor = PlatformColor(resource: .lightContent)
+        view.pageIndicatorTintColor = PlatformColor(resource: .pageIndicator)
         view.addTarget(context.coordinator,
                        action: #selector(Coordinator.onPageUpdate(control:)),
                        for: .valueChanged)

@@ -14,10 +14,10 @@ struct UnplayableStreamOverlay: View {
         Image(systemName: "play.slash")
             .font(.system(size: 100))
             .symbolRenderingMode(.hierarchical)
-            .foregroundStyle(.white.opacity(0.7))
-            .shadow(color: .black.opacity(0.5), radius: 10)
+            .foregroundStyle(.playerUnplayableIcon)
+            .shadow(color: .shadow, radius: 10)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.black.opacity(0.3))
+            .background(Color.playerUnplayableScrim)
     }
 }
 

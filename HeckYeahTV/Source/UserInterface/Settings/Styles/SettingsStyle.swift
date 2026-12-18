@@ -286,15 +286,15 @@ enum SettingsTint {
 #if os(tvOS)
         if isFocused {
             switch self {
-                case .online: return Color(red: 0.0, green: 0.5, blue: 0.0)
-                case .offline, .destructive: return Color(red: 0.75, green: 0.0, blue: 0.0)
+                case .online: return Color.settingsOnlineFocused
+                case .offline, .destructive: return Color.settingsOfflineFocused
                 default: break
             }
         }
 #endif
         switch self {
             case .accent: return GuideColors.accent
-            case .online: return .green
+            case .online: return .settingsOnline
             case .offline, .destructive: return GuideColors.nowLine
             case .muted: return .secondary
         }
@@ -353,7 +353,7 @@ struct SettingsRowLabel<Subtitle: View>: View {
                         Text(badge)
                             .font(.caption2)
                             .bold()
-                            .foregroundStyle(.white)
+                            .foregroundStyle(.lightContent)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 2)
                             .background(Capsule().fill(SettingsTint.online.color(isFocused: true)))

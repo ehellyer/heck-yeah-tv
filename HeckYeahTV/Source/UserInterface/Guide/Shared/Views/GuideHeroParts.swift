@@ -33,7 +33,7 @@ struct GuideHeroArtwork: View {
                         // Logos get some room; program art fills the tile.
                         .padding(isLogo ? metrics.heroPadding : 0)
                 }
-                .background(shape.fill(Color.white.opacity(0.06)))
+                .background(shape.fill(Color.guideHeroArtworkBackground))
                 .clipShape(shape)
                 .accessibilityHidden(true)
         }
@@ -159,7 +159,7 @@ struct GuideHeroDetails: View {
                 if lineCount > 0 {
                     Text(synopsis)
                         .font(.system(size: fontSize))
-                        .foregroundStyle(Color.white.opacity(0.8))
+                        .foregroundStyle(Color.guideHeroSynopsis)
                         .lineLimit(lineCount)
                         .truncationMode(.tail)
                 }

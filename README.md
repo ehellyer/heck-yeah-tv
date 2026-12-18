@@ -37,7 +37,7 @@ Project status: Under active development. Core features implemented, additional 
 - Category-based filtering (news, sports, entertainment, etc.)
 - Search term filtering for channel names
 - Favorites Only toggle (in the app menu)
-- Recently viewed channels screen (top 10)
+- Recents: the last 10 channels, most recent first, for quick switching between channels far apart in the guide
 - Channel bundle switching with active bundle indicator
 
 **Playback**
@@ -63,6 +63,10 @@ Project status: Under active development. Core features implemented, additional 
 - SwiftUI-first design across all platforms (the tvOS guide is UIKit for focus control and performance with large channel lists)
 - Redesigned guide: a hero band (logo, now playing, progress, synopsis, clock), a time grid with a ruler and a live "now" line, Jump to Now, and context menus (Watch, Favorite, Program Details)
 - One `GuideModel` drives both guides (SwiftUI on iOS/macOS, UIKit on tvOS), so they agree on what's on
+- Redesigned Recents: a card grid in the guide's style (2 columns on iPhone in portrait, 3 everywhere else), with see-through Liquid Glass cards showing the logo, current program and progress
+  - The playing channel is tinted and labeled "Playing"; selecting it just closes the menu
+  - On Apple TV, focus starts on the second card (the channel you were just watching)
+  - Context menu: Watch, Favorite, Program Details and Remove from Recents (removes only the history entry; not offered for the playing channel)
 - Layout adapts to the screen: compact on iPhone, regular on iPad and Mac, TV-sized on Apple TV
 - Player section on every platform: audio tracks, subtitles and the playback debug panel (plus play/pause and volume on iOS/macOS)
 - Custom tvOS sidebar that starts hidden, with focus in the content (the system sidebar wouldn't take directions)
@@ -71,6 +75,7 @@ Project status: Under active development. Core features implemented, additional 
 - Splash screen with first-launch messaging
 - Settings screens for managing bundles, devices, and filters
 - Dark mode support
+- All colors live in the asset catalog (`ColorAssets.xcassets`), with Increase Contrast variants (see Colors under [Core Components](#core-components))
 - Dynamic Type support
 - Glass effect styling for modern UI
 
@@ -171,6 +176,15 @@ Present main UI
 - Volume and mute control
 - iOS `PlaybackSession`: interruptions, background playback, Now Playing and Picture in Picture
 - Details in [Docs/MediaPlayback.md](Docs/MediaPlayback.md)
+
+**Colors**
+- Every color is a colorset in `SupportingFiles/ColorAssets.xcassets`, so it can be checked and changed in Xcode without touching code
+- Folders group colors by feature (Guide, Recents, Settings, Menu, Player, ProgramDetails, Boot, Shared, Debug, Previews). The folders don't add a namespace, so names are unique and prefixed by feature (`GuideSurface`, `MenuBackdrop`…)
+- Names describe the role, not the value (`LightContent`, `FocusedBackground`, `Shadow`), and see-through colors keep their opacity in the asset
+- Every colorset has an Increase Contrast variant. Colors that replace a system color (`FavoriteStar`, `SettingsOnline`…) keep Apple's light and dark values
+- Code uses the generated symbols: `Color(.guideSurface)` / `.foregroundStyle(.lightContent)` in SwiftUI and `UIColor(resource: .guideSurface)` in UIKit, so colors resolve for the current traits
+- `GuideColors` (in `AppStyle.swift`) is a thin layer over the Guide folder, so the guide and Settings read the palette by name
+- Exceptions: `.clear`; the hierarchical styles (`.primary`, `.secondary`, `.tertiary`), which adapt to glass and vibrancy; opacity computed at run time (ruler ticks, boot dust), which is applied to an asset color; macOS system colors that follow the user's accent color; and the DEBUG-only `Color.random`
 
 **Analytics**
 - Protocol-based analytics abstraction
@@ -310,12 +324,12 @@ HeckYeahTV/
 │       │   ├── Overlay/                   # Player section: tracks, subtitles, debug panel
 │       │   └── Session/                   # iOS: interruptions, background, Now Playing, PiP
 │       ├── ProgramDetails/                # Program details carousel (opened from either guide)
-│       ├── Recents/                       # Recently viewed
+│       ├── Recents/                       # Recents card grid (last 10 channels)
 │       ├── Root/                          # Root navigation
 │       ├── Settings/                      # App settings
 │       └── Shared/                        # Views used by more than one feature
 └── SupportingFiles/
-    ├── *.xcassets                         # App icons, images, colors, flags
+    ├── *.xcassets                         # App icons, images, flags, and every app color (ColorAssets)
     ├── Mocking/                           # Preview/test data & mocks
     ├── NewInstallData/                    # Default channels for fresh installs
     └── plist/                             # Per-platform Info.plists, Firebase config
@@ -342,6 +356,8 @@ HeckYeahTV/
 - iOS Picture in Picture, Background Playback, call interruptions and Now Playing
 - Channel providers, with a new tuner prompt that adds new tuners to every bundle
 - Add All / Remove in Choose Channels, with an In Bundle view for removing channels directly
+- Recents redesign: a Liquid Glass card grid in the guide's style, with the current program and Remove from Recents
+- All colors in the asset catalog, with Increase Contrast variants
 
 ### Planned 📋
 - Show selected bundle name on guide
