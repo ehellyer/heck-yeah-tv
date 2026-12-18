@@ -13,6 +13,7 @@ private struct AnalyticsServiceKey: InjectionKey {
 }
 
 extension InjectedValues {
+    /// Analytics: Firebase for real, `MockAnalyticsService` in previews and tests.
     var analytics: AnalyticsService {
         get { Self[AnalyticsServiceKey.self] }
         set { Self[AnalyticsServiceKey.self] = newValue }

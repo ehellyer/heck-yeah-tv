@@ -34,11 +34,13 @@ actor IPTVController {
         return jsonObject
     }
 
+    /// One endpoint to fetch, type-erased so `fetchAll` can run a mixed bag of them concurrently.
     protocol AnyLoadSpec: Sendable {
         var endpoint: IPTVDataSources.Endpoint { get }
         func load(into controller: isolated IPTVController) async throws -> Int
     }
     
+    /// Fetches one endpoint's `[T]` and hands it to `setter`, which stores it on the controller.
     private struct LoadSpec<T: JSONSerializable>: AnyLoadSpec {
         
         init(_ endpoint: IPTVDataSources.Endpoint,
@@ -77,6 +79,7 @@ actor IPTVController {
 //    var timezones: [IPTimezone] = []
     
     
+    /// Fetches every endpoint we use, all at once, and reports how each one went.  Results land in the properties above.
     func fetchAll() async -> FetchSummary {
         logDebug("Discovering IPTV channels... 🇺🇸")
         var source = IPTVDataSources()

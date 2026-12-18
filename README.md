@@ -25,16 +25,18 @@ Project status: Under active development. Core features implemented, additional 
 - HDHomeRun network tuner discovery and integration
 - Over-the-air (OTA) channel lineup from discovered tuners
 - Manual refresh for IPTV channels and HDHomeRun devices
-- Add/remove individual channels to/from bundles
+- Add/remove individual channels to/from bundles, or Add All / Remove everything listed in Choose Channels
+- Channel providers: every source (the iptv-org catalog, each HDHomeRun tuner) is a `ChannelProvider`, linked to the bundles that use it
 - Enable/disable tuners for inclusion in bundles
+- New tuner prompt: when a new tuner shows up, the app asks whether to add it to every bundle (or Not Now)
 - Empty state views with contextual messaging
-- Automatic cleanup of orphaned channels when devices are removed
+- Automatic cleanup of orphaned channels when devices are removed (bundle entries and favorites stay, and relink when the channel comes back)
 
 **Filtering & Organization**
 - Country-based filtering with flag icons
 - Category-based filtering (news, sports, entertainment, etc.)
 - Search term filtering for channel names
-- Show favorites only toggle
+- Favorites Only toggle (in the app menu)
 - Recently viewed channels screen (top 10)
 - Channel bundle switching with active bundle indicator
 
@@ -47,13 +49,24 @@ Project status: Under active development. Core features implemented, additional 
 - Volume controls with mute functionality (iOS/macOS/tvOS)
 - Stream quality indicators
 - Playback watchdogs for detecting stalled and unplayable streams, with automatic reloads
+- Automatic reload when audio and video drift apart on HDHomeRun streams (over 500 ms, the lip-sync has left the building)
 - Graceful error handling with retry capability
+
+**Playback on iOS** (iPhone and iPad only; the TV and the Mac stay put)
+- Picture in Picture, from either player
+- Background Playback setting: keep listening (or watching, in PiP) after leaving the app
+- Phone calls and other audio interruptions pause playback, and it picks back up afterward if it was playing (and iOS says so)
+- Now Playing info and controls on the Lock Screen and in Control Center
+- `PlaybackSession` keeps all of the above consistent between AVPlayer and VLC
 
 **User Interface**
 - SwiftUI-first design across all platforms (the tvOS guide is UIKit for focus control and performance with large channel lists)
-- Guide view with lazy loading for performance
+- Redesigned guide: a hero band (logo, now playing, progress, synopsis, clock), a time grid with a ruler and a live "now" line, Jump to Now, and context menus (Watch, Favorite, Program Details)
+- One `GuideModel` drives both guides (SwiftUI on iOS/macOS, UIKit on tvOS), so they agree on what's on
+- Layout adapts to the screen: compact on iPhone, regular on iPad and Mac, TV-sized on Apple TV
+- Player section on every platform: audio tracks, subtitles and the playback debug panel (plus play/pause and volume on iOS/macOS)
+- Custom tvOS sidebar that starts hidden, with focus in the content (the system sidebar wouldn't take directions)
 - Channel selection with visual feedback
-- Player overlay with transport controls (tvOS)
 - App menu auto-dismisses after a period of user inactivity
 - Splash screen with first-launch messaging
 - Settings screens for managing bundles, devices, and filters
@@ -64,7 +77,9 @@ Project status: Under active development. Core features implemented, additional 
 **Data & Persistence**
 - SwiftData for local persistence
 - Channel catalog with program guide integration
-- EPG (Electronic Program Guide) data from HDHomeRun and XMLTV sources
+- Program guide data from HDHomeRun tuners (every channel gets a guide once the planned EPG service is live)
+- Channels join their provider by `Channel.providerId` (a plain key, not a relationship), so 10,000-channel imports stay quick
+- `ChannelProgramRepository` serves the guide `ProgramSlot` snapshots from a background context; the main thread just paints
 - Recently viewed channel history (5000 entry limit)
 - Selected channel persistence across launches
 - Default channel bundle seeded with default channels on fresh installs
@@ -74,7 +89,7 @@ Project status: Under active development. Core features implemented, additional 
 - Firebase Analytics integration (collection can be toggled via `AnalyticsService`)
 - Firebase Crashlytics crash reporting
 - Comprehensive event tracking:
-  - Screen views (Guide, Settings, Recents, Player)
+  - Screen views (Guide, Recents, Player, Settings and friends)
   - Channel viewing with source tracking
   - Bundle operations (create, delete, switch)
   - Filter usage (favorites, country, category)
@@ -95,12 +110,11 @@ Project status: Under active development. Core features implemented, additional 
 ### In Progress 🚧
 
 **Planned Features**
-- Picture-in-Picture support
 - AirPlay support
 - Mini player mode
 - Network change detection
 - Bundle copying
-- Select all/unselect all in channel picker
+- A service-fed EPG for every channel, not just tuners
 - DVR functionality with AI commercial removal
 - Behavior settings (channel selection, watchdog timing)
 - Mini guide overlay
@@ -137,7 +151,7 @@ Present main UI
 **Import Pipeline**
 - Fetches and imports IPTV channels from iptv-org sources
 - Discovers HDHomeRun devices and imports their channel lineups
-- Manages Electronic Program Guide data from multiple sources
+- Imports HDHomeRun guide data (the planned EPG service will take over)
 - Concurrent import with progress tracking
 - Incremental updates to avoid full catalog reloads
 
@@ -147,6 +161,7 @@ Present main UI
 - SwiftData models with migration support
 - Type-safe query system
 - Reusable channel filtering logic
+- Program repository: guide data in time windows, fetched off the main actor
 
 **Playback**
 - AVPlayer for IPTV with libVLC 4 (SwiftVLC) fallback; libVLC 4 for HDHomeRun
@@ -154,6 +169,7 @@ Present main UI
 - Playback state management
 - Audio/subtitle track management
 - Volume and mute control
+- iOS `PlaybackSession`: interruptions, background playback, Now Playing and Picture in Picture
 - Details in [Docs/MediaPlayback.md](Docs/MediaPlayback.md)
 
 **Analytics**
@@ -238,9 +254,9 @@ Firebase is required at launch:
 - Supports multiple tuners simultaneously
 
 **EPG Data**
-- XMLTV format from HDHomeRun tuners
-- JSON format from iptv-org sources
-- Program information with title, description, time, etc.
+- JSON guide from the HDHomeRun cloud API, for tuner channels (topped up when less than 6 hours remain)
+- IPTV channels have no guide yet; the planned EPG service (its own backend project) will feed the guide for every channel
+- Program information with title, synopsis, times, episode, original air date and categories
 - Automatic cleanup of past programs
 
 ### Legal & Availability Notice
@@ -273,25 +289,31 @@ HeckYeahTV/
 │   │   ├── Adapters/                       # Data transformation
 │   │   ├── DataControllers/               # Attachment (image) controller
 │   │   ├── DataTransferModels/            # API models
-│   │   ├── ImportServices/                # IPTV, HDHomeRun, and EPG import pipeline
+│   │   ├── ImportServices/                # IPTV and HDHomeRun import pipeline (channels, tuner guides)
 │   │   ├── LocalNetworkAuthorization/     # Local network permission check
+│   │   ├── ProgramRepository/             # Guide program windows (background fetch, ProgramSlot)
 │   │   ├── SharedAppState/                # Observable app state
 │   │   └── SwiftData/                     # Persistence layer
-│   └── UserInterface/
-│       ├── DebugViews/                    # Developer diagnostics views
-│       ├── MediaPlayerView/               # Unified AVPlayer/VLC player
-│       │   ├── AVPlayer/                  # AVPlayer view
-│       │   ├── Diagnostics/               # Watchdog, debug panel, unplayable overlay
-│       │   └── VLCPlayer/                 # SwiftVLC (libVLC 4) player
+│   └── UserInterface/                     # One folder per feature, split into type folders (Views, Models, Enums…)
+│       ├── Boot/                          # Launch / first-run splash and the boot gate
+│       ├── Debug/                         # Developer diagnostics views
+│       ├── Guide/
+│       │   ├── Shared/                    # GuideModel, metrics, timeline, hero parts (both guides)
+│       │   ├── SwiftUI/                   # iOS / macOS guide
+│       │   └── UIKit/                     # tvOS guide (custom grid layout)
 │       ├── Menu/
-│       │   ├── Container/                 # Menu tab view / custom tvOS sidebar
-│       │   └── Screens/
-│       │       ├── Guide/                 # Channel guide (SwiftUI; UIKit on tvOS)
-│       │       ├── Recents/               # Recently viewed
-│       │       ├── Settings/              # App settings
-│       │       └── PlayerOverlay/         # Playback controls
+│       │   ├── Activation/                # Opening the menu, and auto-closing it when idle
+│       │   └── Container/                 # Menu tab view / custom tvOS sidebar
+│       ├── Player/
+│       │   ├── Diagnostics/               # Watchdog, debug panel, unplayable overlay
+│       │   ├── Engine/                    # UnifiedPlayerView, AVPlayer and SwiftVLC (libVLC 4) players
+│       │   ├── Overlay/                   # Player section: tracks, subtitles, debug panel
+│       │   └── Session/                   # iOS: interruptions, background, Now Playing, PiP
+│       ├── ProgramDetails/                # Program details carousel (opened from either guide)
+│       ├── Recents/                       # Recently viewed
 │       ├── Root/                          # Root navigation
-│       └── SplashScreen/                  # Launch / first-run splash
+│       ├── Settings/                      # App settings
+│       └── Shared/                        # Views used by more than one feature
 └── SupportingFiles/
     ├── *.xcassets                         # App icons, images, colors, flags
     ├── Mocking/                           # Preview/test data & mocks
@@ -315,21 +337,20 @@ HeckYeahTV/
 - AVPlayer-first IPTV playback with VLC fallback and ad-break stall recovery
 - Migrated from VLCKit 3 (CocoaPods) to SwiftVLC (libVLC 4, Swift Package Manager)
 - Auto-dismiss of the app menu after user inactivity
+- Guide redesign: hero band with clock, time ruler, now line, Jump to Now, context menus
+- tvOS Player screen with audio, subtitles and the debug panel
+- iOS Picture in Picture, Background Playback, call interruptions and Now Playing
+- Channel providers, with a new tuner prompt that adds new tuners to every bundle
+- Add All / Remove in Choose Channels, with an In Bundle view for removing channels directly
 
 ### Planned 📋
-- Show clock on guide screen for program schedule matching
-- Enhanced player controls for tvOS
 - Show selected bundle name on guide
-- Picture-in-Picture support
 - AirPlay integration
 - Mini player mode
 - Link to Settings for LAN discovery permissions
 - Network change detection and cache invalidation
-- Direct channel removal from bundle without filters
-- Auto-add new devices to all bundles
 - Bundle copy functionality
 - ~~Default channel bundle for new installs~~ ✅
-- Select all/unselect all in channel picker
 - DVR with AI commercial removal
 - Behavior settings (dismissal, watchdog timing, player config)
 - Mini guide overlay with swipe/arrow navigation
@@ -346,6 +367,13 @@ HeckYeahTV/
 - Use `@MainActor` for UI-related code
 - Follow Swift 6 concurrency best practices (Sendable, actors)
 - Add documentation comments for public APIs
+
+**Project Organization**
+- `UserInterface` has one folder per feature (Guide, Player, Settings…), split into plural type folders: `Views`, `Models`, `Enums`, `ViewModifiers` and so on
+- Code used by more than one feature moves up to the nearest `Shared/` folder
+- One type per file: each enum, struct, view and extension gets its own file (`fileprivate` helpers can stay with their owner)
+- Extensions of data models live in `Data/SwiftData/SwiftDataModels/Extensions`, even when they're UI helpers
+- Move files in Xcode, then check the tvOS and macOS target membership came along
 
 **Architecture Guidelines**
 - Keep views simple and focused
@@ -381,7 +409,7 @@ HeckYeahTV/
 The app tracks the following user interactions:
 
 **Navigation**
-- Screen views (Guide, Settings, Recents, Player)
+- Screen views (Guide, Recents, Player, Now Playing, Settings and its sub-screens, About, and which player is in charge)
 
 **Channel Operations**
 - Channel viewed (with source: guide/recents/favorites)
@@ -428,6 +456,7 @@ All events are strongly typed (`AnalyticsEvent`), and collection can be disabled
 ## Performance Optimizations
 
 - Lazy loading in channel guide (only renders visible channels)
+- Guide rows only draw the program blocks near the visible time range; the rest wait offstage
 - Channel bundle map caching for fast UI updates
 - Debounced filter updates to reduce queries
 - Efficient SwiftData predicates with indexed properties

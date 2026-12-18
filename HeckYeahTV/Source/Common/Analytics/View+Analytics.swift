@@ -23,6 +23,7 @@ extension View {
     }
 }
 
+/// Logs `screen_viewed` every time the view appears.
 private struct ScreenTrackingModifier: ViewModifier {
     let screenName: ScreenName
     @Injected(\.analytics) private var analytics

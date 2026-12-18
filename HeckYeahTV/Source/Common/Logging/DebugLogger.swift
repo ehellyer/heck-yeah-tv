@@ -20,6 +20,8 @@
 import Foundation
 
 
+/// Logs at debug level.  Use this, not `print`: you get the time, file and line for free.  (The arguments after
+/// `object` fill themselves in; leave them alone.)  The other `log…` functions below work the same way at their level.
 internal func logDebug<T>(_ object: @autoclosure () -> T, file: StaticString = #file, function: StaticString = #function, line: UInt = #line) {
     DebugLogger.shared.log(.debug, object(), file, function, line)
 }
@@ -36,14 +38,19 @@ internal func logError<T>(_ object: @autoclosure () -> T, file: StaticString = #
     DebugLogger.shared.log(.error, object(), file, function, line)
 }
 
+/// Logs, then crashes on purpose.  For "this can never happen" situations that just did.
 internal func logFatal<T>(_ object: @autoclosure () -> T, file: StaticString = #file, function: StaticString = #function, line: UInt = #line) -> Never {
     DebugLogger.shared.log(.fatal, object(), file, function, line)
     let message = String(reflecting: object())
     fatalError(message)
 }
 
+/// The app's logger, behind `logDebug`, `logInformation`, `logWarning`, `logError` and `logFatal`.  DEBUG builds print
+/// each message to the console with the time, a level emoji, the thread (M/B), and the file, function and line, so you
+/// know who to blame.  Release builds stay quiet (see the TODO above).
 final class DebugLogger: Sendable {
-    
+
+    /// The one logger.
     static let shared = DebugLogger()
     
     /// Describes the level of the log event.

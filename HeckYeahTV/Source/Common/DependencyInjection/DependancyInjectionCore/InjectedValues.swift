@@ -10,6 +10,8 @@
 
 import Foundation
 
+/// The app's dependency registry.  Each dependency is a computed property added in an extension, backed by an
+/// `InjectionKey`.  Set `InjectedValues[\.someKey] = mock` before use to swap one out (previews and tests do).
 @MainActor
 struct InjectedValues {
     

@@ -42,6 +42,7 @@ actor HDHomeRunProbe {
     
     // MARK: - Types
     
+    /// Why the probe came back empty-handed.
     enum ProbeError: Error, LocalizedError {
         case socketCreationFailed(Error?)
         case broadcastSendFailed(Error)
@@ -71,6 +72,7 @@ actor HDHomeRunProbe {
         }
     }
     
+    /// A box that answered the UDP shout: who it is, what it is, and where to find it.
     struct DiscoveredDevice: Hashable {
         let deviceID: String
         let deviceType: Int // 1 = Tuner, 5 = Storage

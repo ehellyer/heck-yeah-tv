@@ -11,6 +11,7 @@ import Hellfire
 
 extension SchemaV1 {
     
+    /// A user's lineup: the channels they picked (as `BundleEntry`s) and the providers linked to it.  Think playlist, but for live TV.
     @Model final class ChannelBundle: JSONSerializable {
         #Unique<ChannelBundle>([\.id])
         #Index<ChannelBundle>([\.id])

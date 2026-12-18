@@ -30,7 +30,8 @@ protocol AnalyticsService: Sendable {
 final class FirebaseAnalyticsService: AnalyticsService, @unchecked Sendable {
     
     private let isDebugLoggingEnabled: Bool
-    
+
+    /// - Parameter debugLogging: In DEBUG builds, also echo every event to the console.  (Release builds ignore it.)
     init(debugLogging: Bool = false) {
         self.isDebugLoggingEnabled = debugLogging
     }
@@ -76,7 +77,8 @@ final class FirebaseAnalyticsService: AnalyticsService, @unchecked Sendable {
     }
 }
 
-/// Mock implementation for previews and testing
+/// Mock implementation for previews and testing.  Remembers everything it's told (thread-safe, behind a lock) and
+/// tells Firebase nothing.  Use the `get…` methods to check what was logged, and `reset()` between tests.
 final class MockAnalyticsService: AnalyticsService, @unchecked Sendable {
     
     private let lock = NSLock()

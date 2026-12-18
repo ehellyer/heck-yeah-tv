@@ -10,6 +10,9 @@ import Foundation
 import SwiftData
 import SQLite3
 
+/// The one SwiftData stack: container and main `viewContext`.  On init it peeks at the store's `SchemaVersion` with plain
+/// SQLite.  A "legacy" store (no version row, the wrong handshake UUID, a schema newer than this build's, or a 0.0.0 dev
+/// schema) gets deleted and rebuilt.  Then the migration plan handles the rest.
 @MainActor
 final class SwiftDataStack: SwiftDataStackProvider {
     

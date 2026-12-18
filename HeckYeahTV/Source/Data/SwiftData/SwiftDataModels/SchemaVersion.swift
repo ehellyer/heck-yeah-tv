@@ -12,6 +12,7 @@ import SwiftData
 // Added as extension to HeckYeahSchema so the model is always in current active Schema, allowing the schema version to be read offline from the SQLite DB directly.
 extension HeckYeahSchema {
     
+    /// A one-row table holding the store's schema version, so `SwiftDataStack` can spot a legacy store with plain SQLite.
     @Model final class SchemaVersion {
         #Unique<SchemaVersion>([\.id])
         #Index<SchemaVersion>([\.id])

@@ -12,6 +12,7 @@ import Hellfire
 
 extension SchemaV1 {
     
+    /// A country from the iptv-org catalog.  Powers the country filter in Choose Channels.
     @Model final class Country: JSONSerializable {
         #Unique<Country>([\.code])
         #Index<Country>([\.code])

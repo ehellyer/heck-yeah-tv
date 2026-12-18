@@ -9,6 +9,8 @@
 import SwiftUI
 import SwiftData
 
+/// Imports HDHomeRun tuners, their channel lineups and their guides into SwiftData, off the main actor.
+/// Each tuner gets its own `ChannelProvider`, and channels point at it via `Channel.providerId`.
 @ModelActor
 actor HomeRunImporter {
     
@@ -340,6 +342,7 @@ actor HomeRunImporter {
         }
     }
     
+    /// Removes channels whose tuner is offline or gone.
     // A tuner device might go offline, be removed, or the application host device itself might be on a network that can no longer reach the tuner device.
     // This removes tuner channels from the catalog while their provider is offline, or once they've lost their provider altogether.  (Bundle entries stay put, so favorites survive the trip.)
     func deleteOrphanedTunerChannels() async {
@@ -377,6 +380,10 @@ actor HomeRunImporter {
         }
     }
     
+    /// Discovers tuners, then imports devices, channels and (optionally) guides.  Returns early with an empty summary if a load is already running.
+    /// - Parameters:
+    ///   - targetDevice: Just this tuner, or `nil` for everybody on the network.
+    ///   - shouldFetchGuideData: Also fetch program guides.
     func load(targetDevice: HDHomeRunDiscovery?, shouldFetchGuideData: Bool) async throws -> FetchSummary {
         
         // Guard against concurrent execution (aka race condition), by using a check and set MainActor pattern.

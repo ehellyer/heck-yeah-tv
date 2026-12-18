@@ -9,9 +9,13 @@
 import Foundation
 import Observation
 
+/// The real `AppStateProvider`.  Properties backed by `UserDefaults` survive a relaunch (wrapped in
+/// `access`/`withMutation` so they're still observable); plain stored properties start fresh every launch.
+/// Previews and tests use `MockSharedAppState` instead.
 @MainActor @Observable
 final class SharedAppState: AppStateProvider {
-    
+
+    /// The app-wide instance, injected as `InjectedValues[\.sharedAppState]`.
     static var shared = SharedAppState()
     
     private init() { }

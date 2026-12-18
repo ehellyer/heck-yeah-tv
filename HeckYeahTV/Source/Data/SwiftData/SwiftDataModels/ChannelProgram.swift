@@ -12,6 +12,7 @@ import Hellfire
 
 extension SchemaV1 {
     
+    /// One guide listing: what's on a channel, and when.  Matched to its channel by `channelId` (no relationship, on purpose).
     @Model final class ChannelProgram: JSONSerializable {
         #Unique<ChannelProgram>([\.id])
         

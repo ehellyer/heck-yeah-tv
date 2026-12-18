@@ -8,6 +8,8 @@
 
 import SwiftUI
 
+/// Sizes and fonts for the older screens (splash, Recents rows, program carousel), per platform.  The guide uses
+/// `GuideMetrics` and `GuideColors`; Settings uses `SettingsStyle`.
 @MainActor
 struct AppStyle {
 
@@ -93,13 +95,12 @@ struct AppStyle {
 #endif
     }
     
+    /// Recents row spacing, plus the colors and focus grow for `FocusableButtonStyle`.
     @MainActor
-    struct GuideView {
+    struct ChannelRow {
 #if os(tvOS)
-        static let programSpacing: CGFloat = 35
         static let rowSpacing: CGFloat = 15
 #else
-        static let programSpacing: CGFloat = 15
         static let rowSpacing: CGFloat = 10
 #endif
         
@@ -120,10 +121,8 @@ struct AppStyle {
             }
         }
         
-        static func backgroundColor(isFocused: Bool, isPlaying: Bool, isProgramNow: Bool) -> Color {
-            if isProgramNow {
-                return .programNowPlayingBackground
-            } else if isFocused {
+        static func backgroundColor(isFocused: Bool, isPlaying: Bool) -> Color {
+            if isFocused {
                 return .guideBackgroundFocused
             } else {
                 return isPlaying ? .guideSelectedChannelBackground : .guideBackgroundNoFocus
@@ -133,60 +132,12 @@ struct AppStyle {
     
     @MainActor
     struct Fonts {
-        
-        static let programViewFont: Font = {
-#if os(tvOS)
-            .subheadline
-#else
-            .subheadline
-#endif
-        }()
-        
+
         static let gridRowFont: Font = {
 #if os(tvOS)
             .subheadline
 #else
             .body
-#endif
-        }()
-        
-        static let titleFont: PlatformFont = {
-#if os(tvOS)
-            .systemFont(ofSize: 28, weight: .semibold)
-#elseif os(iOS)
-            .systemFont(ofSize: 17, weight: .semibold)
-#else
-            .systemFont(ofSize: 17, weight: .semibold)
-#endif
-        }()
-        
-        static let subtitleFont: PlatformFont = {
-#if os(tvOS)
-            .systemFont(ofSize: 24)
-#elseif os(iOS)
-            .systemFont(ofSize: 13)
-#else
-            .systemFont(ofSize: 13)
-#endif
-        }()
-        
-        static let programTimeSlotFont: PlatformFont = {
-#if os(tvOS)
-            .systemFont(ofSize: 23, weight: .bold)
-#elseif os(iOS)
-            .systemFont(ofSize: 17, weight: .bold)
-#else
-            .systemFont(ofSize: 17, weight: .bold)
-#endif
-        }()
-        
-        static let programTitleFont: PlatformFont = {
-#if os(tvOS)
-            .systemFont(ofSize: 23, weight: .regular)
-#elseif os(iOS)
-            .systemFont(ofSize: 17, weight: .regular)
-#else
-            .systemFont(ofSize: 17, weight: .regular)
 #endif
         }()
         

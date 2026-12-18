@@ -10,6 +10,8 @@
 
 import Foundation
 
+/// `@Injected(\.analytics) private var analytics` — a dependency, delivered.  Reads (and writes) go straight to
+/// `InjectedValues`, so swapping a dependency (say, a mock in a preview) is seen everywhere.
 @MainActor
 @propertyWrapper
 struct Injected<T> {

@@ -12,6 +12,7 @@ import Hellfire
 
 extension SchemaV1 {
     
+    /// One entry in your viewing history.  The newest one is the channel that plays at launch; Recents shows the top 10.
     @Model final class RecentlyViewedChannel: JSONSerializable {
         #Unique<RecentlyViewedChannel>([\.channelId])
         #Index<RecentlyViewedChannel>([\.viewedAt])

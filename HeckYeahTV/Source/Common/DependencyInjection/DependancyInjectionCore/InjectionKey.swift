@@ -10,6 +10,7 @@
 
 import Foundation
 
+/// One dependency's storage slot.  `currentValue` starts as the real thing and can be replaced.
 @MainActor
 protocol InjectionKey {
     

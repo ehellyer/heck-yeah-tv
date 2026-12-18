@@ -10,10 +10,10 @@ import Foundation
 
 private struct SharedAppStateInjectionKey: InjectionKey {
     static var currentValue: AppStateProvider = SharedAppState.shared
-//    static var currentValue: AppStateProvider = MockSharedAppState()
 }
 
 extension InjectedValues {
+    /// This device's app state (`SharedAppState`), or `MockSharedAppState` in previews.
     var sharedAppState: AppStateProvider {
         get { Self[SharedAppStateInjectionKey.self] }
         set { Self[SharedAppStateInjectionKey.self] = newValue }

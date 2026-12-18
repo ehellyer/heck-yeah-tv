@@ -47,10 +47,10 @@ enum AnalyticsEvent: Sendable {
     /// Favorites Only went on or off.  Logged by the `showFavoritesOnly` setter, so every switch counts once, whichever button did it.
     case favoritesFilterToggled(isEnabled: Bool)
     
-    /// A bundle got a country filter.  Armchair travel, IPTV edition.
+    /// Choose Channels was narrowed to a country.  Armchair travel, IPTV edition.
     case countryFilterApplied(countryCode: String, countryName: String)
     
-    /// A bundle got a category filter.  Sports?  News?  Twelve cooking channels?  No judgment.
+    /// Choose Channels was narrowed to a category.  Sports?  News?  Twelve cooking channels?  No judgment.
     case categoryFilterApplied(categoryId: String, categoryName: String)
     
     // MARK: - Navigation Events
@@ -341,13 +341,13 @@ enum ScreenName: String, Sendable {
     case guideEmpty = "guide_empty"
     /// Recently Viewed, where channels you flipped past come to be remembered.
     case recents = "recents"
-    /// The Player tab on iOS and macOS (`PlayerOverlay`).  Play, pause, volume, and the buttons nobody reads.
+    /// The Player section (`PlayerOverlay`), on every platform.  Tracks, captions, and on iOS / macOS play, pause and volume.
     case playerControls = "player_controls"
     /// "Now Playing" picked in the tvOS sidebar: menu closes, back to the couch.
     case nowPlaying = "now_playing"
     /// The Settings root.  Where the knobs live.
     case settings = "settings"
-    /// Editing a channel bundle.  Where filters go to be fiddled with.
+    /// Editing a channel bundle: its name, sources and channels.  (The filters live in Choose Channels now.)
     case bundleEdit = "bundle_edit"
     /// Making a new channel bundle.  Naming it is the hard part.
     case bundleAdd = "bundle_add"

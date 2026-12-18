@@ -9,6 +9,8 @@
 import SwiftUI
 import SwiftData
 
+/// Imports the iptv-org catalog (countries, categories, channels) into SwiftData, off the main actor.
+/// All IPTV channels belong to the one iptv-org `ChannelProvider`.
 @ModelActor
 actor IPTVImporter {
     
@@ -182,6 +184,7 @@ actor IPTVImporter {
         logDebug("Categories import process completed. Total imported: \(categories.count) 🏁")
     }
     
+    /// Fetches everything from iptv-org and imports it.  Returns early with an empty summary if a load is already running.
     func load() async throws -> FetchSummary {
         
         // Guard against concurrent execution (aka race condition), by using a check and set MainActor pattern.

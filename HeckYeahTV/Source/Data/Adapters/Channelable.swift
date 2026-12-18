@@ -9,6 +9,8 @@
 import Foundation
 import Hellfire
 
+/// What every channel source (HDHomeRun, IPTV, …) must be able to tell us before it can become a `Channel`.
+/// Everything ends in `Hint` because sources are, let's say, optimistic about their own data.
 protocol Channelable {
     
     /// The unique identifier of a channel in Heck Yeah TV.

@@ -8,6 +8,7 @@
 
 import Foundation
 
+/// Asked the store for a channel or bundle that isn't there.
 enum GuideStoreError: Error {
     case noChannelFoundForId(ChannelId)
     case noChannelBundleFoundForId(ChannelBundleId)

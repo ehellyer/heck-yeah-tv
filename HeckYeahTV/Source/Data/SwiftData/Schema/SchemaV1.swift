@@ -8,6 +8,7 @@
 
 import SwiftData
 
+/// The first (and so far only) schema.  Every `@Model` type must be listed in `models`, or SwiftData pretends it doesn't exist.
 enum SchemaV1: VersionedSchema {
     
 // Version 0.0.0: The self-destruct sequence. Set this and the store goes "poof" on startup. 💥

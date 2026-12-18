@@ -11,6 +11,7 @@ import Hellfire
 
 extension SchemaV1 {
     
+    /// An iptv-org channel category (News, Sports, Cooking...).  Powers the category filter in Choose Channels.
     @Model final class ProgramCategory: JSONSerializable {
         #Unique<ProgramCategory>([\.categoryId])
         #Index<ProgramCategory>([\.categoryId])

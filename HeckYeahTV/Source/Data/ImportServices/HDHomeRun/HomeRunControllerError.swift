@@ -8,6 +8,7 @@
 
 import Foundation
 
+/// The ways talking to an HDHomeRun tuner can go sideways.
 enum HomeRunControllerError: LocalizedError {
     case deviceOffline
     case invalidURL

@@ -9,6 +9,8 @@
 
 import SwiftUI
 
+/// Write a view controller representable once, run it on UIKit and AppKit.  Implement the `…ViewController` methods
+/// and the extensions below forward the platform's `UI…`/`NS…` calls to them.
 @MainActor
 protocol CrossPlatformControllerRepresentable: PlatformViewControllerRepresentable {
     

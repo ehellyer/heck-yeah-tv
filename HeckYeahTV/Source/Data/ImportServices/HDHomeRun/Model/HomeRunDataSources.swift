@@ -19,9 +19,11 @@ import Foundation
 /// deviceId URL to access each device directly.
 ///
 struct HomeRunDataSources {
+    /// SiliconDust's cloud discovery endpoint.
     struct Tuner {
         static let discoveryURL = URL(string: "https://api.hdhomerun.com/discover")!
     }
+    /// SiliconDust's guide endpoint (needs a device auth token).
     struct TVListings {
         static let guideURL = URL(string: "https://api.hdhomerun.com/api/guide")!
     }
