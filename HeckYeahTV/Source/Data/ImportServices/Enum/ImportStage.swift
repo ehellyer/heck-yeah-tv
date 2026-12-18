@@ -8,6 +8,7 @@
 
 import Foundation
 
+/// Each step of a channel import, HDHomeRun and IPTV alike.  `description` is the human-friendly name.
 enum ImportStage {
     case homeRunProbe
     case homeRunDeviceInterrogation

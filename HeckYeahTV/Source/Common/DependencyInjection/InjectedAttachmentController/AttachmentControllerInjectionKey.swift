@@ -13,6 +13,7 @@ private struct AttachmentControllerInjectionKey: InjectionKey {
 }
 
 extension InjectedValues {
+    /// Fetches and caches images (logos, program art).
     var attachmentController: AttachmentController {
         get { Self[AttachmentControllerInjectionKey.self] }
         set { Self[AttachmentControllerInjectionKey.self] = newValue }

@@ -160,7 +160,7 @@ The app has one `AVAudioSession`. The boot chime (`BootSoundPlayer` in `BootSpla
 
 ## iOS: Calls, Background Playback and Picture in Picture
 
-iPhone and iPad only. `PlaybackSession` (`PlaybackSession/PlaybackSession.swift`) holds the rules both players follow. Each player asks `allowsPlayback(in: scenePhase)` instead of checking for an active scene. When the answer turns false, the player stops. When it turns true again, the player reloads, so playback always rejoins the live stream. tvOS and macOS keep the old rule: play only while the scene is active.
+iPhone and iPad only. `PlaybackSession` (`Player/Session/PlaybackSession.swift`) holds the rules both players follow. Each player asks `allowsPlayback(in: scenePhase)` instead of checking for an active scene. When the answer turns false, the player stops. When it turns true again, the player reloads, so playback always rejoins the live stream. tvOS and macOS keep the old rule: play only while the scene is active.
 
 | Situation | Plays? | Why |
 |---|---|---|
@@ -240,13 +240,15 @@ libVLC's own log is forwarded to the app log in DEBUG builds at `.error` (`libVL
 
 ## Source Files
 
+Paths are relative to `HeckYeahTV/Source/UserInterface/Player/`.
+
 | File | Role |
 |---|---|
-| `UnifiedPlayerView.swift` | Chooses AVPlayer or VLC per channel; tracks AVPlayer-failed URLs |
-| `AVPlayerView.swift` | `AVPlayerView`, `AVPlaybackController` (watchdog, track selection), `AVPlayerLayer` view |
-| `VLCPlayer/VLCPlayerView.swift` | VLC host view; unplayable overlay and switching indicator |
-| `VLCPlayer/SwiftVLCPlayerView.swift` | `SwiftVLCPlayerView`, `SwiftVLCPlaybackController` (libVLC 4 player, media options, watchdog and reload, track handling) |
-| `Watchdog.swift` | Shared once-per-second polling actor used by both players |
-| `PlaybackSession/PlaybackSession.swift` | iOS: interruptions, background playback, Now Playing, PiP controls |
-| `PlaybackSession/AVPlayerPictureInPicture.swift` | iOS: AVPlayer's Picture in Picture |
-| `Menu/Screens/PlayerOverlay/PlayerOverlay.swift` | Audio track and closed caption menus; PiP button (iOS) |
+| `Engine/UnifiedPlayerView.swift` | Chooses AVPlayer or VLC per channel; tracks AVPlayer-failed URLs |
+| `Engine/AVPlayer/AVPlayerView.swift` | `AVPlayerView`, `AVPlaybackController` (watchdog, track selection), `AVPlayerLayer` view |
+| `Engine/VLCPlayer/VLCPlayerView.swift` | VLC host view; unplayable overlay and switching indicator |
+| `Engine/VLCPlayer/SwiftVLCPlayerView.swift` | `SwiftVLCPlayerView`, `SwiftVLCPlaybackController` (libVLC 4 player, media options, watchdog and reload, track handling) |
+| `Diagnostics/Watchdog.swift` | Shared once-per-second polling actor used by both players |
+| `Session/PlaybackSession.swift` | iOS: interruptions, background playback, Now Playing, PiP controls |
+| `Session/AVPlayerPictureInPicture.swift` | iOS: AVPlayer's Picture in Picture |
+| `Overlay/Views/PlayerOverlay.swift` | Audio track and closed caption menus; PiP button (iOS) |

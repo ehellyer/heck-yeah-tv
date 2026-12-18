@@ -9,6 +9,8 @@
 import SwiftUI
 import SwiftData
 
+/// Housekeeping that runs at launch, on its own context: make sure the IPTV provider and a default bundle exist, reconnect
+/// orphaned bundle entries, and fix a stale selected bundle.  Settings also borrows `reconnectOrphanedBundleEntries()`.
 actor SwiftDataBootTasks {
     
     deinit {

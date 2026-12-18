@@ -8,6 +8,8 @@
 
 import SwiftUI
 
+/// Write a view representable once, run it on UIKit and AppKit.  Implement `makeView` and `updateView` (dismantling
+/// and sizing are optional) and the extensions below forward the platform's `UI…`/`NS…` calls to them.
 @MainActor
 protocol CrossPlatformRepresentable: PlatformViewRepresentable {
 

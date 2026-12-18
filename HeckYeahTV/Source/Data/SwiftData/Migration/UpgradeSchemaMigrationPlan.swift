@@ -9,6 +9,7 @@
 import Foundation
 import SwiftData
 
+/// How the store gets from one schema version to the next.  With only `SchemaV1`, there's nowhere to go yet.
 enum UpgradeSchemaMigrationPlan: SchemaMigrationPlan {
     
     static var schemas: [any VersionedSchema.Type] {

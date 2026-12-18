@@ -10,6 +10,7 @@ import SwiftUI
 
 // MARK: - Toast Message Model
 
+/// One toast.  Two toasts with the same text are equal, whatever their IDs.
 struct ToastMessage: Identifiable, Equatable {
     let id = UUID()
     let text: String
@@ -21,9 +22,11 @@ struct ToastMessage: Identifiable, Equatable {
 
 // MARK: - Toast Manager
 
+/// The toaster.  One toast at a time, three seconds each; any view with `.toastContainer()` shows it.
 @MainActor
 @Observable
 final class ToastManager {
+    /// The app's one toaster.
     static let shared = ToastManager()
     
     private init() {}
@@ -67,6 +70,7 @@ final class ToastManager {
 
 // MARK: - Toast View
 
+/// The toast itself: white text on glass.
 struct ToastView: View {
     let message: String
     
@@ -83,6 +87,7 @@ struct ToastView: View {
 
 // MARK: - Toast Container View Modifier
 
+/// Shows `ToastManager`'s current toast near the bottom of the view.  Apply with `.toastContainer()`.
 struct ToastContainerModifier: ViewModifier {
     @State private var toastManager = ToastManager.shared
     

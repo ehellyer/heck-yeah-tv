@@ -11,7 +11,10 @@ import Foundation
 /// Represents an audio track or subtitle track with its index and display name
 struct TrackItem: Identifiable, Hashable, Sendable {
     let id: Int
+    /// The track's position in the active player's own list (AVPlayer's media selection options, or SwiftVLC's
+    /// tracks).  Only meaningful for the stream that published it.
     let index: Int
+    /// What the menu shows, e.g. "English 5.1".
     let name: String
     
     /// Extract language code from name if present (e.g., "English [en]" -> "en")
@@ -40,6 +43,9 @@ protocol AppStateProvider {
     ///
     /// When `true`, your video is frozen in time like a dramatic pause in a soap opera.
     /// When `false`, the show goes on. It's basically the "hold my beer" of video playback states.
+    ///
+    /// Not persisted: every launch starts playing.  On iOS, PlaybackSession also sets it (lock screen and Control
+    /// Center play/pause, or an interruption that ends without permission to resume).
     var isPlayerPaused: Bool { get set }
     
     /// Controls whether the app menu is visible or hiding in shame.
@@ -105,8 +111,8 @@ protocol AppStateProvider {
     
     /// The index of the currently selected subtitle track, or -1 if CC is disabled.
     ///
-    /// This value corresponds to the VLC subtitle track index. When set, it triggers the player
-    /// to switch to that subtitle track. Set to -1 when CC is disabled.
+    /// This value is a `TrackItem.index` from `availableSubtitleTracks` (AVPlayer or VLC, whichever is playing).
+    /// When set, it triggers the player to switch to that subtitle track. Set to -1 when CC is disabled.
     /// This state is transient and not persisted since each stream has unique tracks.
     var selectedSubtitleTrackIndex: Int { get set }
     
@@ -119,8 +125,8 @@ protocol AppStateProvider {
     
     /// The index of the currently selected audio track, or -1 if none selected.
     ///
-    /// This value corresponds to the VLC audio track index. When set, it triggers the player
-    /// to switch to that audio track. Set to -1 when no stream is playing or no track is selected.
+    /// This value is a `TrackItem.index` from `availableAudioTracks` (AVPlayer or VLC, whichever is playing).
+    /// When set, it triggers the player to switch to that audio track. Set to -1 when no stream is playing or no track is selected.
     /// This state is transient and not persisted since each stream has unique tracks.
     var selectedAudioTrackIndex: Int { get set }
     
@@ -128,16 +134,15 @@ protocol AppStateProvider {
     ///
     /// VLC supports volume levels from 0 (muted) to 200 (double volume), with 100 being normal volume.
     /// Most users stick with 0-100, but VLC lets you crank it to 200 if you're feeling bold or your
-    /// audio is recorded at whisper levels. This setting persists across app launches because nobody
-    /// wants to manually adjust volume every time they watch something.
+    /// audio is recorded at whisper levels.  (AVPlayer tops out at 100; it doesn't do bold.)  This setting
+    /// persists across app launches because nobody wants to manually adjust volume every time they watch something.
     var playerVolume: Int32 { get set }
     
     /// The volume level before the user hit the mute button.
     ///
     /// When you tap mute, your volume gets stored here like a security deposit, ready to be returned
-    /// when you unmute. If `nil`, either you've never muted, or the universe has forgotten your
-    /// pre-muted volume preference (probably a fresh install). This setting persists because nobody
-    /// wants to guess what volume they had before muting across app restarts.
+    /// when you unmute. If `nil`, you haven't muted since launch.  Not persisted: after a relaunch, unmuting
+    /// goes back to 100.
     var preMutedVolume: Int32? { get set }
     
     /// Whether IPTV channels are currently being reloaded.

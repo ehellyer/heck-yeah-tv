@@ -9,6 +9,7 @@
 import Foundation
 import SwiftData
 
+/// The bare SwiftData stack: a container and the main-actor context the UI reads from.
 @MainActor
 protocol SwiftDataStackProvider {
     

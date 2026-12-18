@@ -60,6 +60,8 @@ let menuAutoDismissSettingsNanoseconds: UInt64 = 60_000_000_000 //60 seconds
 /// A GUID that is used as the PK to look up the schema version of the SwiftData schema.
 let swiftDataSchemaVersionPK = UUID(uuidString: "7780fba9-3e48-484a-a1b3-079d062b9829")!
 
+/// Where it all begins: one window (macOS) or window group (iOS, tvOS), the boot sequence (first import, tuner scan
+/// prompt, default channels), and the new tuner prompt.  Always dark mode; the video needs it.
 @main
 struct Heck_Yeah_TVApp: App {
     
@@ -89,12 +91,6 @@ struct Heck_Yeah_TVApp: App {
         Window("Heck Yeah TV", id: "main") {
             content()
         }
-//        #if DEBUG
-//        Window("HDHomeRun Probe Test", id: "probe-test") {
-//            HDHomeRunProbeTestView()
-//        }
-//        .keyboardShortcut("t", modifiers: [.command, .shift])
-//        #endif
 #else
         WindowGroup {
             content()

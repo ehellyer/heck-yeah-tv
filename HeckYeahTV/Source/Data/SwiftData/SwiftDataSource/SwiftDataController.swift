@@ -10,6 +10,7 @@ import Foundation
 import SwiftData
 import Observation
 
+/// The production `SwiftDataProvider`, wired to `SwiftDataStack.shared`.  Previews use a mock that's built on the same base.
 @MainActor @Observable
 final class SwiftDataController: BaseSwiftDataController {
 

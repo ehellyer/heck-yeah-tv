@@ -15,6 +15,7 @@ private struct ChannelProgramRepositoryInjectionKey: InjectionKey {
 }
 
 extension InjectedValues {
+    /// Where the guide gets its programs.  Local SwiftData today; a guide service someday.
     var channelProgramRepository: any ChannelProgramRepository {
         get { Self[ChannelProgramRepositoryInjectionKey.self] }
         set { Self[ChannelProgramRepositoryInjectionKey.self] = newValue }

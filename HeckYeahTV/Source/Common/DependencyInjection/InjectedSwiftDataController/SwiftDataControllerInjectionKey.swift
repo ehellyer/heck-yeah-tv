@@ -13,6 +13,7 @@ private struct SwiftDataControllerInjectionKey: InjectionKey {
 }
 
 extension InjectedValues {
+    /// The SwiftData front desk: channels, bundles, favorites, programs.  `MockSwiftDataController` in previews.
     var swiftDataController: BaseSwiftDataController {
         get { Self[SwiftDataControllerInjectionKey.self] }
         set { Self[SwiftDataControllerInjectionKey.self] = newValue }

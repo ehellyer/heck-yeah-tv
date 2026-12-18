@@ -10,6 +10,9 @@ import Foundation
 import SwiftData
 import Observation
 
+/// The `SwiftDataProvider` that does the real work on the main `viewContext`.  Method docs live on `ChannelManageable`
+/// and `ChannelFilterable`.  It also keeps `channelBundleMap` fresh by rebuilding it (debounced) after relevant saves
+/// and bundle switches.
 @MainActor @Observable
 class BaseSwiftDataController: SwiftDataProvider {
     
@@ -548,6 +551,7 @@ class BaseSwiftDataController: SwiftDataProvider {
         }
     }
     
+    /// Rebuilds `channelBundleMap` right now, no debounce.  For when "in a moment" is too late (boot, mostly).
     func rebuildChannelBundleMapImmediately() {
         do {
             try rebuildChannelBundleMap()

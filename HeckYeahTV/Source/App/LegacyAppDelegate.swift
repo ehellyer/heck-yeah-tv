@@ -28,6 +28,8 @@ typealias AppDelegateAlias = NSApplicationDelegate
 typealias AppDelegateAlias = UIApplicationDelegate
 #endif
 
+/// The old-school app delegate, kept around for one job: configuring Firebase at launch from
+/// `GoogleService-Info.plist`.  No plist, no app (fatal), so you'll notice.
 class AppDelegate: NSObject, AppDelegateAlias {
 
 #if canImport(AppKit)

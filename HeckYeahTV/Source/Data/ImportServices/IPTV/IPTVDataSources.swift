@@ -11,8 +11,10 @@ import Hellfire
 
 // MARK: - Batch fetch summary
 
+/// The iptv-org public API (https://iptv-org.github.io/api/) and the summary of what we fetched from it.
 struct IPTVDataSources {
     
+    /// One JSON file in the iptv-org API.  `url` builds the full address.
     enum Endpoint: String, Hashable {
         case blocklists
         case categories

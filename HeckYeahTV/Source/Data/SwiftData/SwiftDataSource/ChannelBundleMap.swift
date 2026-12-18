@@ -9,9 +9,11 @@
 import SwiftUI
 import Observation
 
-// Index on ChannelId to return the associated BundleEntryId
+/// Index on ChannelId to return the associated BundleEntryId
 typealias ChannelMap = [ChannelId: BundleEntryId]
 
+/// The guide's table of contents: the visible channels of the selected bundle, in guide order, plus a lookup to
+/// their bundle entries.  Rows load lazily from these ids, so a 10,000-channel bundle costs a list of strings, not 10,000 models.
 @Observable final class ChannelBundleMap {
     
     init(channelBundleId: ChannelBundleId,
@@ -28,6 +30,7 @@ typealias ChannelMap = [ChannelId: BundleEntryId]
     private(set) var mapCount: Int
     private(set) var channelIds: [ChannelId]
     
+    /// Swaps in a freshly built map, in place, so observers keep the same object.
     func update(channelBundleId: ChannelBundleId,
                 map: ChannelMap,
                 channelIds: [ChannelId]) {
