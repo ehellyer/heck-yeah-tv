@@ -443,6 +443,20 @@ class BaseSwiftDataController: SwiftDataProvider {
         cleanupOldRecentlyViewedChannels(maxCount: 5000)
     }
     
+    func removeRecentlyViewedChannel(channelId: ChannelId) {
+        // The newest entry is the playing channel (it's what plays at launch), so it stays.
+        guard channelId != selectedChannel?.id else { return }
+        do {
+            var fetchDescriptor = FetchDescriptor<RecentlyViewedChannel>(predicate: #Predicate { $0.channelId == channelId })
+            fetchDescriptor.fetchLimit = 1
+            guard let entry = try viewContext.fetch(fetchDescriptor).first else { return }
+            viewContext.delete(entry)
+            try viewContext.saveChangesIfNeeded()
+        } catch {
+            logError("Failed to remove channelId: \(channelId) from the recently viewed history.  Error: \(error)")
+        }
+    }
+    
     // MARK: - Delete / clean up operations
     
     func deletePastChannelPrograms(endingBefore cutoff: Date) {

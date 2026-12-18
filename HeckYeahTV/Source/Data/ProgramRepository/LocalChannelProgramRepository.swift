@@ -36,6 +36,26 @@ actor LocalChannelProgramRepository: ChannelProgramRepository {
         }
     }
     
+    nonisolated func currentPrograms(for channelIds: [ChannelId], at date: Date) -> AsyncStream<[ChannelId: ProgramSlot]> {
+        return AsyncStream { continuation in
+            guard not(channelIds.isEmpty) else {
+                continuation.yield([:])
+                continuation.finish()
+                return
+            }
+            let task = Task {
+                let programs = await self.fetchCurrentPrograms(channelIds: channelIds, at: date)
+                if not(Task.isCancelled) {
+                    continuation.yield(programs)
+                }
+                continuation.finish()
+            }
+            continuation.onTermination = { _ in
+                task.cancel()
+            }
+        }
+    }
+    
     func latestProgramEnd() -> Date? {
         var descriptor = FetchDescriptor<ChannelProgram>(sortBy: [SortDescriptor(\.endTime, order: .reverse)])
         descriptor.fetchLimit = 1
@@ -56,6 +76,24 @@ actor LocalChannelProgramRepository: ChannelProgramRepository {
         } catch {
             logError("Failed to fetch programs for channelId: \(channelId).  Error: \(error)")
             return []
+        }
+    }
+    
+    /// One fetch for all the channels: programs on the air at `date` (started at or before it, ending after it).
+    private func fetchCurrentPrograms(channelIds: [ChannelId], at date: Date) -> [ChannelId: ProgramSlot] {
+        do {
+            // A one-second range starting at `date`, so a program that starts exactly at `date` counts as on now.
+            let instant = DateInterval(start: date, duration: 1)
+            let descriptor = ChannelProgramPredicate(channelIds: channelIds, overlapping: instant).fetchDescriptorDefaultSort()
+            var current: [ChannelId: ProgramSlot] = [:]
+            for program in try modelContext.fetch(descriptor) {
+                // Sorted by start time, so if guide data ever overlaps, the later start (the newer listing) wins.
+                current[program.channelId] = ProgramSlot(program: program)
+            }
+            return current
+        } catch {
+            logError("Failed to fetch current programs for \(channelIds.count) channels.  Error: \(error)")
+            return [:]
         }
     }
 }

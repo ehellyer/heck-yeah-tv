@@ -200,6 +200,13 @@ protocol ChannelManageable {
     ///                      while scrolling social media).
     func addRecentlyViewedChannel(channel: Channel)
     
+    /// Removes one channel from the viewing history (Recents' "Remove from Recents").  Only the history entry is
+    /// deleted; the channel, its favorite and its bundle entries are untouched.  The playing channel is the newest
+    /// entry, so it is never removed (the call does nothing for it).
+    ///
+    /// - Parameter channelId: The channel to forget you ever watched.
+    func removeRecentlyViewedChannel(channelId: ChannelId)
+    
     /// Trims the recently viewed list down to size when it gets too long.
     ///
     /// This function keeps your viewing history from becoming a digital hoarder's paradise.

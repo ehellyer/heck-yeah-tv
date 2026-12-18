@@ -9,7 +9,7 @@
 import Foundation
 import SwiftData
 
-/// Looks up one `Channel` by ID for a guide row or a Recents cell, off the critical path of scrolling.  Rows only
+/// Looks up one `Channel` by ID for a guide row, off the critical path of scrolling.  Rows only
 /// hold IDs (`ChannelBundleMap`), so the channel itself is fetched when the row shows up.
 @MainActor
 final class ChannelRowLoader: ObservableObject {
