@@ -30,8 +30,8 @@ struct FetchSummary {
         self.successes[key] = value
     }
     
-    /// Records a stage that did not.  (Heads up: it currently writes to `successes`, not `failures`.)
+    /// Records a stage that did not. 
     mutating func addFailure(forKey key: ImportStage, value: String) {
-        self.successes[key] = value
+        self.failures[key] = value
     }
 }
