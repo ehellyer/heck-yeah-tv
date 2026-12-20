@@ -64,7 +64,7 @@ final class MockSwiftDataStack: SwiftDataStackProvider {
     ///
     /// The earliest start time is moved to today's date at the same local time of day, and every program is shifted by that same number of seconds.
     /// Each program keeps its duration and its position relative to the other programs.  The programs are updated in place.
-    private static func shiftProgramsToToday(
+    static func shiftProgramsToToday(
         _ programs: [ChannelProgram],
         now: Date = .now
     ) {
