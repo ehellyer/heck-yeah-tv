@@ -22,7 +22,9 @@ import SwiftUI
 /// Siri Remote:
 /// - Focus drives the hero: the focused block (or channel, with what's on it now) shows there.
 /// - Select: a program opens the program details carousel; a channel cell or "No guide information" watches it.
-/// - Hold Select: Watch, Add/Remove Favorites, Program Details…, Jump to Now.
+/// - Hold Select: Watch, Add/Remove Favorites, Program Details…, Jump to Now.  A wide block's preview is trimmed to
+///   its on-screen part, no wider than a one-hour block, so it isn't scaled to a sliver.  When the menu closes, focus
+///   goes back to the item it was opened from (see GuideRootView).
 /// - Up and Down move between channels, never onto the ruler: there's no Now button on tvOS, because Up can't mean both
 ///   "the channel above" and "the button", and from lower rows the button was out of reach.  Jump to Now is in the
 ///   Hold Select menu.  Left from the channel column: the app menu sidebar (MenuTabView).
@@ -46,6 +48,12 @@ class GuideViewController: UIViewController {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
         logDebug("Init GuideViewController at \(Unmanaged.passUnretained(self).toOpaque())")
         restoresFocusAfterTransition = false
+    }
+
+    override func loadView() {
+        let rootView = GuideRootView()
+        rootView.controller = self
+        view = rootView
     }
 
     override func viewDidLoad() {
@@ -121,6 +129,9 @@ class GuideViewController: UIViewController {
 
     /// The row whose focused block Jump to Now scrolled away; focus moves to what's on now in that row.
     private var jumpToNowFocusRow: Int?
+
+    /// The trimmed Hold Select preview while its menu is open (see contextMenuPreview(at:)).
+    private var activeContextMenuPreview: UITargetedPreview?
 
     private var targetChannelId: ChannelId? {
         return swiftDataController.selectedChannel?.id ?? channelIds.first
@@ -449,12 +460,7 @@ class GuideViewController: UIViewController {
                 jumpToNow()
             case .carousel:
                 if appState.showProgramDetailCarousel == nil, case .program = focusTarget {
-                    // Keep didUpdateFocus from redirecting this restore to the selected channel.
-                    isRestoringCarouselFocus = true
-                    requestFocus(focusTarget)
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
-                        self?.isRestoringCarouselFocus = false
-                    }
+                    restoreFocus()
                 }
         }
     }
@@ -523,8 +529,18 @@ class GuideViewController: UIViewController {
     /// Scrolls the timeline back to its start (the current half hour).  A focused block would scroll away, so focus
     /// moves to what's on now in its row once the scroll ends.
     private func jumpToNow() {
-        if let focusedIndexPath, focusedIndexPath.item > 0 {
-            jumpToNowFocusRow = focusedIndexPath.section
+        if let focusedIndexPath {
+            if focusedIndexPath.item > 0 {
+                jumpToNowFocusRow = focusedIndexPath.section
+            }
+        } else {
+            // From the Hold Select menu, focus is still in the menu: use the block it was opened from.
+            switch focusTarget {
+                case .program(let channelId, _), .noGuide(let channelId):
+                    jumpToNowFocusRow = rowByChannelId[channelId]
+                default:
+                    break
+            }
         }
         let offset = CGPoint(x: 0, y: collectionView.contentOffset.y)
         if offset == collectionView.contentOffset {
@@ -659,8 +675,9 @@ class GuideViewController: UIViewController {
     /// Starts on the selected channel, so focus entering the guide goes straight there.
     private var focusTarget: FocusTarget = .selectedChannel
 
-    /// True for a moment after the program carousel closes, while focus goes back to its program cell.
-    private var isRestoringCarouselFocus = false
+    /// True for a moment after the program carousel or a Hold Select menu closes, while focus goes back to the item
+    /// it was opened from (`focusTarget`).
+    private var isRestoringFocus = false
 
     /// True from a reload that removed the focused row until didUpdateFocus moves focus off its old cell.
     private var isFocusedRowRemoved = false
@@ -745,6 +762,17 @@ class GuideViewController: UIViewController {
         }
     }
 
+    /// Sends focus back to `focusTarget` after something covering the guide closes (the program carousel, a Hold
+    /// Select menu).  Focus comes back into the guide with no heading and lands by geometry (usually the top-left
+    /// channel cell); `isRestoringFocus` keeps didUpdateFocus from redirecting it to the selected channel.
+    private func restoreFocus() {
+        isRestoringFocus = true
+        requestFocus(focusTarget)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+            self?.isRestoringFocus = false
+        }
+    }
+
     /// The grid cell containing `view` (or `view` itself).
     private func gridCell(containing view: UIView) -> UICollectionViewCell? {
         var current: UIView? = view
@@ -768,6 +796,11 @@ extension GuideViewController {
         targetView.map { environments.append($0) }
         environments.append(self.collectionView)
         return environments
+    }
+
+    /// For GuideRootView: this controller's preferred environments while a restore is under way, otherwise `nil`.
+    fileprivate var restoringFocusEnvironments: [any UIFocusEnvironment]? {
+        return isRestoringFocus ? preferredFocusEnvironments : nil
     }
 
     // Dev Note: - Focused row removed by reloadData (B6)
@@ -859,14 +892,14 @@ extension GuideViewController {
         guard context.focusHeading == .right || context.focusHeading.isEmpty else { return }
         // Focus returning to its own target (for example the program cell after the carousel closes) is already right.
         if let targetView = view(for: focusTarget), nextView === targetView || nextView.isDescendant(of: targetView) { return }
-        let isReturningFromCarousel = isRestoringCarouselFocus
+        let isRestoring = isRestoringFocus
 
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
-            // After the carousel closes, focus belongs on the program cell it was opened from.
+            // After the carousel or a Hold Select menu closes, focus belongs on the item it was opened from.
             // The restore request alone doesn't always land there, so redirect to it.
-            if isReturningFromCarousel {
-                if let programView = self.view(for: self.focusTarget), programView.window != nil, not(programView.isFocused) {
+            if isRestoring {
+                if let targetView = self.view(for: self.focusTarget), targetView.window != nil, not(targetView.isFocused) {
                     self.requestFocus(self.focusTarget)
                 }
                 return
@@ -884,6 +917,26 @@ extension GuideViewController {
     private var isSelectedChannelVisible: Bool {
         guard let channelId = targetChannelId, let row = rowByChannelId[channelId] else { return false }
         return collectionView.indexPathsForVisibleItems.contains(IndexPath(item: 0, section: row))
+    }
+}
+
+//MARK: - GuideRootView
+
+/// The guide controller's root view.
+///
+/// Dev Note: - Focus coming back from a Hold Select menu or the program carousel
+/// The guide is hosted in SwiftUI (ChannelsContainer), and when focus comes back into it, SwiftUI hands it to this
+/// view, not to the controller.  A plain view has no preferred environments, so the focus engine searched its subviews
+/// by position and landed on the top-left channel cell before didUpdateFocus could move it.  While a restore is
+/// under way, this view offers the controller's preferred environments (the item the menu or carousel was opened
+/// from), so focus lands there first.  Otherwise it keeps the default (see didUpdateFocus for focus entering from
+/// the sidebar).
+fileprivate final class GuideRootView: UIView {
+
+    weak var controller: GuideViewController?
+
+    override var preferredFocusEnvironments: [any UIFocusEnvironment] {
+        return controller?.restoringFocusEnvironments ?? super.preferredFocusEnvironments
     }
 }
 
@@ -1001,6 +1054,11 @@ extension GuideViewController: UICollectionViewDelegate {
         }
         let channel = swiftDataController.channel(for: channelId)
         let isFavorite = model.isFavorite(channelId)
+        // Focus comes back to the pressed item when the menu closes (cancelled or after an action), instead of
+        // didUpdateFocus treating it as focus entering the guide and sending it to the selected channel.
+        if let target = focusTarget(for: indexPath) {
+            focusTarget = target
+        }
 
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
             var actions: [UIMenuElement] = [
@@ -1020,6 +1078,74 @@ extension GuideViewController: UICollectionViewDelegate {
             ]))
             return UIMenu(children: actions)
         }
+    }
+
+    /// The menu is closing (cancelled or after an action): focus goes back to the item it was opened from, which
+    /// contextMenuConfigurationForItemsAt made the focus target.  The flag is set now, before focus comes back into
+    /// the guide, so didUpdateFocus doesn't send it to the selected channel.
+    func collectionView(_ collectionView: UICollectionView,
+                        willEndContextMenuInteraction configuration: UIContextMenuConfiguration,
+                        animator: (any UIContextMenuInteractionAnimating)?) {
+        isRestoringFocus = true
+        // Hide the trimmed preview now: dropping back, it would sit over the full-width block until the menu is gone.
+        activeContextMenuPreview?.view.isHidden = true
+        activeContextMenuPreview = nil
+        guard let animator else {
+            restoreFocus()
+            return
+        }
+        animator.addCompletion { [weak self] in
+            self?.restoreFocus()
+        }
+    }
+
+    func collectionView(_ collectionView: UICollectionView,
+                        contextMenuConfiguration configuration: UIContextMenuConfiguration,
+                        highlightPreviewForItemAt indexPath: IndexPath) -> UITargetedPreview? {
+        activeContextMenuPreview = contextMenuPreview(at: indexPath)
+        return activeContextMenuPreview
+    }
+
+    /// The same preview as the menu opened with, so hiding it (willEndContextMenuInteraction) hides the one shown.
+    func collectionView(_ collectionView: UICollectionView,
+                        contextMenuConfiguration configuration: UIContextMenuConfiguration,
+                        dismissalPreviewForItemAt indexPath: IndexPath) -> UITargetedPreview? {
+        return activeContextMenuPreview
+    }
+
+    /// The Hold Select preview for a block: its on-screen part (right of the channel column, left of the overscan
+    /// margin), no wider than a one-hour block.  The system scales the lifted block to fit beside the menu, so without
+    /// this a block hours long (or "No guide information", which spans the whole timeline) shrinks to an unreadable
+    /// sliver.  Like `GuideBlockPreview` in the SwiftUI guide.  `nil` (the system's default preview) when the block
+    /// fits as is, and for channel cells.
+    private func contextMenuPreview(at indexPath: IndexPath) -> UITargetedPreview? {
+        guard indexPath.item > 0,
+              let cell = collectionView.cellForItem(at: indexPath),
+              let attributes = collectionView.layoutAttributesForItem(at: indexPath)?.copy() as? GuideGridLayoutAttributes else { return nil }
+        let frame = cell.frame
+        let offsetX = collectionView.contentOffset.x
+        let visibleMinX = max(frame.minX, max(offsetX, 0) + layout.timelineMinX)
+        let visibleMaxX = min(frame.maxX, offsetX + visibleGridSize.width)
+        let maxWidth = model.timeline.oneHourBlockWidth(blockInset: metrics.blockInset)
+        let width = min(visibleMaxX - visibleMinX, maxWidth)
+        guard width > 0, width < frame.width else { return nil }
+
+        // A separate block drawn at the preview's width, not the cell cut down, so its border and corners are whole.
+        let size = CGSize(width: width, height: frame.height)
+        let previewCell = GuideGridProgramCell(frame: CGRect(origin: .zero, size: size))
+        configure(previewCell, at: indexPath)
+        attributes.frame = previewCell.frame
+        attributes.isClippedLeading = false
+        attributes.progressWidth = min(max(attributes.progressWidth - (visibleMinX - frame.minX), 0), width)
+        previewCell.apply(attributes)
+        previewCell.layoutIfNeeded()
+
+        let parameters = UIPreviewParameters()
+        parameters.backgroundColor = .clear
+        parameters.visiblePath = UIBezierPath(roundedRect: previewCell.bounds, cornerRadius: metrics.cornerRadius)
+        // Over the block's on-screen part, so it lifts from (and drops back to) where the block is.
+        let center = CGPoint(x: visibleMinX + width / 2, y: frame.midY)
+        return UITargetedPreview(view: previewCell, parameters: parameters, target: UIPreviewTarget(container: collectionView, center: center))
     }
 
     private static func action(_ item: GuideMenuItem, handler: @escaping () -> Void) -> UIAction {

@@ -43,6 +43,13 @@ struct GuideTimeline: Equatable, Sendable {
         return CGFloat(date.timeIntervalSince(origin) / 60) * pointsPerMinute
     }
     
+    /// The width of a one-hour program block (its edges inset by `blockInset`).  Context menu previews of wider
+    /// blocks are capped at it, so the system doesn't scale them down to a sliver.  It follows the ruler's scale, so
+    /// the cap suits every screen size and orientation.
+    func oneHourBlockWidth(blockInset: CGFloat) -> CGFloat {
+        return max(pointsPerMinute * 60 - blockInset * 2, 1)
+    }
+    
     /// The time at position `x`.
     func date(forX x: CGFloat) -> Date {
         return origin.addingTimeInterval(Double(x / pointsPerMinute) * 60)
