@@ -112,6 +112,7 @@ struct GuideRowView: View {
                 if programs.isEmpty {
                     GuideNoProgramsBlock(width: timeline.contentWidth - metrics.blockInset * 2,
                                          metrics: metrics,
+                                         timeline: timeline,
                                          channel: channel,
                                          isFavorite: isFavorite,
                                          isSelected: selection != nil && selection?.program == nil,

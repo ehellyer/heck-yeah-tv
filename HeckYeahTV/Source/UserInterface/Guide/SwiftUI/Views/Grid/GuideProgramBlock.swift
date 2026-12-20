@@ -39,9 +39,9 @@ struct GuideProgramBlock: View {
         } menuItems: {
             GuideContextMenu(channel: channel, isFavorite: isFavorite, program: program, model: model)
         } preview: { visibleRect in
-            let size = GuideBlockPreview.size(visibleRect: visibleRect, blockWidth: width, rowHeight: metrics.rowHeight)
+            let size = GuideBlockPreview.size(visibleRect: visibleRect, blockWidth: width, timeline: timeline, metrics: metrics)
             face(width: size.width, isSticky: false)
-                .frame(width: size.width, height: metrics.rowHeight)
+                .guideBlockPreviewWidth(size.width, height: metrics.rowHeight)
                 .guideBlockPreviewCrop(visibleRect: visibleRect, height: size.height)
         }
         .onHover { isHovered = $0 }
@@ -94,6 +94,7 @@ struct GuideNoProgramsBlock: View {
     
     let width: CGFloat
     let metrics: GuideMetrics
+    let timeline: GuideTimeline
     let channel: Channel?
     let isFavorite: Bool
     /// True while the hero band shows this channel.
@@ -108,9 +109,9 @@ struct GuideNoProgramsBlock: View {
         } menuItems: {
             GuideContextMenu(channel: channel, isFavorite: isFavorite, program: nil, model: model)
         } preview: { visibleRect in
-            let size = GuideBlockPreview.size(visibleRect: visibleRect, blockWidth: width, rowHeight: metrics.rowHeight)
+            let size = GuideBlockPreview.size(visibleRect: visibleRect, blockWidth: width, timeline: timeline, metrics: metrics)
             face(maxOffset: 0)
-                .frame(width: size.width, height: metrics.rowHeight)
+                .guideBlockPreviewWidth(size.width, height: metrics.rowHeight)
                 .guideBlockPreviewCrop(visibleRect: visibleRect, height: size.height)
         }
         .accessibilityLabel(GuidePresentation.noGuideAccessibilityLabel(channel))
@@ -140,10 +141,6 @@ struct GuideNoProgramsBlock: View {
 /// Sizing for a block's long-press preview.
 enum GuideBlockPreview {
     
-    /// Widest preview the system shows unscaled everywhere.  In iPhone landscape the menu sits beside the preview,
-    /// leaving it only about 340 pt; anything wider is scaled down to a sliver.
-    static let maxWidth: CGFloat = 320
-    
     /// The scroll view edges covered by pinned views: the channel column (leading) and the time ruler (top).
     static func pinnedInsets(metrics: GuideMetrics) -> EdgeInsets {
         return EdgeInsets(top: metrics.rulerHeight + metrics.rulerTopPadding,
@@ -152,9 +149,12 @@ enum GuideBlockPreview {
                           trailing: 0)
     }
     
-    /// The preview's size: the block's on-screen part, no wider than `maxWidth`.  The system centers the preview on
-    /// that part, so it covers only what was already showing: no channel column, no ruler, no scaling.
-    static func size(visibleRect: CGRect?, blockWidth: CGFloat, rowHeight: CGFloat) -> CGSize {
+    /// The preview's size: the block's on-screen part, no wider than a one-hour block (anything wider, the system
+    /// scales down to a sliver).  The system centers the preview on that part, so it covers only what was already
+    /// showing: no channel column, no ruler, no scaling.
+    static func size(visibleRect: CGRect?, blockWidth: CGFloat, timeline: GuideTimeline, metrics: GuideMetrics) -> CGSize {
+        let maxWidth = timeline.oneHourBlockWidth(blockInset: metrics.blockInset)
+        let rowHeight = metrics.rowHeight
         guard let visibleRect, visibleRect.width > 0, visibleRect.height > 0 else {
             return CGSize(width: min(blockWidth, maxWidth), height: rowHeight)
         }
@@ -163,6 +163,13 @@ enum GuideBlockPreview {
 }
 
 extension View {
+    
+    /// A block preview `width` wide, or narrower if the system gives it less room.  The system can lay the preview
+    /// out narrower than it asks for (about 340 pt beside the menu); with a fixed width it was centered and cut off at
+    /// both ends.  Flexible, the block draws its corners and border at the width it gets, and the title truncates.
+    func guideBlockPreviewWidth(_ width: CGFloat, height: CGFloat) -> some View {
+        return frame(minWidth: 0, idealWidth: width, maxWidth: width, minHeight: height, maxHeight: height)
+    }
     
     /// Cuts a full-height block preview to `height`, keeping the part that's on screen: the bottom when the row's
     /// top is under the ruler, otherwise the top.
