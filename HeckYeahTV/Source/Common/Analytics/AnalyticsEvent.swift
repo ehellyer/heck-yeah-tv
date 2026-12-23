@@ -54,7 +54,7 @@ enum AnalyticsEvent: Sendable {
     case categoryFilterApplied(categoryId: String, categoryName: String)
     
     // MARK: - Navigation Events
-
+    
     /// Somebody looked at a screen.  Usually sent by `.trackScreen(_:)`; the name comes from `ScreenName`.
     case screenViewed(screenName: String)
     
@@ -124,208 +124,208 @@ enum AnalyticsEvent: Sendable {
     /// The snake_case event name Firebase sees.  Rename one and last month's charts stop making sense, so don't.
     var name: String {
         switch self {
-        // Channel Events
-        case .channelViewed: return "channel_viewed"
-        case .channelFavorited: return "channel_favorited"
-        case .channelUnfavorited: return "channel_unfavorited"
-            
-        // Tuner Events
-        case .tunerDiscovered: return "tuner_discovered"
-        case .tunerConnectionFailed: return "tuner_connection_failed"
-        case .tunerToggled: return "tuner_toggled"
-            
-        // Import/Refresh Events
-        case .iptvRefreshRequested: return "iptv_refresh_requested"
-        case .homeRunRefreshRequested: return "homerun_refresh_requested"
-            
-        // Filter Events
-        case .favoritesFilterToggled: return "favorites_filter_toggled"
-        case .countryFilterApplied: return "country_filter_applied"
-        case .categoryFilterApplied: return "category_filter_applied"
-            
-        // Navigation Events
-        case .screenViewed: return "screen_viewed"
-            
-        // Playback Events
-        case .playbackStarted: return "playback_started"
-        case .playbackStopped: return "playback_stopped"
-        case .playbackError: return "playback_error"
-            
-        // Subtitle Events
-        case .subtitlesEnabled: return "subtitles_enabled"
-        case .subtitlesDisabled: return "subtitles_disabled"
-        case .subtitleTrackChanged: return "subtitle_track_changed"
-            
-        // Audio Track Events
-        case .audioTrackChanged: return "audio_track_changed"
-            
-        // Bundle Events
-        case .bundleCreated: return "bundle_created"
-        case .bundleDeleted: return "bundle_deleted"
-        case .bundleSwitched: return "bundle_switched"
-        case .channelAddedToBundle: return "channel_added_to_bundle"
-        case .channelRemovedFromBundle: return "channel_removed_from_bundle"
-        case .channelsBulkAdded: return "channels_bulk_added"
-        case .channelsBulkRemoved: return "channels_bulk_removed"
-        case .bundleSourceToggled: return "bundle_source_toggled"
-            
-        // Settings Events
-        case .internetTVToggled: return "internet_tv_toggled"
-        case .supportContacted: return "support_contacted"
+            // Channel Events
+            case .channelViewed: return "channel_viewed"
+            case .channelFavorited: return "channel_favorited"
+            case .channelUnfavorited: return "channel_unfavorited"
+                
+            // Tuner Events
+            case .tunerDiscovered: return "tuner_discovered"
+            case .tunerConnectionFailed: return "tuner_connection_failed"
+            case .tunerToggled: return "tuner_toggled"
+                
+            // Import/Refresh Events
+            case .iptvRefreshRequested: return "iptv_refresh_requested"
+            case .homeRunRefreshRequested: return "homerun_refresh_requested"
+                
+            // Filter Events
+            case .favoritesFilterToggled: return "favorites_filter_toggled"
+            case .countryFilterApplied: return "country_filter_applied"
+            case .categoryFilterApplied: return "category_filter_applied"
+                
+            // Navigation Events
+            case .screenViewed: return "screen_viewed"
+                
+            // Playback Events
+            case .playbackStarted: return "playback_started"
+            case .playbackStopped: return "playback_stopped"
+            case .playbackError: return "playback_error"
+                
+            // Subtitle Events
+            case .subtitlesEnabled: return "subtitles_enabled"
+            case .subtitlesDisabled: return "subtitles_disabled"
+            case .subtitleTrackChanged: return "subtitle_track_changed"
+                
+            // Audio Track Events
+            case .audioTrackChanged: return "audio_track_changed"
+                
+            // Bundle Events
+            case .bundleCreated: return "bundle_created"
+            case .bundleDeleted: return "bundle_deleted"
+            case .bundleSwitched: return "bundle_switched"
+            case .channelAddedToBundle: return "channel_added_to_bundle"
+            case .channelRemovedFromBundle: return "channel_removed_from_bundle"
+            case .channelsBulkAdded: return "channels_bulk_added"
+            case .channelsBulkRemoved: return "channels_bulk_removed"
+            case .bundleSourceToggled: return "bundle_source_toggled"
+                
+            // Settings Events
+            case .internetTVToggled: return "internet_tv_toggled"
+            case .supportContacted: return "support_contacted"
         }
     }
     
     /// The details that ride along with the event, snake_case keys and all.
     var parameters: [String: Any] {
         switch self {
-        // Channel Events
-        case .channelViewed(let id, let name, let screenName):
-            return [
-                "channel_id": id,
-                "channel_name": name,
-                "screen_name": screenName.rawValue
-            ]
-            
-        case .channelFavorited(let id, let name),
-             .channelUnfavorited(let id, let name):
-            return [
-                "channel_id": id,
-                "channel_name": name
-            ]
-            
-        // Tuner Events
-        case .tunerDiscovered(let deviceId, let deviceName, let channelCount):
-            return [
-                "device_id": deviceId,
-                "device_name": deviceName,
-                "channel_count": channelCount
-            ]
-            
-        case .tunerConnectionFailed(let deviceId, let error):
-            return [
-                "device_id": deviceId,
-                "error": error
-            ]
-            
-        case .tunerToggled(let deviceId, let isEnabled):
-            return [
-                "device_id": deviceId,
-                "is_enabled": isEnabled
-            ]
-            
-        // Import/Refresh Events
-        case .iptvRefreshRequested(let channelCount, let success):
-            return [
-                "channel_count": channelCount,
-                "success": success
-            ]
-            
-        case .homeRunRefreshRequested(let deviceCount, let success):
-            return [
-                "device_count": deviceCount,
-                "success": success
-            ]
-            
-        // Filter Events
-        case .favoritesFilterToggled(let isEnabled):
-            return ["is_enabled": isEnabled]
-            
-        case .countryFilterApplied(let code, let name):
-            return [
-                "country_code": code,
-                "country_name": name
-            ]
-            
-        case .categoryFilterApplied(let id, let name):
-            return [
-                "category_id": id,
-                "category_name": name
-            ]
-            
-        // Navigation Events
-        case .screenViewed(let screenName):
-            return ["screen_name": screenName]
-            
-        // Playback Events
-        case .playbackStarted(let channelId, let quality):
-            return [
-                "channel_id": channelId,
-                "stream_quality": quality
-            ]
-            
-        case .playbackStopped(let channelId, let duration):
-            return [
-                "channel_id": channelId,
-                "duration_seconds": Int(duration)
-            ]
-            
-        case .playbackError(let channelId, let error):
-            return [
-                "channel_id": channelId,
-                "error": error
-            ]
-            
-        // Subtitle Events
-        case .subtitlesEnabled(let channelId, let trackName),
-             .subtitleTrackChanged(let channelId, let trackName):
-            return [
-                "channel_id": channelId,
-                "track_name": trackName
-            ]
-            
-        case .subtitlesDisabled(let channelId):
-            return ["channel_id": channelId]
-            
-        // Audio Track Events
-        case .audioTrackChanged(let channelId, let trackName):
-            return [
-                "channel_id": channelId,
-                "track_name": trackName
-            ]
-            
-        // Bundle Events
-        case .bundleCreated(let name, let count),
-             .bundleSwitched(let name, let count):
-            return [
-                "bundle_name": name,
-                "channel_count": count
-            ]
-            
-        case .bundleDeleted(let name, let count):
-            return [
-                "bundle_name": name,
-                "channel_count": count
-            ]
-            
-        case .channelAddedToBundle(let channelId, let channelName, let bundleName),
-             .channelRemovedFromBundle(let channelId, let channelName, let bundleName):
-            return [
-                "channel_id": channelId,
-                "channel_name": channelName,
-                "bundle_name": bundleName
-            ]
-            
-        case .channelsBulkAdded(let count, let countryCode, let categoryId),
-             .channelsBulkRemoved(let count, let countryCode, let categoryId):
-            // Firebase drops nil values, so every category is sent as "all".
-            return [
-                "count": count,
-                "country_code": countryCode,
-                "category_id": categoryId ?? "all"
-            ]
-            
-        case .bundleSourceToggled(let providerType, let isIncluded):
-            return [
-                "provider_type": providerType.rawValue,
-                "is_included": isIncluded
-            ]
-            
-        // Settings Events
-        case .internetTVToggled(let isEnabled):
-            return ["is_enabled": isEnabled]
-            
-        case .supportContacted:
-            return [:]
+            // Channel Events
+            case .channelViewed(let id, let name, let screenName):
+                return [
+                    "channel_id": id,
+                    "channel_name": name,
+                    "screen_name": screenName.rawValue
+                ]
+                
+            case .channelFavorited(let id, let name),
+                    .channelUnfavorited(let id, let name):
+                return [
+                    "channel_id": id,
+                    "channel_name": name
+                ]
+                
+            // Tuner Events
+            case .tunerDiscovered(let deviceId, let deviceName, let channelCount):
+                return [
+                    "device_id": deviceId,
+                    "device_name": deviceName,
+                    "channel_count": channelCount
+                ]
+                
+            case .tunerConnectionFailed(let deviceId, let error):
+                return [
+                    "device_id": deviceId,
+                    "error": error
+                ]
+                
+            case .tunerToggled(let deviceId, let isEnabled):
+                return [
+                    "device_id": deviceId,
+                    "is_enabled": isEnabled
+                ]
+                
+            // Import/Refresh Events
+            case .iptvRefreshRequested(let channelCount, let success):
+                return [
+                    "channel_count": channelCount,
+                    "success": success
+                ]
+                
+            case .homeRunRefreshRequested(let deviceCount, let success):
+                return [
+                    "device_count": deviceCount,
+                    "success": success
+                ]
+                
+            // Filter Events
+            case .favoritesFilterToggled(let isEnabled):
+                return ["is_enabled": isEnabled]
+                
+            case .countryFilterApplied(let code, let name):
+                return [
+                    "country_code": code,
+                    "country_name": name
+                ]
+                
+            case .categoryFilterApplied(let id, let name):
+                return [
+                    "category_id": id,
+                    "category_name": name
+                ]
+                
+            // Navigation Events
+            case .screenViewed(let screenName):
+                return ["screen_name": screenName]
+                
+            // Playback Events
+            case .playbackStarted(let channelId, let quality):
+                return [
+                    "channel_id": channelId,
+                    "stream_quality": quality
+                ]
+                
+            case .playbackStopped(let channelId, let duration):
+                return [
+                    "channel_id": channelId,
+                    "duration_seconds": Int(duration)
+                ]
+                
+            case .playbackError(let channelId, let error):
+                return [
+                    "channel_id": channelId,
+                    "error": error
+                ]
+                
+            // Subtitle Events
+            case .subtitlesEnabled(let channelId, let trackName),
+                    .subtitleTrackChanged(let channelId, let trackName):
+                return [
+                    "channel_id": channelId,
+                    "track_name": trackName
+                ]
+                
+            case .subtitlesDisabled(let channelId):
+                return ["channel_id": channelId]
+                
+            // Audio Track Events
+            case .audioTrackChanged(let channelId, let trackName):
+                return [
+                    "channel_id": channelId,
+                    "track_name": trackName
+                ]
+                
+            // Bundle Events
+            case .bundleCreated(let name, let count),
+                    .bundleSwitched(let name, let count):
+                return [
+                    "bundle_name": name,
+                    "channel_count": count
+                ]
+                
+            case .bundleDeleted(let name, let count):
+                return [
+                    "bundle_name": name,
+                    "channel_count": count
+                ]
+                
+            case .channelAddedToBundle(let channelId, let channelName, let bundleName),
+                    .channelRemovedFromBundle(let channelId, let channelName, let bundleName):
+                return [
+                    "channel_id": channelId,
+                    "channel_name": channelName,
+                    "bundle_name": bundleName
+                ]
+                
+            case .channelsBulkAdded(let count, let countryCode, let categoryId),
+                    .channelsBulkRemoved(let count, let countryCode, let categoryId):
+                // Firebase drops nil values, so every category is sent as "all".
+                return [
+                    "count": count,
+                    "country_code": countryCode,
+                    "category_id": categoryId ?? "all"
+                ]
+                
+            case .bundleSourceToggled(let providerType, let isIncluded):
+                return [
+                    "provider_type": providerType.rawValue,
+                    "is_included": isIncluded
+                ]
+                
+            // Settings Events
+            case .internetTVToggled(let isEnabled):
+                return ["is_enabled": isEnabled]
+                
+            case .supportContacted:
+                return [:]
         }
     }
 }

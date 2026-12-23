@@ -6,7 +6,7 @@ Updated: November 29, 2026 (Channel links to ChannelProvider by `providerId` onl
 
 Current schema: `SchemaV1` (version 1.0.0), aliased as `HeckYeahSchema` in `SchemaCurrent.swift`.
 
-Source: `HeckYeahTV/Source/Data/SwiftData/SwiftDataModels`
+Source: `HeckYeahTV/Source/Common/Data/SwiftData/SwiftDataModels`
 
 ## Entity Relationship Diagram
 

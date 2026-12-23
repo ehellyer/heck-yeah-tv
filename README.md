@@ -293,21 +293,25 @@ HeckYeahTV/
 │   │   └── LegacyAppDelegate.swift         # AppKit/UIKit delegate (Firebase setup)
 │   ├── Common/
 │   │   ├── Analytics/                      # Analytics system
+│   │   ├── Data/
+│   │   │   ├── DataControllers/           # Attachment (image) controller
+│   │   │   ├── ImportServices/            # IPTV and HDHomeRun import pipeline (channels, tuner guides)
+│   │   │   │   ├── Adapters/              # Channelable protocol + DTO conformances (data transformation)
+│   │   │   │   ├── DataTransferModels/    # API models (HDHomeRun, iptv-org)
+│   │   │   │   ├── Enums/                 # ImportStage
+│   │   │   │   ├── HDHomeRun/             # Tuner discovery, probe, controller, importer
+│   │   │   │   ├── IPTV/                  # IPTV controller, data sources, importer
+│   │   │   │   └── Models/                # FetchSummary
+│   │   │   ├── LocalNetworkAuthorization/ # Local network permission check
+│   │   │   ├── ProgramRepository/         # Guide program windows (background fetch, ProgramSlot)
+│   │   │   ├── SharedAppState/            # Observable app state
+│   │   │   └── SwiftData/                 # Persistence layer (schema, models, controllers, predicates)
 │   │   ├── DependencyInjection/           # DI framework
 │   │   ├── Extensions/                     # Swift extensions
 │   │   ├── Logging/                        # Debug logging
 │   │   ├── PlatformRepresentable/         # UIKit/AppKit representable helpers
 │   │   ├── Utilities/                      # App-wide utilities
 │   │   └── Views/                          # Shared views (toast)
-│   ├── Data/
-│   │   ├── Adapters/                       # Data transformation
-│   │   ├── DataControllers/               # Attachment (image) controller
-│   │   ├── DataTransferModels/            # API models
-│   │   ├── ImportServices/                # IPTV and HDHomeRun import pipeline (channels, tuner guides)
-│   │   ├── LocalNetworkAuthorization/     # Local network permission check
-│   │   ├── ProgramRepository/             # Guide program windows (background fetch, ProgramSlot)
-│   │   ├── SharedAppState/                # Observable app state
-│   │   └── SwiftData/                     # Persistence layer
 │   └── UserInterface/                     # One folder per feature, split into type folders (Views, Models, Enums…)
 │       ├── Boot/                          # Launch / first-run splash and the boot gate
 │       ├── Debug/                         # Developer diagnostics views
@@ -388,7 +392,7 @@ HeckYeahTV/
 - `UserInterface` has one folder per feature (Guide, Player, Settings…), split into plural type folders: `Views`, `Models`, `Enums`, `ViewModifiers` and so on
 - Code used by more than one feature moves up to the nearest `Shared/` folder
 - One type per file: each enum, struct, view and extension gets its own file (`fileprivate` helpers can stay with their owner)
-- Extensions of data models live in `Data/SwiftData/SwiftDataModels/Extensions`, even when they're UI helpers
+- Extensions of data models live in `Common/Data/SwiftData/SwiftDataModels/Extensions`, even when they're UI helpers
 - Move files in Xcode, then check the tvOS and macOS target membership came along
 
 **Architecture Guidelines**

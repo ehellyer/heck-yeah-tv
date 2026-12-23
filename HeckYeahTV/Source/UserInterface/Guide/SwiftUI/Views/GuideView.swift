@@ -129,6 +129,7 @@ private func injectPreviewProgramRepository() {
     InjectedValues[\.channelProgramRepository] = LocalChannelProgramRepository(modelContainer: container)
 }
 
+#if !os(tvOS)
 #Preview("GuideView") {
     // Override the injected AppStateProvider
     @Previewable @State var appState: AppStateProvider = MockSharedAppState()
@@ -160,3 +161,4 @@ private func injectPreviewProgramRepository() {
     return GuideView()
         .frame(height: 460)
 }
+#endif
