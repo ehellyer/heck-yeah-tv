@@ -368,7 +368,7 @@
     "episodeNumber" : "S2026E01",
     "episodeTitle" : "Lost Years Are Not Lost When You Have God",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "384da3925ffef14a80c7d62c74c4780acbc887ba7dacb2317ccb7e83fc25fd3c",
     "originalAirDate" : "2025-12-31T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C3504541ENZRLQ.jpg",
@@ -1541,7 +1541,7 @@
     "endTime" : "2026-01-07T11:00:00-0500",
     "episodeNumber" : "S02E77",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "347e3e9f94b86c4f9891bd00b23b468cac88687ee50f1f69de76fc1abeee926d",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C28849956EN9Z6Y.jpg",
@@ -1555,7 +1555,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "b287a74331b867facd6a743a1731d3d08e70d341005424dadecaa3fe43cd2e60",
     "originalAirDate" : "2024-03-31T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C27090016EN7Y20.jpg",
@@ -1568,7 +1568,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "4243826677bf5552d489cff6d341f566ea59e4ca83db072a203ca91149d4dc26",
     "originalAirDate" : "2018-09-23T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C15918229EN945W.jpg",
@@ -1581,7 +1581,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "74c81dfa7285d51b85cf22b3ce57cb6f8e9e9ff0c1012f77baf7344da06c156c",
     "originalAirDate" : "2024-03-31T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C26973504ENYE62.jpg",
@@ -1595,7 +1595,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "646f22f9f8620788a2c5cb2bd4601021b9897c5a53756ef7bbb8ca9e88e24b8d",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C22712535ENBQXP.jpg",
@@ -1608,7 +1608,7 @@
     "episodeNumber" : "S07E74",
     "episodeTitle" : "Motivation Remix",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "dc01766fd2552790869d454e726e64eba54c93339de51cab0635194b181c8d1f",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C17197549ENLSIK.jpg",
@@ -1622,7 +1622,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "918b9a0454be4c12e422a4fc78d1ed092a8b02ef7a5691d811ecdece01ba4709",
     "originalAirDate" : "2023-09-10T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C25480264ENDHHK.jpg",
@@ -1634,7 +1634,7 @@
     "endTime" : "2026-01-07T16:00:00-0500",
     "episodeNumber" : "S03E58",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "05aa7da06dbc58e52647329ea36e54f597df98da8223d4743cd9ec5b87e09615",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C25440878ENCHK7.jpg",
@@ -1647,7 +1647,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "ebf7ed6839f6b00b3c9d4369f39f62b2f8adf9bd3274fbae9b4872d0ebe75e2f",
     "originalAirDate" : "2002-08-18T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C537267EN186A.jpg",
@@ -1660,7 +1660,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "4833b04ba1f809349bf5a766a86c1ebcc9ee19c2aaa01e8fe6e8b9d4a8d0dcdb",
     "originalAirDate" : "1999-08-28T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C537354ENI8ZC.jpg",
@@ -1673,7 +1673,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "509a103a9edae87993e9d4584db35346ae0ace32a0b51cac2fa7d99ad83936ee",
     "originalAirDate" : "2002-06-30T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C537365EN8XMU.jpg",
@@ -1686,7 +1686,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "b882322fcd6b04aba04635a31773cb9e495de44c6a1bd30335693ca7ceb94217",
     "originalAirDate" : "2002-06-30T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C537377ENKIZW.jpg",
@@ -1700,7 +1700,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "c78285d1bea2f5dc7336501ca94e6e448cafefe4cb11d55564642431350c9093",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C30141511ENHNBC.jpg",
@@ -1713,7 +1713,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "4893f36846623cb2ece3c23a34969a033973e12fa4f51ebd4d4cc4375d12209a",
     "originalAirDate" : "2023-09-10T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C25430632ENZP9A.jpg",
@@ -1728,7 +1728,7 @@
     "filter" : [
       "Drama"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "56e16f0bc0153c66eec5f40e04ee6bba82019cd83b6b9f89dc15a5134e9494b7",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C11770123EN0W0Y.jpg",
@@ -1744,7 +1744,7 @@
     "filter" : [
       "Drama"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "e7039ec8bcfc9b94969118f4594a817fde218751de423f58c9a969c0d14fc8eb",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C9257455EN5ZVO.jpg",
@@ -1760,7 +1760,7 @@
     "filter" : [
       "Drama"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "cfa867be09559abe48b37c0658e862dfc3ed0b1c50829a1cd7fd977c694cf747",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C9972948ENQ4IR.jpg",
@@ -1774,7 +1774,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "bd713632ebeb5ea29b05d4620ef69828c04fcdbafc76b7fb1293b777834a1ebf",
     "originalAirDate" : "2002-06-30T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C537350EN2YNQ.jpg",
@@ -1789,7 +1789,7 @@
     "filter" : [
       "Comedy"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "0a1ebb304b34b5683efb14497afe1503b2683e2167d104bdb140b04c55975f5a",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C9898935ENZGMN.jpg",
@@ -1805,7 +1805,7 @@
     "filter" : [
       "Comedy"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "714ad8622df11a3585f9589d02bbb5860b350e7b3e36538546605188c26a8b52",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C10409716EN8Z9I.jpg",
@@ -1830,7 +1830,7 @@
     "endTime" : "2026-01-08T02:30:00-0500",
     "episodeNumber" : "S03E58",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "2dc79e0437bb73a23d7d1d48abe7f73f32b40585272d0e729274a22243386185",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C25440878ENCHK7.jpg",
@@ -1856,7 +1856,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "51e66761172c7a908a1a188e1a45052cb009d1115dfb3fc3ef5826e1279fbf30",
     "originalAirDate" : "1999-09-05T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C185301ENEJCP.jpg",
@@ -1869,7 +1869,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "8162dbbd4ec4a1a9102e7eb6009c426e25be2bc24f06e73d12d67d6ddf8c20f5",
     "originalAirDate" : "1999-09-05T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C185301ENEJCP.jpg",
@@ -1882,7 +1882,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "84817b23c1fa94a9263ad30cd6eced15001bdbbb00d5a236d87480046c62acaa",
     "originalAirDate" : "1999-09-05T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C185301ENEJCP.jpg",
@@ -1895,7 +1895,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "d54108584dd816f74f1b52a7bc7bb202c2edc51399d7b33192352220c195d34e",
     "originalAirDate" : "2011-10-01T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C8876732EN98HK.jpg",
@@ -1908,7 +1908,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "5f07723b2adad69a476c474f5ac4edc0dc7cdcaf2a8ac4dc31c667dfc9c5a554",
     "originalAirDate" : "2019-06-22T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C17102520ENEDHE.jpg",
@@ -1921,7 +1921,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "9de7719e13980e6e08cb99264ece46bdcbe738ebea125bb6f423af2f99689167",
     "originalAirDate" : "2019-06-22T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C17102529EN89PR.jpg",
@@ -1934,7 +1934,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "ec2d20cbd0758d85e86ae1456327b44165aae0113ed94e0aaf3f0a3d1052e86f",
     "originalAirDate" : "2001-08-05T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C537321ENDZLS.jpg",
@@ -1948,7 +1948,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "d266fc311de5fc2f7d29998d4a94d886b99f786fb2798b94a15972a1a2154cfc",
     "originalAirDate" : "2026-01-07T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C184072ENLRYJ.jpg",
@@ -1963,7 +1963,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "2f42bfb848a4817b226ad2adf0d09119903983c8cdd57b1484999e8441c918fa",
     "originalAirDate" : "2026-01-07T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C16183023EN8XW9.jpg",
@@ -1976,7 +1976,7 @@
     "endTime" : "2026-01-08T11:00:00-0500",
     "episodeNumber" : "S02E78",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "cd5bb39c43d473eff3a59672e51df575e0c94d016fa7665777ba3dd0ad0a7338",
     "originalAirDate" : "2026-01-07T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C28849956EN9Z6Y.jpg",
@@ -2550,7 +2550,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "4dab2ee5ecbdee903c1ce2570deef7acd73f1c1902c33c57d15806f976c0030e",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C7879062ENTLJH.jpg",
@@ -2587,7 +2587,7 @@
     "channelId" : "5b2572dbbe3b6094781145616deb037564894011c907d0c71d4fdab6315403a0",
     "endTime" : "2026-01-07T23:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "64eff49fbad462ff0ef39a0aca19edacb6e6eb70d6a860af19c668ea05a259e3",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C31524096ENEABE.jpg",
@@ -2600,7 +2600,7 @@
     "endTime" : "2026-01-08T00:00:00-0500",
     "episodeNumber" : "S08E71",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "444896afc68a59246a6369a892b23e84e41d590f678e19fe160d82a825e4baa6",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C15694932ENFMK2.jpg",
@@ -2821,7 +2821,7 @@
     "endTime" : "2026-01-07T11:00:00-0500",
     "episodeNumber" : "S17E69",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "ab32e40b496d56049255515a903c3786a30155253df32b72645fa05adf59a95e",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C7805542EN76QL.jpg",
@@ -2833,7 +2833,7 @@
     "endTime" : "2026-01-07T12:00:00-0500",
     "episodeNumber" : "S54E65",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "eab21927db6210574283e49aff5c6558b75c0c215d73637b1a9e40ae88be3cf0",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C183911ENYOG4.jpg",
@@ -2846,7 +2846,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "59646d9d39a4e237ac511df52309f547ce601b04929aa5951cd85320fb6f19d5",
     "originalAirDate" : "2004-01-04T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605690ENP5R4.jpg",
@@ -2858,7 +2858,7 @@
     "endTime" : "2026-01-07T13:30:00-0500",
     "episodeNumber" : "S53E63",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "1160fc042d2841f58bf47dc2ed121d04beae19d0794c4ec3dce9689c39bd1a6a",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C183904ENCEVM.jpg",
@@ -2873,7 +2873,7 @@
     "filter" : [
       "Drama"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "5e25cd051164c47140f5286a7fb9d62400ae794f209cb7221c4d46a637d8873b",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C183907EN8LPW.jpg",
@@ -2888,7 +2888,7 @@
     "filter" : [
       "Drama"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "97b0110ca27a17a3d99d3630927cdf24d7e9b45832d80a84c65b1256c9d1d6dd",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C28339808ENEX1K.jpg",
@@ -2901,7 +2901,7 @@
     "endTime" : "2026-01-07T16:00:00-0500",
     "episodeNumber" : "S04E73",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "5185eb5b41ab63c75275a24734c5bfc8fecbfbc05b60dc7b851d9abf7153091a",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C21805903EN5AR8.jpg",
@@ -2915,7 +2915,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "45c93d80530c617eb8c99d3a198ab901b4859d96dc8b3093abab745b1f11fbe3",
     "originalAirDate" : "2019-09-08T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C17224197ENXFJP.jpg",
@@ -2928,7 +2928,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "0387c55c9a9124ddac9d23819ddaa37fb11f60ccf709353171220c866d199683",
     "originalAirDate" : "2004-01-04T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605680ENXZDH.jpg",
@@ -2941,7 +2941,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "3eb00da37503fb8886c2e8e107d900ed32ffe086c2ae3035227024e77099c4fb",
     "originalAirDate" : "2004-01-04T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605687ENSQG2.jpg",
@@ -2954,7 +2954,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "3c09954e7e3b034d03ed7cb276796e034b0229371cfebdc6a53acf43fb0a8b65",
     "originalAirDate" : "2004-01-04T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605689ENKDVI.jpg",
@@ -2968,7 +2968,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "79a8982c161746132dbc45d3844598e76a8ad8d71baa3668e9ad17f37f87e7a6",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C28807922ENGRHK.jpg",
@@ -2980,7 +2980,7 @@
     "endTime" : "2026-01-07T19:30:00-0500",
     "episodeNumber" : "S45E110",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "0ed7f372d020132c18b7a965ef638b8e0cb198d966a1e0f1ffc25478f390956a",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C184256ENDHIK.jpg",
@@ -2993,7 +2993,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "45346874290fb32bda10c857346244a2ac190fcd4b0cef3746f840c11335e22e",
     "originalAirDate" : "2023-09-10T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C25325361ENN700.jpg",
@@ -3006,7 +3006,7 @@
     "episodeNumber" : "S02E03",
     "episodeTitle" : "I Will Not Be Ignored, Glenn!; Between a Cardigan Sandwich",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "9b34a722ba7f15da43b1701cc375d433327da1a243ec68762b8e6d61cfc9ad8b",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C27323230ENYJOK.jpg",
@@ -3020,7 +3020,7 @@
     "episodeNumber" : "S2026E01",
     "episodeTitle" : "Dream Car",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "e5cc554ffd7e5633994f08a90f4a8b031eebee043d6a4564df8ce816117f88de",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C26844723EN3JG1.jpg",
@@ -3034,7 +3034,7 @@
     "episodeNumber" : "S01E01",
     "episodeTitle" : "Billy & Billie Jean",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "74eae185186b85f895d3ae5f884d1cb636a9a6a534567fcbb7dc54483936fef2",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C30177542EN2NEF.jpg",
@@ -3048,7 +3048,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "72317ad574b2b8233b1dbe73c0fea4d68e3f06ccd9624731933940de39010995",
     "originalAirDate" : "2004-01-04T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605685EN55XH.jpg",
@@ -3063,7 +3063,7 @@
     "filter" : [
       "Comedy"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "5d0e4c026fa53626e457b70921a33fa3f5e02f8472d4eddcd3cb241b0d5661f3",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C10703384ENCZSN.jpg",
@@ -3079,7 +3079,7 @@
     "filter" : [
       "Comedy"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "9b29d4a56ca6e0658b055f7b3bafc8aafb034b958fd0c92a35efde2209810d94",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C186631EN35YI.jpg",
@@ -3106,7 +3106,7 @@
     "episodeNumber" : "S38E88",
     "episodeTitle" : "Nick Reiner in Court",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "b702c78c2d4f671bc77bd6afc54bc0b6da89e7cee4e4e439f0dc9557999938c9",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C184110ENRGT5.jpg",
@@ -3120,7 +3120,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "6cb0686d89089e814bfca5b5a0d7cd5a0d856e56f3b74b7c1a9856c09ebf6264",
     "originalAirDate" : "2024-05-26T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C27490843EN8TOT.jpg",
@@ -3133,7 +3133,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "b9f1cf0b28c057b9933249c6aa763345b4daca9492dddc8ba54469551e9927b4",
     "originalAirDate" : "2024-02-04T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C27236437EN7Y1D.jpg",
@@ -3146,7 +3146,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "386e4de32702b2e8a201ac0ee673e4bb6c5231526dbad954af7e99c5e9df5377",
     "originalAirDate" : "2011-06-27T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C8701351ENVMM8.jpg",
@@ -3159,7 +3159,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "acaa7cfeee3759aca635780482ebbf9a3ac0d917a7f14609d176459958b26b46",
     "originalAirDate" : "2007-01-31T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605679ENKMSC.jpg",
@@ -3172,7 +3172,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "ae4b64b2f921ffb4b2387927f27326fa6787802cb26628939ebb1e7ce68c0c46",
     "originalAirDate" : "2007-01-31T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605678ENU9I2.jpg",
@@ -3185,7 +3185,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "55c8d2216a04319d5e1bed111fa4cca2ee182b143b169c4755378e61aa6c5879",
     "originalAirDate" : "2004-01-04T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605698EN275E.jpg",
@@ -3199,7 +3199,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "402492257f44f5139b4ec5f214db97d34a4cad64c66bb67daf914a866986da9d",
     "originalAirDate" : "2026-01-07T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C20589677ENYQJT.jpg",
@@ -3211,7 +3211,7 @@
     "channelId" : "5bbd46c52ffdc477bbbd7eac14dc17ee9d0ea28163127c71e35f05822a0b9250",
     "endTime" : "2026-01-08T10:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "aaacfb9a59e38c2b3ff52f56f873e3f94f2e7eb8dc3c2cd639298745574f3f41",
     "originalAirDate" : "2006-10-01T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C980768ENTA7F.jpg",
@@ -3223,7 +3223,7 @@
     "endTime" : "2026-01-08T11:00:00-0500",
     "episodeNumber" : "S17E70",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "3f0d02f50ca5ab31c9a9699663609cd070609d67adfc4c6d3934e684b1aa010b",
     "originalAirDate" : "2026-01-07T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C7805542EN76QL.jpg",
@@ -4155,7 +4155,7 @@
     "endTime" : "2026-01-07T11:00:00-0500",
     "episodeNumber" : "S2026E03",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "fcb47b6fccd66ce8f83f7cc4c63b2444ae55d7904009ead87e60594a5d4888a8",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C183995ENHIY2.jpg",
@@ -4168,7 +4168,7 @@
     "endTime" : "2026-01-07T12:00:00-0500",
     "episodeNumber" : "S29E76",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "f9a3c00ab9fd6e53cfa1e117afde6cc8738b9002d22a0f478e7d3af85ed19ccc",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C184466ENA3UP.jpg",
@@ -4194,7 +4194,7 @@
     "episodeNumber" : "S06E147",
     "episodeTitle" : "Chevy Chase",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "6d566a79186628dd68fa2153da7984b3af0ef2c763e51f23f4a0dceb79162fdf",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C18629596ENT06O.jpg",
@@ -4209,7 +4209,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "a48662a0db3eae7f10a45a34c451effc584b0686e3bf3c516533c0eb178629e4",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C18453378ENHMJK.jpg",
@@ -4224,7 +4224,7 @@
     "filter" : [
       "Drama"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "1813d1ea780e1b8432428e7baa159f7bacaa738a171e088c65b236aecc304553",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C183893EN858V.jpg",
@@ -4248,7 +4248,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "53ff91ce6a603cbe301cb0b1de2f9f4793e0767fb1a80bf93d9f3f5341621a69",
     "originalAirDate" : "2022-09-11T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C22712185ENX7XB.jpg",
@@ -4261,7 +4261,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "9fafbb09afda9ea785b858f90b6dcaf6d6d00d1f7f10e139fadb6f29615591e2",
     "originalAirDate" : "2009-09-07T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C7817399ENQC9Q.jpg",
@@ -4274,7 +4274,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "4e8aa5d4cc8398e7923ef3d89e6f4c3bf7f40469659cf23465c31ea2a774238a",
     "originalAirDate" : "2007-09-03T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C546919ENS0BV.jpg",
@@ -4287,7 +4287,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "0ff97abf74d2a05cc4843292c55b939675b1d7cfcc2126ff5ee7d181dcaa1277",
     "originalAirDate" : "1999-08-28T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C546923ENBQ5I.jpg",
@@ -4301,7 +4301,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "76c3a21e330375e71891bcd43315ea6d726b38f5bed189e8d317a2c3c92a5d71",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C10880351ENIXOW.jpg",
@@ -4314,7 +4314,7 @@
     "episodeNumber" : "S43E88",
     "episodeTitle" : "Holland America Cruise Week",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "2293e9795729e150086170bb109062df061c89fea3a97364fd3fb03927bb0803",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C184057ENZVIE.jpg",
@@ -4327,7 +4327,7 @@
     "episodeNumber" : "S42E88",
     "episodeTitle" : "S41 Champions Wildcard",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "b7f59e6ea6d3669dca67a35ccdf1c446bc50dbfc5665114fb8e968f0121699e4",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C184056EN6FJY.jpg",
@@ -4340,7 +4340,7 @@
     "episodeNumber" : "S02E09",
     "episodeTitle" : "Dog",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "a704329f605bc775851008d166462bae729c116dd4b678e2420706aa9165a7a1",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C28743523ENKG4Y.jpg",
@@ -4354,7 +4354,7 @@
     "episodeNumber" : "S05E09",
     "episodeTitle" : "Mall",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "52b22a0b0f85aaba19df165e3e0967a9f9a634fc3aa80817f26fe0f4d0f6a4b0",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C20001974EN299E.jpg",
@@ -4379,7 +4379,7 @@
     "episodeNumber" : "S17E08",
     "episodeTitle" : "Urine for a Surprise: Would NFL Legend Michael Strahan Use This Personal Product in Public?",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "8b4e07964409226e5f288456f4894211474a636ec5f470851e8c72de0d899847",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C3560383ENC529.jpg",
@@ -4407,7 +4407,7 @@
     "filter" : [
       "Comedy"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "cf8ef123eba6e8ac931e0e747b49840d30c19d2a4cbebfd38abf3901ebe32ff5",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C184869ENFIDZ.jpg",
@@ -4422,7 +4422,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "9747345046d65a9dd48e4e9588eeb3c4b453a3a3264dc8d6ce5ac31c48f1f4cf",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C184465ENY8TO.jpg",
@@ -4448,7 +4448,7 @@
     "episodeNumber" : "S06E148",
     "episodeTitle" : "Philippine Leroy-Beaulieu",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "fee703bb9cc8079787a26ad19f8229c6e3f8f80b1d6d89cc91452cb910d48fea",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C18629596ENT06O.jpg",
@@ -4462,7 +4462,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "11e3bb4d609d712b82f0456663e8f5ec69008d74422752f58a26f82fff3abb07",
     "originalAirDate" : "1992-01-04T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C184051ENQGOJ.jpg",
@@ -4475,7 +4475,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "b5903efc453d43217c83554249b50c87e98c0d08a51013187fe7c85e22ea6bd2",
     "originalAirDate" : "2024-09-21T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C28311369ENYLLC.jpg",
@@ -4488,7 +4488,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "bf15b5c802c846c78033fd8bf800b6897b7d76390d7354315ad3b8b94cbabbde",
     "originalAirDate" : "2011-04-24T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C8644008ENXEND.jpg",
@@ -4501,7 +4501,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "f94a307ed6cb88fb647c074f72183826627caeda761c566458517f6e5bb22ea9",
     "originalAirDate" : "2003-05-03T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C546899ENEHXG.jpg",
@@ -4514,7 +4514,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "5fa9296803eee51374807a7106ed274a45d9c038388b03912bf156af4b2be5e9",
     "originalAirDate" : "1999-08-28T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C546921ENOHR5.jpg",
@@ -4527,7 +4527,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "230f2f84acdf8b34dff39006a6efe6be9fd8d889fefa204ccdcd1b364e3b7f9f",
     "originalAirDate" : "1999-08-29T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C706794EN84NV.jpg",
@@ -4541,7 +4541,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "46925c09a3b8cf5edc2e5ca594609d104e73e54c300a201de82c941380b96e79",
     "originalAirDate" : "2026-01-07T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C184220ENUVVB.jpg",
@@ -4555,7 +4555,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "7abea2d3a64afee525129a6600c190e777690856ddd37395f2e9d4ef02f8b126",
     "originalAirDate" : "2006-06-26T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C546924EN2BMB.jpg",
@@ -4567,7 +4567,7 @@
     "endTime" : "2026-01-08T11:00:00-0500",
     "episodeNumber" : "S2026E04",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "c45ee02e9a74d6a8e07fb2b9d97dab43b5f5a09a5024a0c5464db5e9ced4d063",
     "originalAirDate" : "2026-01-07T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C183995ENHIY2.jpg",
@@ -4855,7 +4855,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "2c41c9a1b98a9e78eef4e9f78175c677e7e445400644f6e2bde1537a07259678",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C7879062ENTLJH.jpg",
@@ -4879,7 +4879,7 @@
     "channelId" : "6d2a1ca1d2afe68aed1fa507b73651bef03ec0d92f30d597c044e080dd20ba26",
     "endTime" : "2026-01-08T02:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "9e12b1fd93b4f8a3f4d5266c4b74dd5603d5a5b3b143f4d378dc8566d6f58b12",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C31524096ENEABE.jpg",
@@ -4892,7 +4892,7 @@
     "endTime" : "2026-01-08T03:00:00-0500",
     "episodeNumber" : "S08E71",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "0b1ed3df61854290b41b6ac3b9e37e1f4ae2afeb890e1200b889a891b6e2af6f",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C15694932ENFMK2.jpg",
@@ -7834,7 +7834,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "b1863b12a08893ad7e559a2e4d0b6a497f671ce1b3bf58c289ba7e95f167aebe",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C7879062ENTLJH.jpg",
@@ -7858,7 +7858,7 @@
     "channelId" : "33fea0947f19769e53e4a78687abd707d7be1d5617e60c0adff8c4900be71adf",
     "endTime" : "2026-01-08T02:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "6761f7b2be51c3664d564a34f92396dcfb391b37d64e062f67be73709cc89ef2",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C31524096ENEABE.jpg",
@@ -7871,7 +7871,7 @@
     "endTime" : "2026-01-08T03:00:00-0500",
     "episodeNumber" : "S08E71",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "98166cd2426ba02391c13ab20cad2d08a14a1405ef98e537af5b5b707ed04567",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C15694932ENFMK2.jpg",
@@ -8507,7 +8507,7 @@
     "endTime" : "2026-01-07T11:00:00-0500",
     "episodeNumber" : "S17E69",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "4d592e53e6b46dc5bf3abbce50b0ed4645f4ba37ee4720ba3a5f42187012de1c",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C7805542EN76QL.jpg",
@@ -8519,7 +8519,7 @@
     "endTime" : "2026-01-07T12:00:00-0500",
     "episodeNumber" : "S54E65",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "014c0ed590416ca2572ce71d31c9c428e3bf676ae2b336cde91208326093f1e8",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C183911ENYOG4.jpg",
@@ -8532,7 +8532,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "058f5bdf7d77c15aa1a29d39942e8678aafdc5a317b32d99a4d2dc636954a3c2",
     "originalAirDate" : "2004-01-04T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605690ENP5R4.jpg",
@@ -8544,7 +8544,7 @@
     "endTime" : "2026-01-07T13:30:00-0500",
     "episodeNumber" : "S53E63",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "ce646bcbbfe843e92a3220dc31ddb50dbb172fbcb7835823ad06a4c879c2f039",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C183904ENCEVM.jpg",
@@ -8559,7 +8559,7 @@
     "filter" : [
       "Drama"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "ec08fd62472fc9bd8f01bb94ee067346fbeb904e0f85909952f3ff16a01a8127",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C183907EN8LPW.jpg",
@@ -8574,7 +8574,7 @@
     "filter" : [
       "Drama"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "18cae311ea4824901fed44c80c526a2d33579c69b384075dadb0ec9737ea1d5a",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C28339808ENEX1K.jpg",
@@ -8587,7 +8587,7 @@
     "endTime" : "2026-01-07T16:00:00-0500",
     "episodeNumber" : "S04E73",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "11d36f7863ceaee326e6737b8c7e4d5af0e46fd244867605c0f896ed0722f3af",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C21805903EN5AR8.jpg",
@@ -8601,7 +8601,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "3a16b231efa596fed9ad4d57ad62e5b7bc90bb4bd9bb9379e08488a8250746c8",
     "originalAirDate" : "2019-09-08T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C17224197ENXFJP.jpg",
@@ -8614,7 +8614,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "ef5840eb872accffb52ce9ca1d70deefedea301758dddb4f14ae7acba9342e7b",
     "originalAirDate" : "2004-01-04T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605680ENXZDH.jpg",
@@ -8627,7 +8627,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "0c64e2f8f159d146595408d4157bd463e11bb1224553534d0fe43018dd4204b5",
     "originalAirDate" : "2004-01-04T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605687ENSQG2.jpg",
@@ -8640,7 +8640,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "f667594e07aec1129e05794685572f1b904a8c041bec58ae432017f8af525f6b",
     "originalAirDate" : "2004-01-04T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605689ENKDVI.jpg",
@@ -8654,7 +8654,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "d99250ae2f25fe64d5812274f956d7d87f4d7f651bfbef2a93d3c49c9479395d",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C28807922ENGRHK.jpg",
@@ -8666,7 +8666,7 @@
     "endTime" : "2026-01-07T19:30:00-0500",
     "episodeNumber" : "S45E110",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "514697e0714b7ccb34163c66609ce123f7dfc8d56e0aa3c0063e5c59e73753ac",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C184256ENDHIK.jpg",
@@ -8679,7 +8679,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "1a20f6240ff2c5a63b1cfe40deee19dd17968eb2fbec2fa9050d084ecde6650a",
     "originalAirDate" : "2023-09-10T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C25325361ENN700.jpg",
@@ -8692,7 +8692,7 @@
     "episodeNumber" : "S02E03",
     "episodeTitle" : "I Will Not Be Ignored, Glenn!; Between a Cardigan Sandwich",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "b45928e09badfe58f43aef0af19a7638a88d1b6a097e76eda2781eaf9fab4f17",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C27323230ENYJOK.jpg",
@@ -8706,7 +8706,7 @@
     "episodeNumber" : "S2026E01",
     "episodeTitle" : "Dream Car",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "d93e1371efd6136cce503091fee6e43a349959f153a8ddc0e09c9bc2548bda77",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C26844723EN3JG1.jpg",
@@ -8720,7 +8720,7 @@
     "episodeNumber" : "S01E01",
     "episodeTitle" : "Billy & Billie Jean",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "0703fc50ff5d4fdaa26d59103556a8d40dc405783edba9de16835bbf5cda0587",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C30177542EN2NEF.jpg",
@@ -8734,7 +8734,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "bc61ac87c7efa98ab2f166dc90a48d5e79e5a34dc93aa22f74f2e4db3de7267f",
     "originalAirDate" : "2004-01-04T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605685EN55XH.jpg",
@@ -8749,7 +8749,7 @@
     "filter" : [
       "Comedy"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "d05f51edbc254eca5e453d30b3c57d64e780d4dd642212d0b34a712c96ad74bb",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C10703384ENCZSN.jpg",
@@ -8765,7 +8765,7 @@
     "filter" : [
       "Comedy"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "5d46c268c8a3051eb1b814303ecc20266f9c550195d1d1f9fda6e58a98fadbef",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C186631EN35YI.jpg",
@@ -8792,7 +8792,7 @@
     "episodeNumber" : "S38E88",
     "episodeTitle" : "Nick Reiner in Court",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "86ffcb155486b85ebd717459a33df5c53cfeb43209340733e910c057f1895124",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C184110ENRGT5.jpg",
@@ -8806,7 +8806,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "5e8a8b1957818855c8ec1521ca349c09010e8116c7853a774d7b09d73f9b084b",
     "originalAirDate" : "2024-05-26T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C27490843EN8TOT.jpg",
@@ -8819,7 +8819,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "4c231a2453304a155ea4e47af363a71abd1560e768f9f547dcc4d25ad1127780",
     "originalAirDate" : "2024-02-04T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C27236437EN7Y1D.jpg",
@@ -8832,7 +8832,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "de3a36f875dce06d24f750bd16891788ec7e96d677c34bf34a3b6246f1abb6ef",
     "originalAirDate" : "2011-06-27T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C8701351ENVMM8.jpg",
@@ -8845,7 +8845,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "10acb1c0962d3d6df537a7f3967ed598f45d47f92bfa930c31dd2f1f26ec7371",
     "originalAirDate" : "2007-01-31T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605679ENKMSC.jpg",
@@ -8858,7 +8858,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "d4b71578eafba726bde1c78d03f2013a4b226b718a045c4333d1b306b8a314a3",
     "originalAirDate" : "2007-01-31T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605678ENU9I2.jpg",
@@ -8871,7 +8871,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "a3d719a8e79832b6f3d96e4e392b260027c0962854eb95331a1b3c3b1c06f241",
     "originalAirDate" : "2004-01-04T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605698EN275E.jpg",
@@ -8885,7 +8885,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "2bc5ba26103f164df23e3b1ac99b621217140dbc09abef3efcf252e2f264fe1e",
     "originalAirDate" : "2026-01-07T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C20589677ENYQJT.jpg",
@@ -8897,7 +8897,7 @@
     "channelId" : "132c20dba090a039c4deaeb9cdd6a0b144e97801b48240b397bc257f7798986f",
     "endTime" : "2026-01-08T10:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "bb7d3422e41f941c86d8b93759c709cf680d10300106d9bb2936314b769cedff",
     "originalAirDate" : "2006-10-01T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C980768ENTA7F.jpg",
@@ -8909,7 +8909,7 @@
     "endTime" : "2026-01-08T11:00:00-0500",
     "episodeNumber" : "S17E70",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "cf4c9919cc3da11453882c0ed4c9eb7f952a063e585a31aba53c8a9612418a13",
     "originalAirDate" : "2026-01-07T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C7805542EN76QL.jpg",
@@ -12130,7 +12130,7 @@
     "endTime" : "2026-01-07T11:00:00-0500",
     "episodeNumber" : "S2026E03",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "df63c3c644b0507323a82a7d2e923bfd4aa064b68ea9adebec979758790d42fc",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C183995ENHIY2.jpg",
@@ -12143,7 +12143,7 @@
     "endTime" : "2026-01-07T12:00:00-0500",
     "episodeNumber" : "S29E76",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "96d020cd9afe3151018a43fd7841739a15e98380db694183225727da56ed9848",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C184466ENA3UP.jpg",
@@ -12169,7 +12169,7 @@
     "episodeNumber" : "S06E147",
     "episodeTitle" : "Chevy Chase",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "8e667fd0f289b372786ab6f5b43ecdbe59cfeb25e71767a441b09367e2056a01",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C18629596ENT06O.jpg",
@@ -12184,7 +12184,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "99af8381822ec5cb308ab6a91c10eb5710fdc6a145b07b479de31d07ac14ff2e",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C18453378ENHMJK.jpg",
@@ -12199,7 +12199,7 @@
     "filter" : [
       "Drama"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "1aa7152e0e4eff5459bc56a272e111355a2187e13746f67335e38d91b651f81e",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C183893EN858V.jpg",
@@ -12223,7 +12223,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "680f6af2ef0295ac867c4bcfc8a1586b030a2d7d6e01066aceea4e9050e7eb83",
     "originalAirDate" : "2022-09-11T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C22712185ENX7XB.jpg",
@@ -12236,7 +12236,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "3965fe41987f31b01db638950af69bbabf0b19963c5f79692ef34e7f8870de96",
     "originalAirDate" : "2009-09-07T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C7817399ENQC9Q.jpg",
@@ -12249,7 +12249,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "aa806c3402b9336ec5264d99ff9251ee8003628b8096f2b8b0a3744ccaf3bea5",
     "originalAirDate" : "2007-09-03T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C546919ENS0BV.jpg",
@@ -12262,7 +12262,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "7b5fbe2e84fdb4f20f8369235531edccc07c86b25987412fac5df081c1afabb4",
     "originalAirDate" : "1999-08-28T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C546923ENBQ5I.jpg",
@@ -12276,7 +12276,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "f5faebeb9cbf6e49a24b85592ecea392a4ef4dff1bf00ea8091be6a1c67bae11",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C10880351ENIXOW.jpg",
@@ -12289,7 +12289,7 @@
     "episodeNumber" : "S43E88",
     "episodeTitle" : "Holland America Cruise Week",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "59cd62f2b630832b09488b696bd8c0bc30851a02fe2a346cef92c0302a14b7fe",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C184057ENZVIE.jpg",
@@ -12302,7 +12302,7 @@
     "episodeNumber" : "S42E88",
     "episodeTitle" : "S41 Champions Wildcard",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "706d3c3367d29412419421db00d009153ed583c8c7cee10ce56dcf3ad849c4d5",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C184056EN6FJY.jpg",
@@ -12315,7 +12315,7 @@
     "episodeNumber" : "S02E09",
     "episodeTitle" : "Dog",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "03c0d0da51edaf1cd68d9e867dced230f193827b9ff0c32684b904533e58ac39",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C28743523ENKG4Y.jpg",
@@ -12329,7 +12329,7 @@
     "episodeNumber" : "S05E09",
     "episodeTitle" : "Mall",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "a9482b08828960d52da9ba04f1c4bab8ce4a009cbcef88b5fd827a3917de66f2",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C20001974EN299E.jpg",
@@ -12354,7 +12354,7 @@
     "episodeNumber" : "S17E08",
     "episodeTitle" : "Urine for a Surprise: Would NFL Legend Michael Strahan Use This Personal Product in Public?",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "85acdfc1e5b0454fae74dca0867bcffa8f713a103e622088cb6b7403823ee97e",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C3560383ENC529.jpg",
@@ -12382,7 +12382,7 @@
     "filter" : [
       "Comedy"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "5e435a9348fa5f092002601580e6c47ad8fc7050fc5257ab5d6c3c8e61fa8cbb",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C184869ENFIDZ.jpg",
@@ -12397,7 +12397,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "1345158d1af731504bf9ab0abca98c8b161ad0ecd2da0dcc361335c70e487fab",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C184465ENY8TO.jpg",
@@ -12423,7 +12423,7 @@
     "episodeNumber" : "S06E148",
     "episodeTitle" : "Philippine Leroy-Beaulieu",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "d5467b51434b8fd7c1cf794600a49ec084d8a16f071fe6113daa7885fa1b7020",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C18629596ENT06O.jpg",
@@ -12437,7 +12437,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "2f74096dc48d85893be17dd8cef3f1858bc35dd8c759021b79e22c5aa47860ba",
     "originalAirDate" : "1992-01-04T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C184051ENQGOJ.jpg",
@@ -12450,7 +12450,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "38cac9b68ca49adb084ea21d7015f989b18c8674d6f9e6a601ea6652d3770f4a",
     "originalAirDate" : "2024-09-21T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C28311369ENYLLC.jpg",
@@ -12463,7 +12463,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "5e92a66a53939327b03287428a7e4cafbbab3ecf3857e2f8e8d11f938a27514c",
     "originalAirDate" : "2011-04-24T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C8644008ENXEND.jpg",
@@ -12476,7 +12476,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "cc468e7c3cea92438f5b0363ecefa00be54fd81a99ad3df465f14f4ca70d9aa6",
     "originalAirDate" : "2003-05-03T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C546899ENEHXG.jpg",
@@ -12489,7 +12489,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "34618017e2081c55488e41a7a25ca29c177a7459beff5d54339af1ac1e762b7e",
     "originalAirDate" : "1999-08-28T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C546921ENOHR5.jpg",
@@ -12502,7 +12502,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "4c12e54cd30cb9903e760080db9521d0803cb3084be87eafe8ad623856f14b3b",
     "originalAirDate" : "1999-08-29T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C706794EN84NV.jpg",
@@ -12516,7 +12516,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "49dedaa852d5a5cf2dd3c3feda68dd2d23e30349991956409c79cba04e75ae11",
     "originalAirDate" : "2026-01-07T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C184220ENUVVB.jpg",
@@ -12530,7 +12530,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "fb389710622848ea0640871479dd30b1f0bf93b95963b4249b7eed4d9a5161d9",
     "originalAirDate" : "2006-06-26T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C546924EN2BMB.jpg",
@@ -12542,7 +12542,7 @@
     "endTime" : "2026-01-08T11:00:00-0500",
     "episodeNumber" : "S2026E04",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "70f1c73ad976dd132f21fe1ae3a8c1516234a5bac9821879f327a5781cd15373",
     "originalAirDate" : "2026-01-07T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C183995ENHIY2.jpg",
@@ -13485,7 +13485,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "0758a30b807064c9c231eb68c1744b125d16f8940bcf164edf0f3a206dc3d0bb",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C7879062ENTLJH.jpg",
@@ -13561,7 +13561,7 @@
     "endTime" : "2026-01-08T05:00:00-0500",
     "episodeNumber" : "S08E71",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "c6061c0199c28474ad0aac44d2a5749ef525a8279de8f353092504592ddb9bc9",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C15694932ENFMK2.jpg",
@@ -14213,7 +14213,7 @@
     "filter" : [
       "Sports"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "cbbd939424cce3452c26ead316964d54ef3b5cdab5f3b0497d4dadbe5cd159ad",
     "originalAirDate" : "2023-03-22T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C24391962EN87O1.jpg",
@@ -14224,7 +14224,7 @@
     "channelId" : "b6180d4425f21abc951d4d030cd7cc531f1f56b4f18e1a706146ae8210ee6564",
     "endTime" : "2026-01-07T11:30:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "8571061972dbe1d6fb3fde9b7a86a8ed540504d76951d8ba02a3df499f2cbc72",
     "originalAirDate" : "2022-12-19T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C23648438ENPAZG.jpg",
@@ -14849,7 +14849,7 @@
     "endTime" : "2026-01-07T11:00:00-0500",
     "episodeNumber" : "S02E77",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "b40fcb140a08d23991244116a7f629fc78f505d63b087852fcc117cc6c087a80",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C28849956EN9Z6Y.jpg",
@@ -14863,7 +14863,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "f550a7efac1c68745b60d68992dbb06c5d24030e80f39bff8163c66d37d94fdf",
     "originalAirDate" : "2024-03-31T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C27090016EN7Y20.jpg",
@@ -14876,7 +14876,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "27ab625293ba4ea5f293a0a7e90e03cc14925d89803ff8d89bc8fdfd8b77bd2b",
     "originalAirDate" : "2018-09-23T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C15918229EN945W.jpg",
@@ -14889,7 +14889,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "2a5b610eaad9ca4fcf5fc94e09a091edbdd45c78ac6021910988fa5457324e87",
     "originalAirDate" : "2024-03-31T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C26973504ENYE62.jpg",
@@ -14903,7 +14903,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "858af623d957299dceda3b8962bbf1957b56a5fdddb8e8bbe26d828c749f2731",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C22712535ENBQXP.jpg",
@@ -14916,7 +14916,7 @@
     "episodeNumber" : "S07E74",
     "episodeTitle" : "Motivation Remix",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "c2253cc40d8557700b04e90dbf8ffe1755a6247469241c2373bfab5cd0e4b8b7",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C17197549ENLSIK.jpg",
@@ -14930,7 +14930,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "985d88c26908a51cf77043ec9fe8c4854128ece018f626f3e671caaee2e0dc11",
     "originalAirDate" : "2023-09-10T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C25480264ENDHHK.jpg",
@@ -14942,7 +14942,7 @@
     "endTime" : "2026-01-07T16:00:00-0500",
     "episodeNumber" : "S03E58",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "3fe6c1b1a6f2175501b60d4fd238540aed7da8796b2792d01b34291107f195bd",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C25440878ENCHK7.jpg",
@@ -14955,7 +14955,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "72ee23ff31cf1d843fd45a9da42448168b7d3874d7e8fe13a4df4532a904e454",
     "originalAirDate" : "2002-08-18T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C537267EN186A.jpg",
@@ -14968,7 +14968,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "5c90e1abdaeecb357092f50e60da7a9406533a747a8d5ac3406b1b9b39ecac03",
     "originalAirDate" : "1999-08-28T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C537354ENI8ZC.jpg",
@@ -14981,7 +14981,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "f6751b2b9b78d0f8807d80986b8082e1c6c881cc9a594463aeae9936f0ad7340",
     "originalAirDate" : "2002-06-30T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C537365EN8XMU.jpg",
@@ -14994,7 +14994,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "9e1d81b991ddd6643db08b8ef7e1b3a7f4b7b030fd2069a0ab21a16010b593da",
     "originalAirDate" : "2002-06-30T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C537377ENKIZW.jpg",
@@ -15008,7 +15008,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "31e73df753550132baf8034904fdeea73d616e19967172db1311e2bf761eff97",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C30141511ENHNBC.jpg",
@@ -15021,7 +15021,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "1d7fd8d803b20fe4df219af7cdc748a5d62397e6d7fce2a505985fa64f3f8165",
     "originalAirDate" : "2023-09-10T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C25430632ENZP9A.jpg",
@@ -15036,7 +15036,7 @@
     "filter" : [
       "Drama"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "b2655d9c33327bd52490412461ed2350a3fc205ddf3c6e897eb9c58d0cd273e1",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C11770123EN0W0Y.jpg",
@@ -15052,7 +15052,7 @@
     "filter" : [
       "Drama"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "de4411889b57a7d19457dd8719413b3c8466ff2579374e492071899749c632b3",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C9257455EN5ZVO.jpg",
@@ -15068,7 +15068,7 @@
     "filter" : [
       "Drama"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "bffab63ec6013f041115877c5c24eabea40fe7e8253be135993c52ec86647a66",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C9972948ENQ4IR.jpg",
@@ -15082,7 +15082,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "80bf74fb5884e29ea52a307130c6856f4bd1e5c45c4f8837761ee0da5535fb6f",
     "originalAirDate" : "2002-06-30T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C537350EN2YNQ.jpg",
@@ -15097,7 +15097,7 @@
     "filter" : [
       "Comedy"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "44b464bfe9cadcc2c005e971a35b0a020939c3fa6fe8862577dfcd40747921c7",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C9898935ENZGMN.jpg",
@@ -15113,7 +15113,7 @@
     "filter" : [
       "Comedy"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "80e1ca39c9667eee4171813ce0f596d60d754a55c74ef3bf9194f9060d6b7d2d",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C10409716EN8Z9I.jpg",
@@ -15138,7 +15138,7 @@
     "endTime" : "2026-01-08T02:30:00-0500",
     "episodeNumber" : "S03E58",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "c4252c2f17f0e54a1e3eeca47251f06c92124c826090ba187f256d4fc36ef78d",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C25440878ENCHK7.jpg",
@@ -15164,7 +15164,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "1222696003fb2f9c0379720665cbf62196339b550a35db5f9155406e704e8145",
     "originalAirDate" : "1999-09-05T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C185301ENEJCP.jpg",
@@ -15177,7 +15177,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "ecdf9bb292cf2f782897ddd6ecf4cc531d3e0dea8f5cb56fa41392e577acc82a",
     "originalAirDate" : "1999-09-05T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C185301ENEJCP.jpg",
@@ -15190,7 +15190,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "5842ea82d4dd0cdc4f598fed95674a38e779bc74a82710094001f0147d7eb437",
     "originalAirDate" : "1999-09-05T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C185301ENEJCP.jpg",
@@ -15203,7 +15203,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "fdf8d17b96adde3ed02eed0ae30568eb52ec6bf58595f75fe3ce64610b2b996a",
     "originalAirDate" : "2011-10-01T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C8876732EN98HK.jpg",
@@ -15216,7 +15216,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "f657a17bfc7357ef541c3d14f5b564b5347ef0332671d028d2e86468ce6a9dab",
     "originalAirDate" : "2019-06-22T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C17102520ENEDHE.jpg",
@@ -15229,7 +15229,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "1d8d99b1a3b621193ac1d8f82aca034680b24d339e03a7a1d8e9279f26984486",
     "originalAirDate" : "2019-06-22T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C17102529EN89PR.jpg",
@@ -15242,7 +15242,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "3934c28b760770b673ae8a82627160f6c1afefde8c0e73c9a21cb2d66720252f",
     "originalAirDate" : "2001-08-05T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C537321ENDZLS.jpg",
@@ -15256,7 +15256,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "400fbe324240c38ef20fe1946410103cae37fa13a1cb190b991eb1838fbea416",
     "originalAirDate" : "2026-01-07T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C184072ENLRYJ.jpg",
@@ -15271,7 +15271,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "613374414af29409c205410b62786e6fe49a2ca2825c2df3a5bbe632332e029d",
     "originalAirDate" : "2026-01-07T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C16183023EN8XW9.jpg",
@@ -15284,7 +15284,7 @@
     "endTime" : "2026-01-08T11:00:00-0500",
     "episodeNumber" : "S02E78",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "fd6ae58e6cb7a0df2b8afa7f0aefc9e997d207b2186005319e31738c11780a50",
     "originalAirDate" : "2026-01-07T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C28849956EN9Z6Y.jpg",
@@ -16301,7 +16301,7 @@
     "channelId" : "cd2b2256458511c2f0ec1cc0ab3ce56029bb8697cfd5ff288a4d8ec2cf632c1a",
     "endTime" : "2026-01-07T11:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "d65976e33471fc320c00c36e22e143cd76f671cebba1e216abecd9e16449f478",
     "originalAirDate" : "2025-06-03T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C30237878ENFHQL.jpg",
@@ -16312,7 +16312,7 @@
     "channelId" : "cd2b2256458511c2f0ec1cc0ab3ce56029bb8697cfd5ff288a4d8ec2cf632c1a",
     "endTime" : "2026-01-07T12:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "fa532bbd3068c46349f43356db3c295444dfac80273830409b58f4128273c35c",
     "originalAirDate" : "2025-06-03T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C30237878ENFHQL.jpg",
@@ -16323,7 +16323,7 @@
     "channelId" : "cd2b2256458511c2f0ec1cc0ab3ce56029bb8697cfd5ff288a4d8ec2cf632c1a",
     "endTime" : "2026-01-07T13:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "8206258b81f154c6a11dabd9f9be724260d421c1dbf65519b29a8a50aa15eb9f",
     "originalAirDate" : "2026-01-05T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C32039473EN5IKI.jpg",
@@ -16334,7 +16334,7 @@
     "channelId" : "cd2b2256458511c2f0ec1cc0ab3ce56029bb8697cfd5ff288a4d8ec2cf632c1a",
     "endTime" : "2026-01-07T14:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "4294589d7c14585abedca4c0153dc7f5c999601a3329b847614a569d7c681f72",
     "originalAirDate" : "2026-01-05T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C31990952ENC5WE.jpg",
@@ -16345,7 +16345,7 @@
     "channelId" : "cd2b2256458511c2f0ec1cc0ab3ce56029bb8697cfd5ff288a4d8ec2cf632c1a",
     "endTime" : "2026-01-07T15:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "fb2a7b18d44c0c6f7c14b51379d0c5a280add8205ea6d2b774f6f9f374ca2c0f",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C32000378ENVP40.jpg",
@@ -16356,7 +16356,7 @@
     "channelId" : "cd2b2256458511c2f0ec1cc0ab3ce56029bb8697cfd5ff288a4d8ec2cf632c1a",
     "endTime" : "2026-01-07T16:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "cee1810cf82786ea71b62ced4c34396106f95d7ea595b67e300f01990557fee6",
     "originalAirDate" : "2026-01-05T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C32039473EN5IKI.jpg",
@@ -16367,7 +16367,7 @@
     "channelId" : "cd2b2256458511c2f0ec1cc0ab3ce56029bb8697cfd5ff288a4d8ec2cf632c1a",
     "endTime" : "2026-01-07T17:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "ce1b9517c25183e2376139221c2711525c7f4a5483ed55ffab29f7d033719213",
     "originalAirDate" : "2026-01-05T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C31990952ENC5WE.jpg",
@@ -16378,7 +16378,7 @@
     "channelId" : "cd2b2256458511c2f0ec1cc0ab3ce56029bb8697cfd5ff288a4d8ec2cf632c1a",
     "endTime" : "2026-01-07T18:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "6c8be30e22fc2354686d0bf9af8285b7d0098b3c62b694a9b4b5a056fc3fc5fc",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C32000381EN58GB.jpg",
@@ -16389,7 +16389,7 @@
     "channelId" : "cd2b2256458511c2f0ec1cc0ab3ce56029bb8697cfd5ff288a4d8ec2cf632c1a",
     "endTime" : "2026-01-07T19:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "e25659200636bc0369e9e34dcc3d66a20fb71284c2d3bf7d06ef02ad861e5b97",
     "originalAirDate" : "2026-01-05T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C32039473EN5IKI.jpg",
@@ -16400,7 +16400,7 @@
     "channelId" : "cd2b2256458511c2f0ec1cc0ab3ce56029bb8697cfd5ff288a4d8ec2cf632c1a",
     "endTime" : "2026-01-07T20:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "00f430d3bbcdbc06853024e9ced4d4787fc5d2e9936d545a44defc5a15ead518",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C32000378ENVP40.jpg",
@@ -16411,7 +16411,7 @@
     "channelId" : "cd2b2256458511c2f0ec1cc0ab3ce56029bb8697cfd5ff288a4d8ec2cf632c1a",
     "endTime" : "2026-01-07T21:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "0e9f126c5464fbab252c8d2851f5967d0dca508d3b9ad185a711f8b5e967925f",
     "originalAirDate" : "2026-01-05T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C31990952ENC5WE.jpg",
@@ -16422,7 +16422,7 @@
     "channelId" : "cd2b2256458511c2f0ec1cc0ab3ce56029bb8697cfd5ff288a4d8ec2cf632c1a",
     "endTime" : "2026-01-07T22:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "76f6f0af109ae368d2a98c07cd179b4ea6b73a9a7704436fa68ec69aef00b8ef",
     "originalAirDate" : "2025-06-24T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C30509140ENVBA7.jpg",
@@ -16433,7 +16433,7 @@
     "channelId" : "cd2b2256458511c2f0ec1cc0ab3ce56029bb8697cfd5ff288a4d8ec2cf632c1a",
     "endTime" : "2026-01-07T23:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "9178e9f223ee077565a981ce283f993e22e230367ae3b1bf0edb2e0392534c91",
     "originalAirDate" : "2025-06-24T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C30509140ENVBA7.jpg",
@@ -16444,7 +16444,7 @@
     "channelId" : "cd2b2256458511c2f0ec1cc0ab3ce56029bb8697cfd5ff288a4d8ec2cf632c1a",
     "endTime" : "2026-01-08T00:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "dc739803df38a1180e1441e42ff80853dfd0986f8dea24ff3a27d8dfa9eda8f7",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C32000381EN58GB.jpg",
@@ -16455,7 +16455,7 @@
     "channelId" : "cd2b2256458511c2f0ec1cc0ab3ce56029bb8697cfd5ff288a4d8ec2cf632c1a",
     "endTime" : "2026-01-08T01:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "f0b2c917a88a96866a5ff049088a075d2e88c76e366c4c2a7ae11827cf1a2e9a",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C32012804ENFL0N.jpg",
@@ -16466,7 +16466,7 @@
     "channelId" : "cd2b2256458511c2f0ec1cc0ab3ce56029bb8697cfd5ff288a4d8ec2cf632c1a",
     "endTime" : "2026-01-08T02:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "be3eb3b6602079f6e3ccb278bb961c98f50c4f90dc2147f351bef727a3c58866",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C32012804ENFL0N.jpg",
@@ -16527,7 +16527,7 @@
     "channelId" : "cd2b2256458511c2f0ec1cc0ab3ce56029bb8697cfd5ff288a4d8ec2cf632c1a",
     "endTime" : "2026-01-08T08:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "9054f780621ac485e6e739c998f3569a49a617178ce8b8b4f6300a53875ae5ac",
     "originalAirDate" : "2026-01-01T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C31969343ENCRQ3.jpg",
@@ -16538,7 +16538,7 @@
     "channelId" : "cd2b2256458511c2f0ec1cc0ab3ce56029bb8697cfd5ff288a4d8ec2cf632c1a",
     "endTime" : "2026-01-08T09:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "bf9f87e81d88fee6280596665c9f983ed6de2122385b44ac98c8cc8b6613e205",
     "originalAirDate" : "2025-06-12T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C30480938EN7YPK.jpg",
@@ -16549,7 +16549,7 @@
     "channelId" : "cd2b2256458511c2f0ec1cc0ab3ce56029bb8697cfd5ff288a4d8ec2cf632c1a",
     "endTime" : "2026-01-08T10:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "fe6cb9d73d099150025badd919b372e57ac04abc491ac4ba879602216671866d",
     "originalAirDate" : "2025-06-12T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C30480938EN7YPK.jpg",
@@ -16560,7 +16560,7 @@
     "channelId" : "cd2b2256458511c2f0ec1cc0ab3ce56029bb8697cfd5ff288a4d8ec2cf632c1a",
     "endTime" : "2026-01-08T11:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "17568452219127e2d379b3619405b6f25cdf74bb6a3abdd91dde3afa63fb6046",
     "originalAirDate" : "2026-01-07T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C32012798ENQUDW.jpg",
@@ -16898,7 +16898,7 @@
     "episodeNumber" : "S04E93",
     "episodeTitle" : "A Simple Fix for '26 Week",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "db1d9c298c4e1300bb1b5301f5f6a9223231ab37b3a3906aea9e70674ff21498",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C24324378ENE2OF.jpg",
@@ -16911,7 +16911,7 @@
     "endTime" : "2026-01-07T11:30:00-0500",
     "episodeNumber" : "S07E73",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "624358596b0574558607934c96555469d5db9901b912fb4a044125922ce79b83",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C15722953ENAR7K.jpg",
@@ -16937,7 +16937,7 @@
     "episodeNumber" : "S02E98",
     "episodeTitle" : "A Little Kumbaya",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "22d053ae69c6f2697ac353ce8b65f2eaaea4999c63c83f59066a7b8bf782449e",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C27821432ENNRHB.jpg",
@@ -16975,7 +16975,7 @@
     "episodeNumber" : "S04E65",
     "episodeTitle" : "Billy Gardell",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "ff5b9582946889b565fefa9924dea3784b9cd4b70076063d1f1e869c71f9c8f5",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C21805765ENPQ7B.jpg",
@@ -17005,7 +17005,7 @@
     "episodeNumber" : "S04E62",
     "episodeTitle" : "Toxic: \"It's Trash to You\"; Truth: Sisters Found 3 Weeks Ago?",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "7ec58c80da4df769232c5867ac89f0833baf43c11f78ecf417ad02c056caadd3",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C22388212ENU9J5.jpg",
@@ -17093,7 +17093,7 @@
     "episodeNumber" : "S14E01",
     "episodeTitle" : "Premiere",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "2b264a25f16c0c72da2dc7be4336341134b1f25e63f6e0f718923e864a230a8e",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C15803596EN0SGA.jpg",
@@ -17107,7 +17107,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "dbab2ac78a434da94cfed3153c9693385eae6b4ba4a64b20a0fc7405b9fc02e5",
     "originalAirDate" : "2003-02-08T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C678583ENFMFA.jpg",
@@ -17279,7 +17279,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "e0aea98a13fe76ebd13eff8f8c1891656c152b63ff059861055271404a5c24ce",
     "originalAirDate" : "2021-09-26T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C21717772EN4RX5.jpg",
@@ -17292,7 +17292,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "7a264426947baef351d0da356e44760eaf9b64b6ca107ef271923c46a6210a9a",
     "originalAirDate" : "2012-01-15T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C9019174EN4H87.jpg",
@@ -17305,7 +17305,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "c89105577c39a7b8e3856c240da84bd64b637e138e7d0888b04530f4aef06276",
     "originalAirDate" : "2021-09-26T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C21717772EN4RX5.jpg",
@@ -17318,7 +17318,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "46f65645f32451a5ccb5c57a200562960c7056f732a55b0922a46ee9ce73b77a",
     "originalAirDate" : "2021-09-26T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C21717772EN4RX5.jpg",
@@ -17331,7 +17331,7 @@
     "episodeNumber" : "S04E94",
     "episodeTitle" : "Shopping Day at Live; A Simple Fix for '26 Week",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "9d18cea9741fd96f09416015f5632505ec4e720c68e625ff341463448f10542c",
     "originalAirDate" : "2026-01-07T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C24324378ENE2OF.jpg",
@@ -17369,7 +17369,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "1fd8f02bce29ff886b3c203a3232f89b47dfc0ad63cca32a21ee28c2369cbbb1",
     "originalAirDate" : "2004-01-04T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605690ENP5R4.jpg",
@@ -17451,7 +17451,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "4badb1953e2e84f54de5cdc9c06304a13d59f38c52de3f59944b3d5666368b9b",
     "originalAirDate" : "2019-09-08T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C17224197ENXFJP.jpg",
@@ -17464,7 +17464,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "773163316edfd10b68efda7bfc8fc1c4d8ac903b87772b9ce07d33b523563deb",
     "originalAirDate" : "2004-01-04T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605680ENXZDH.jpg",
@@ -17477,7 +17477,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "4308845163124e8c1238255acf837ff6048e4c11cace6d8baea6e72f983df345",
     "originalAirDate" : "2004-01-04T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605687ENSQG2.jpg",
@@ -17490,7 +17490,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "69f6d58d343c35ab5f2c70eccada5a8ff302da8debea616bb3214173be49899d",
     "originalAirDate" : "2004-01-04T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605689ENKDVI.jpg",
@@ -17527,7 +17527,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "53e9d329bfab6222af6b51c2e4e9b6be9a9912d130cc9023a14e3ac493a79988",
     "originalAirDate" : "2023-09-10T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C25325361ENN700.jpg",
@@ -17587,7 +17587,7 @@
     "endTime" : "2026-01-07T22:30:00-0500",
     "episodeNumber" : "S32E111",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "45b6bd5f26f5c3c93bb7878233b2b820f3385a57b0c8535e238966a42bfc4b28",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C184109ENPM3S.jpg",
@@ -17612,7 +17612,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "e975e92803b646aa7286c5cb24c306246780bc0aa55a3ddd1b02a3224f2c3bc0",
     "originalAirDate" : "2004-01-04T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605685EN55XH.jpg",
@@ -17745,7 +17745,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "90fa5442f051f49f3a38f6785ea1216ccec785e40291945f1bb1ffe9980876f3",
     "originalAirDate" : "2011-06-27T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C8701351ENVMM8.jpg",
@@ -17758,7 +17758,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "07d6e8a4bea456346113a75a5490067cde73c0b6e51b69af52a91e0c82d17392",
     "originalAirDate" : "2007-01-31T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605679ENKMSC.jpg",
@@ -17771,7 +17771,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "ee492168d83521835250f061a85d77f7b33a671dc000b2f44260adf82878d008",
     "originalAirDate" : "2007-01-31T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605678ENU9I2.jpg",
@@ -17784,7 +17784,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "88a3dc3fd4479bd609b454d643ab7aa40e90d55d60c2da472550207824c3976c",
     "originalAirDate" : "2004-01-04T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C605698EN275E.jpg",
@@ -17819,7 +17819,7 @@
     "channelId" : "e7e91fbc4d1ad9b94692c679664bff9e12bf231eed5897cd8077a9dc29be3f10",
     "endTime" : "2026-01-08T10:00:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "5f67a3beaf76bc1d0820c24ab48462683d1c7d4d9c04dda20cf6e95c631d811c",
     "originalAirDate" : "2006-10-01T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C980768ENTA7F.jpg",
@@ -17845,7 +17845,7 @@
     "filter" : [
       "Sports"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "b70b0baa65cbe4df9562df9047a95a2a7a5bdd778585662a6031cc6c3cf85dcc",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C27635286ENMSDK.jpg",
@@ -17859,7 +17859,7 @@
     "episodeNumber" : "S01E97",
     "episodeTitle" : "One Smart Cookie",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "7f997726ea278181d3d346200cf70b8e4562d0eb7cf1c0dd0328514e9b738301",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C29367957ENUSZO.jpg",
@@ -17987,7 +17987,7 @@
     "episodeNumber" : "S12E76",
     "episodeTitle" : "Pool of Surprises",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "6961faaab258f17a76b93dd84cff67732934e6bc4e70d8c8a3b6b4f90290cf79",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C10911935EN0TOW.jpg",
@@ -18065,7 +18065,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "d4acd8a62534864101c403bce79acaac883fbe8bdb95df9e921272173581f612",
     "originalAirDate" : "2023-09-10T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C25430632ENZP9A.jpg",
@@ -18247,7 +18247,7 @@
     "episodeNumber" : "S11E81",
     "episodeTitle" : "Marriage & Money\/On the Job Tips",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "509920a5fd27e5dde8a268e839b1e776352f1bf9a81ccce98363e3ad8ea04a8b",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C12023918EN1LV4.jpg",
@@ -18260,7 +18260,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "909bb08c30da7e416c2592e87a28d9b1f61ce4ee18356e31bb8d7d7608b10d5e",
     "originalAirDate" : "2011-10-01T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C8876732EN98HK.jpg",
@@ -18273,7 +18273,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "100e3c14937ca10335c197111b811690da4b82d17e0009946f57c29e3e32eba3",
     "originalAirDate" : "2019-06-22T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C17102520ENEDHE.jpg",
@@ -18286,7 +18286,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "3dd4bf305c5838bd51572ad5c4ea729b104382b22566ebfc797c83b755440515",
     "originalAirDate" : "2019-06-22T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C17102529EN89PR.jpg",
@@ -18299,7 +18299,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "65e0ca8ed9d0d868d3ddeb6c1e4882f364101c604f6e783d45ee3bca41ff7d38",
     "originalAirDate" : "2001-08-05T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C537321ENDZLS.jpg",
@@ -18324,7 +18324,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "df848603a1d7809e40c2844bcbc9bdb756879319d2b6987bd53412f221534ff1",
     "originalAirDate" : "2024-06-16T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C27455730ENEABB.jpg",
@@ -18337,7 +18337,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "0152898cdbbce8b63665873f6b9ad439d79d798789b5f9c4cc5ee6e7f4189132",
     "originalAirDate" : "2020-03-29T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C18143006ENVL7J.jpg",
@@ -18351,7 +18351,7 @@
     "filter" : [
       "Sports"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "12692bef55c52e4b13b40463523abd5a9619774d1734af962b67b55bad73d157",
     "originalAirDate" : "2026-01-07T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C27635286ENMSDK.jpg",
@@ -18999,7 +18999,7 @@
     "episodeNumber" : "S04E93",
     "episodeTitle" : "A Simple Fix for '26 Week",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "3e6fb3929f2d4e8e1c9798c10fd5e8aef1efc5755404d82520a73e93e29f08ac",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C24324378ENE2OF.jpg",
@@ -19012,7 +19012,7 @@
     "endTime" : "2026-01-07T11:30:00-0500",
     "episodeNumber" : "S07E73",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "5cc3dd17b4197e81610e47298a7b53c063dc053301f2c56ebffbeebd409d9fea",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C15722953ENAR7K.jpg",
@@ -19038,7 +19038,7 @@
     "episodeNumber" : "S02E98",
     "episodeTitle" : "A Little Kumbaya",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "9df9723cdacffdfe24cc148161705dfe7d00fa0a7155ae1224f16061f9119265",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C27821432ENNRHB.jpg",
@@ -19076,7 +19076,7 @@
     "episodeNumber" : "S04E65",
     "episodeTitle" : "Billy Gardell",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "e8875db8c3efa6581753d8f72a4d0582b6305c0c4f6303c0e39aaae458bf1dae",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C21805765ENPQ7B.jpg",
@@ -19106,7 +19106,7 @@
     "episodeNumber" : "S04E62",
     "episodeTitle" : "Toxic: \"It's Trash to You\"; Truth: Sisters Found 3 Weeks Ago?",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "fea5ca97ed01d973af21b98c770dbdca870220119a3324bb678f03596ee0cb0b",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C22388212ENU9J5.jpg",
@@ -19194,7 +19194,7 @@
     "episodeNumber" : "S14E01",
     "episodeTitle" : "Premiere",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "43b7d87c449773b44862e2866832c7f8bb91f9b4aa9e397e7d2a0f3e4d91a7fa",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C15803596EN0SGA.jpg",
@@ -19208,7 +19208,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "a1e368007959d658edba06c18e53f51ecfb4dc1e3e5a34f2268d7daf4a157b41",
     "originalAirDate" : "2003-02-08T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C678583ENFMFA.jpg",
@@ -19380,7 +19380,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "e9b6bd11cbd52ca26ab54660653dba38b6770ea02d9fe0dfc1237648325912e9",
     "originalAirDate" : "2021-09-26T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C21717772EN4RX5.jpg",
@@ -19393,7 +19393,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "6993403ed4c2f264d921c8a65fff2a1728bcf182d233206521c0eebf8aa04e18",
     "originalAirDate" : "2012-01-15T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C9019174EN4H87.jpg",
@@ -19406,7 +19406,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "782fbda5f9c886474ca13b1237545685f119bcf2315a569c5f42af05d98a70ba",
     "originalAirDate" : "2021-09-26T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C21717772EN4RX5.jpg",
@@ -19419,7 +19419,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "870d9d9774a64d617ead9212f457a42dcd35364130cfa59fda1185354fd459d5",
     "originalAirDate" : "2021-09-26T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C21717772EN4RX5.jpg",
@@ -19432,7 +19432,7 @@
     "episodeNumber" : "S04E94",
     "episodeTitle" : "Shopping Day at Live; A Simple Fix for '26 Week",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "92fa87fc6459815e6aa24c6ad518af1997883576607e75ceea1a12bf9b6412e3",
     "originalAirDate" : "2026-01-07T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C24324378ENE2OF.jpg",
@@ -19458,7 +19458,7 @@
     "filter" : [
       "Sports"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "98a0dae5ccdb95c703677a0bbd00d443cee2ca9920f74e30384de96c615ca3aa",
     "originalAirDate" : "2023-03-22T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C24391962EN87O1.jpg",
@@ -19469,7 +19469,7 @@
     "channelId" : "ebea38bc6a884373865961d7d593e88353eaf627add4efa93f6ec81d7bc33ffc",
     "endTime" : "2026-01-07T11:30:00-0500",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "b77a0b9a8048742908084b89ed824f6cb1cd1b880b9dffeba1e2987df1f5a536",
     "originalAirDate" : "2022-12-19T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C23648438ENPAZG.jpg",
@@ -20893,7 +20893,7 @@
     "filter" : [
       "Sports"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "e127d5042863adf8819f17b9ed0bb610cbe5d0ac2a82d397853a5081b99823d5",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C27635286ENMSDK.jpg",
@@ -20907,7 +20907,7 @@
     "episodeNumber" : "S01E97",
     "episodeTitle" : "One Smart Cookie",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "adb5cfe23f56580126557e0577f53f95e995c90fc314e6deba0ca39071039476",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C29367957ENUSZO.jpg",
@@ -21035,7 +21035,7 @@
     "episodeNumber" : "S12E76",
     "episodeTitle" : "Pool of Surprises",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "98795c6fbb1b6b7ee95c63455e00d5488e8d5bb8fd9f378255f81f60405735b1",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C10911935EN0TOW.jpg",
@@ -21113,7 +21113,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "7dc6b56371afc847256e7fd49037a94c5d44bfe01725ad7b231150bd2f628ab8",
     "originalAirDate" : "2023-09-10T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C25430632ENZP9A.jpg",
@@ -21295,7 +21295,7 @@
     "episodeNumber" : "S11E81",
     "episodeTitle" : "Marriage & Money\/On the Job Tips",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "674e18b5211f676d80d0739bfc82740fa63cb9bbfd49dda277f32f37a85454fa",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C12023918EN1LV4.jpg",
@@ -21308,7 +21308,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "03fe3f9a1ce1ebc486564e53d44b2605a115789b74dae002027150383ad2bf02",
     "originalAirDate" : "2011-10-01T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C8876732EN98HK.jpg",
@@ -21321,7 +21321,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "db1ed564b7731feb44e94edcb2ba317fb98ea2534d3bcff1c0e4e0e64aaddd94",
     "originalAirDate" : "2019-06-22T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C17102520ENEDHE.jpg",
@@ -21334,7 +21334,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "35d70951b8962f76e6ce418ee0ddf8e6852bce5d08c1fbd24545df797605c507",
     "originalAirDate" : "2019-06-22T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C17102529EN89PR.jpg",
@@ -21347,7 +21347,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "83c807e587012352e8a3749fcc14b063601f4bb5149a7d8a4b0a6cd2eb97c95c",
     "originalAirDate" : "2001-08-05T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C537321ENDZLS.jpg",
@@ -21372,7 +21372,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "2af3f6f9253db0ff5d181d1d03f4c158834d7717b6e686dc459eb595a2ffbe4d",
     "originalAirDate" : "2024-06-16T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C27455730ENEABB.jpg",
@@ -21385,7 +21385,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "bf36253ab0317968dd0421e884a98afff45db5926e7912a9a79595ae9333c4c6",
     "originalAirDate" : "2020-03-29T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C18143006ENVL7J.jpg",
@@ -21399,7 +21399,7 @@
     "filter" : [
       "Sports"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "6f27b96947736562e1cea379ef6fe45745f1626fe075f5afd07dc7361a01b41c",
     "originalAirDate" : "2026-01-07T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C27635286ENMSDK.jpg",
@@ -21582,7 +21582,7 @@
     "filter" : [
       "Sports"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "27900a9f5d733b64f30608de8890889b5f02fe7be517d7a5fea1625c69cef7af",
     "originalAirDate" : "2012-09-28T20:00:00-0400",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C16172813ESTLJG.jpg",
@@ -21775,7 +21775,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "f1488d10699b9daee6e2f50b15d88c6f298c3c211dbae8d99a3ba785f62ddd7a",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C19473387ESJPWM.jpg",
@@ -21810,7 +21810,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "7e9ecb50494a1a7bcd78a5f8f07056a62d5f107784ae9d3b7bcc511f4903b2be",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C14971948ESQ0MG.jpg",
@@ -21822,7 +21822,7 @@
     "endTime" : "2026-01-07T14:00:00-0500",
     "episodeNumber" : "S2026E05",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "838a1968ab3d2916aa25e50e9efce4942cdfff99339ec0adf9f322b31e9c2b23",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C18150635ESADME.jpg",
@@ -21834,7 +21834,7 @@
     "endTime" : "2026-01-07T15:00:00-0500",
     "episodeNumber" : "S2026E05",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "1300651b88535ac48c420d827dabef2df35e257301c3dbd5960f112e17b2617d",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C18150635ESADME.jpg",
@@ -21846,7 +21846,7 @@
     "endTime" : "2026-01-07T16:00:00-0500",
     "episodeNumber" : "S05E05",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "b2c9f088918349654cd9797f3b96585e4f3738057ae74f0d081d402e88e32427",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C21604468ES5T2Q.jpg",
@@ -21858,7 +21858,7 @@
     "endTime" : "2026-01-07T17:00:00-0500",
     "episodeNumber" : "S2026E05",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "1b897cb8fb527f60953c373444d5690b702d5fb915d1830a4defebd0bbf8d173",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C326736ESTCEL.jpg",
@@ -21896,7 +21896,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "f5085d48b5a8ac0b08d7efb0eae640af5efc877a5c966f620cfcb62e045032b8",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C11350796ESFH3C.jpg",
@@ -21911,7 +21911,7 @@
     "filter" : [
       "Sports"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "9a6a3240a0531032aaba90e46d980fbe7f6e99a126c67484b384341892e31813",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C15598099ES78KQ.jpg",
@@ -21927,7 +21927,7 @@
     "filter" : [
       "Drama"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "259603df159475816f5c1c0c557e9cbc99bb0e77196aaa50c891e8c30f1eb121",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C30952535ESYWQ1.jpg",
@@ -21943,7 +21943,7 @@
     "filter" : [
       "Drama"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "f101835919bbffec1691aa8d809763bccfe992ec5ece3c59f854750422cb1693",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C31402202ESRL4R.jpg",
@@ -21971,7 +21971,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "a9b317caec7529e2ac493ac4382474ae937402a8b7d23caeb030c3aff9e42bf2",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C18471293ESZHIH.jpg",
@@ -21983,7 +21983,7 @@
     "endTime" : "2026-01-08T00:30:00-0500",
     "episodeNumber" : "S02E07",
     "filter" : [],
-    "first" : 1,
+    "isNew" : true,
     "id" : "07e657b9b19bb8f48ffe2b440c1575a08e0bfbf33601ea694f9698911ed1cea1",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C29532471ESIQ68.jpg",
@@ -21998,7 +21998,7 @@
     "filter" : [
       "Drama"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "46adf19fc6143deb44e5914be6a271dcfc722ab775c3dfaaad499ce0b51f8beb",
     "originalAirDate" : "2026-01-06T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C26535180ESI0FK.jpg",
@@ -22092,7 +22092,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "d2a759850ef42ef3a4caf977539106e3d298bd5f1924b7637a96c372e3fa3104",
     "originalAirDate" : "2026-01-07T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C27645723ESMFYI.jpg",
@@ -22106,7 +22106,7 @@
     "filter" : [
       "News"
     ],
-    "first" : 1,
+    "isNew" : true,
     "id" : "24033d0a605aaa3c4ca9afdeaaefbc451849242b3c30c79fb8144e9d0855a63b",
     "originalAirDate" : "2026-01-07T19:00:00-0500",
     "programImageURL" : "https:\/\/img.hdhomerun.com\/titles\/C19473387ESJPWM.jpg",

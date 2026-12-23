@@ -25,7 +25,7 @@ extension SchemaV1 {
              channelId: ChannelId,
              startTime: Date,
              endTime: Date,
-             first: Int?,
+             isNew: Bool?,
              title: String,
              episodeNumber: String?,
              episodeTitle: String?,
@@ -39,7 +39,7 @@ extension SchemaV1 {
             self.channelId = channelId
             self.startTime = startTime
             self.endTime = endTime
-            self.first = first
+            self.isNew = isNew
             self.title = title
             self.episodeNumber = episodeNumber
             self.episodeTitle = episodeTitle
@@ -55,7 +55,7 @@ extension SchemaV1 {
         var channelId: ChannelId
         var startTime: Date
         var endTime: Date
-        var first: Int?
+        var isNew: Bool?
         var title: String
         var episodeNumber: String?
         var episodeTitle: String?
@@ -77,7 +77,7 @@ extension SchemaV1 {
             case channelId
             case startTime
             case endTime
-            case first
+            case isNew
             case title
             case episodeNumber
             case episodeTitle
@@ -94,7 +94,7 @@ extension SchemaV1 {
             try container.encode(channelId, forKey: .channelId)
             try container.encode(startTime, forKey: .startTime)
             try container.encode(endTime, forKey: .endTime)
-            try container.encodeIfPresent(first, forKey: .first)
+            try container.encodeIfPresent(isNew, forKey: .isNew)
             try container.encode(title, forKey: .title)
             try container.encodeIfPresent(episodeNumber, forKey: .episodeNumber)
             try container.encodeIfPresent(episodeTitle, forKey: .episodeTitle)
@@ -111,7 +111,7 @@ extension SchemaV1 {
             self.channelId = try container.decode(ChannelId.self, forKey: .channelId)
             self.startTime = try container.decode(Date.self, forKey: .startTime)
             self.endTime = try container.decode(Date.self, forKey: .endTime)
-            self.first = try container.decodeIfPresent(Int.self, forKey: .first)
+            self.isNew = try container.decodeIfPresent(Bool.self, forKey: .isNew)
             self.title = try container.decode(String.self, forKey: .title)
             self.episodeNumber = try container.decodeIfPresent(String.self, forKey: .episodeNumber)
             self.episodeTitle = try container.decodeIfPresent(String.self, forKey: .episodeTitle)

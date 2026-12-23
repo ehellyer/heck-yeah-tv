@@ -243,7 +243,7 @@ actor HomeRunImporter {
                                        channelId: channelId,
                                        startTime: program.startTime,
                                        endTime: program.endTime,
-                                       first: program.first,
+                                       isNew: program.isNew,
                                        title: program.title,
                                        episodeNumber: program.episodeNumber,
                                        episodeTitle: program.episodeTitle,

@@ -116,7 +116,7 @@ Project status: Under active development. Core features implemented, additional 
 
 **Planned Features**
 - AirPlay support
-- Mini player mode
+- ~~Mini player mode~~ ✅
 - Network change detection
 - Bundle copying
 - A service-fed EPG for every channel, not just tuners
@@ -124,6 +124,7 @@ Project status: Under active development. Core features implemented, additional 
 - Behavior settings (channel selection, watchdog timing)
 - Mini guide overlay
 - Enhanced diagnostics and logging
+- Channel/Program Category filtering on full guide
 - ~~Default IPTV channel bundle for fresh installs~~ ✅
 
 ---
@@ -301,7 +302,7 @@ HeckYeahTV/
 │   │   │   │   ├── Enums/                 # ImportStage
 │   │   │   │   ├── HDHomeRun/             # Tuner discovery, probe, controller, importer
 │   │   │   │   ├── IPTV/                  # IPTV controller, data sources, importer
-│   │   │   │   └── Models/                # FetchSummary
+│   │   │   │   └── Models/                # FetchSummary, HomeRun data sources / discovery result
 │   │   │   ├── LocalNetworkAuthorization/ # Local network permission check
 │   │   │   ├── ProgramRepository/         # Guide program windows (background fetch, ProgramSlot)
 │   │   │   ├── SharedAppState/            # Observable app state

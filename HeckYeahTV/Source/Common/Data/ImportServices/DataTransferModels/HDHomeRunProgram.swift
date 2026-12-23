@@ -16,7 +16,7 @@ struct HDHomeRunProgram: JSONSerializable, Equatable {
     
     let startTime: Date
     let endTime: Date
-    let first: Int?
+    let isNew: Bool?
     let title: String
     let episodeNumber: String?
     let episodeTitle: String?
@@ -35,7 +35,7 @@ extension HDHomeRunProgram {
     enum CodingKeys: String, CodingKey {
         case startTime = "StartTime"
         case endTime = "EndTime"
-        case first = "First"
+        case isNew = "First"
         case title = "Title"
         case episodeNumber = "EpisodeNumber"
         case episodeTitle = "EpisodeTitle"
@@ -54,7 +54,8 @@ extension HDHomeRunProgram {
         self.startTime = Date(timeIntervalSince1970: TimeInterval(startTimeEpoch))
         let endTimeEpoch = try container.decode(Int.self, forKey: .endTime)
         self.endTime = Date(timeIntervalSince1970: TimeInterval(endTimeEpoch))
-        self.first = try container.decodeIfPresent(Int.self, forKey: .first)
+        let first = try container.decodeIfPresent(Int.self, forKey: .isNew) //Decode source optional int to optional bool.
+        self.isNew = (first ?? 0) > 0 // nil inferred to mean false.
         self.title = try container.decode(String.self, forKey: .title)
         self.episodeNumber = try container.decodeIfPresent(String.self, forKey: .episodeNumber)
         self.episodeTitle = try container.decodeIfPresent(String.self, forKey: .episodeTitle)
@@ -72,7 +73,8 @@ extension HDHomeRunProgram {
         
         try container.encode(startTime.timeIntervalSince1970, forKey: .startTime)
         try container.encode(endTime.timeIntervalSince1970, forKey: .endTime)
-        try container.encodeIfPresent(first, forKey: .first)
+        let first: Int = (isNew ?? false) ? 1 : 0 //Encode optional bool as optional Int to match target.  nil is inferred as 0.
+        try container.encode(first, forKey: .isNew)
         try container.encode(title, forKey: .title)
         try container.encodeIfPresent(episodeNumber, forKey: .episodeNumber)
         try container.encodeIfPresent(episodeTitle, forKey: .episodeTitle)

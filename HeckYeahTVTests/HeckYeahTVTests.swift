@@ -188,3 +188,122 @@ struct StreamQualityParsingTests {
         #expect(StreamQuality.convertToStreamQuality(format) == .unknown)
     }
 }
+
+@Suite("HDHomeRunProgram isNew coding")
+struct HDHomeRunProgramIsNewCodingTests {
+
+    /// Builds a minimal HDHomeRun guide program payload.  Pass `nil` for `first` to leave the "First" key out entirely.
+    private func programJSON(first: Int?) throws -> Data {
+        var object: [String: Any] = [
+            "StartTime": 1767798000,
+            "EndTime": 1767799800,
+            "Title": "Test Program",
+            "SeriesID": "C123456"
+        ]
+        if let first {
+            object["First"] = first
+        }
+        return try JSONSerialization.data(withJSONObject: object)
+    }
+
+    private func makeProgram(isNew: Bool?) -> HDHomeRunProgram {
+        HDHomeRunProgram(startTime: Date(timeIntervalSince1970: 1767798000),
+                         endTime: Date(timeIntervalSince1970: 1767799800),
+                         isNew: isNew,
+                         title: "Test Program",
+                         episodeNumber: nil,
+                         episodeTitle: nil,
+                         synopsis: nil,
+                         originalAirdate: nil,
+                         seriesId: "C123456",
+                         imageURL: nil,
+                         recordingRule: nil,
+                         filter: nil)
+    }
+
+    @Test("\"First\" decodes to isNew: positive is true, zero is false", arguments: [
+        (1, true),
+        (2, true),
+        (0, false),
+    ])
+    func decodesFirst(first: Int, expected: Bool) throws {
+        let program = try HDHomeRunProgram.initialize(jsonData: programJSON(first: first))
+        #expect(program.isNew == expected)
+    }
+
+    @Test("Missing \"First\" decodes as false, not nil")
+    func missingFirstDecodesAsFalse() throws {
+        let program = try HDHomeRunProgram.initialize(jsonData: programJSON(first: nil))
+        #expect(program.isNew == false)
+    }
+
+    @Test("isNew encodes to \"First\" as 1 or 0; nil encodes as 0", arguments: [
+        (true as Bool?, 1),
+        (false, 0),
+        (nil, 0),
+    ])
+    func encodesFirst(isNew: Bool?, expected: Int) throws {
+        let object = try makeProgram(isNew: isNew).toJSONObject()
+        #expect(object["First"] as? Int == expected)
+        #expect(object["isNew"] == nil)
+    }
+
+    @Test("isNew survives an encode/decode round trip", arguments: [true, false])
+    func roundTrip(isNew: Bool) throws {
+        let data = try makeProgram(isNew: isNew).toJSONData()
+        let decoded = try HDHomeRunProgram.initialize(jsonData: data)
+        #expect(decoded.isNew == isNew)
+    }
+}
+
+@Suite("ChannelProgram isNew coding")
+@MainActor
+struct ChannelProgramIsNewCodingTests {
+
+    private func makeProgram(isNew: Bool?) -> ChannelProgram {
+        ChannelProgram(id: "program-id",
+                       channelId: "channel-id",
+                       startTime: Date(timeIntervalSince1970: 1767798000),
+                       endTime: Date(timeIntervalSince1970: 1767799800),
+                       isNew: isNew,
+                       title: "Test Program",
+                       episodeNumber: nil,
+                       episodeTitle: nil,
+                       synopsis: nil,
+                       originalAirDate: nil,
+                       programImageURL: nil,
+                       recordingRule: nil,
+                       filter: [])
+    }
+
+    @Test("isNew round trips through JSON, including nil", arguments: [true as Bool?, false, nil])
+    func roundTrip(isNew: Bool?) throws {
+        let data = try makeProgram(isNew: isNew).toJSONData()
+        let decoded = try ChannelProgram.initialize(jsonData: data)
+        #expect(decoded.isNew == isNew)
+    }
+
+    @Test("nil isNew is left out of the encoded JSON")
+    func nilIsNewIsOmitted() throws {
+        let object = try makeProgram(isNew: nil).toJSONObject()
+        #expect(object.keys.contains("isNew") == false)
+    }
+
+    @Test("JSON without an isNew key decodes to nil")
+    func missingIsNewDecodesToNil() throws {
+        // Start from a fully valid payload so date formats match the coder configuration, then drop the key.
+        var object = try makeProgram(isNew: true).toJSONObject()
+        object.removeValue(forKey: "isNew")
+        let data = try JSONSerialization.data(withJSONObject: object)
+        let decoded = try ChannelProgram.initialize(jsonData: data)
+        #expect(decoded.isNew == nil)
+    }
+
+    @Test("Bundled mock programs carry isNew values")
+    func mockProgramsCarryIsNew() throws {
+        let url = try #require(Bundle.main.url(forResource: "MockChannelPrograms", withExtension: "json"))
+        let programs = try [ChannelProgram].initialize(jsonData: Data(contentsOf: url))
+        try #require(programs.isEmpty == false)
+        #expect(programs.contains { $0.isNew == true })
+    }
+}

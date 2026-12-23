@@ -332,6 +332,36 @@
 			);
 			target = EBE03BB62E53D421006B7747 /* iOS_HeckYeahTV */;
 		};
+		EBDD13FD30DC2B3E0082146D /* Exceptions for "HeckYeahTVTests" folder in "tvOS_HeckYeahTVTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				HeckYeahTVTests.swift,
+			);
+			target = EBE03C222E53D8DF006B7747 /* tvOS_HeckYeahTVTests */;
+		};
+		EBDD13FE30DC2B3E0082146D /* Exceptions for "HeckYeahTVTests" folder in "macOS_HeckYeahTVTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				HeckYeahTVTests.swift,
+			);
+			target = EB2C2DC32E5E203C005CE685 /* macOS_HeckYeahTVTests */;
+		};
+		EBDD140330DC2B4E0082146D /* Exceptions for "HeckYeahTVUITests" folder in "tvOS_HeckYeahTVUITests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Heck_Yeah_TVUITests.swift,
+				Heck_Yeah_TVUITestsLaunchTests.swift,
+			);
+			target = EBE03C2C2E53D8DF006B7747 /* tvOS_HeckYeahTVUITests */;
+		};
+		EBDD140430DC2B4E0082146D /* Exceptions for "HeckYeahTVUITests" folder in "macOS_HeckYeahTVUITests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Heck_Yeah_TVUITests.swift,
+				Heck_Yeah_TVUITestsLaunchTests.swift,
+			);
+			target = EB2C2DCD2E5E203C005CE685 /* macOS_HeckYeahTVUITests */;
+		};
 		EBE03C6D2E53E493006B7747 /* Exceptions for "HeckYeahTV" folder in "tvOS_HeckYeahTV" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -559,11 +589,19 @@
 		};
 		EBE03BC72E53D423006B7747 /* HeckYeahTVTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				EBDD13FD30DC2B3E0082146D /* Exceptions for "HeckYeahTVTests" folder in "tvOS_HeckYeahTVTests" target */,
+				EBDD13FE30DC2B3E0082146D /* Exceptions for "HeckYeahTVTests" folder in "macOS_HeckYeahTVTests" target */,
+			);
 			path = HeckYeahTVTests;
 			sourceTree = "<group>";
 		};
 		EBE03BD12E53D423006B7747 /* HeckYeahTVUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				EBDD140330DC2B4E0082146D /* Exceptions for "HeckYeahTVUITests" folder in "tvOS_HeckYeahTVUITests" target */,
+				EBDD140430DC2B4E0082146D /* Exceptions for "HeckYeahTVUITests" folder in "macOS_HeckYeahTVUITests" target */,
+			);
 			path = HeckYeahTVUITests;
 			sourceTree = "<group>";
 		};
