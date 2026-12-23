@@ -57,6 +57,12 @@ let menuAutoDismissNanoseconds: UInt64 = 15_000_000_000 //15 seconds
 /// (with the tvOS keyboard, one letter at a time), so it gets longer.
 let menuAutoDismissSettingsNanoseconds: UInt64 = 60_000_000_000 //60 seconds
 
+/// A value in nanoseconds representing 120s.
+///
+/// `menuAutoDismissNanoseconds`, but while the program details carousel is displayed.  Program descriptions take
+/// time to read, so they get the longest delay.
+let menuAutoDismissProgramDetailsNanoseconds: UInt64 = 120_000_000_000 //2 minutes
+
 /// A GUID that is used as the PK to look up the schema version of the SwiftData schema.
 let swiftDataSchemaVersionPK = UUID(uuidString: "7780fba9-3e48-484a-a1b3-079d062b9829")!
 

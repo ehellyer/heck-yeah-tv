@@ -16,8 +16,8 @@ import AppKit
 
 /// Automatically dismisses the app menu (and any screen it is hosting) after a period of user inactivity.
 ///
-/// The idle delay is `menuAutoDismissNanoseconds`, or `menuAutoDismissSettingsNanoseconds` while Settings is the
-/// selected section.  User activity is reported by `MenuActivityHook`, which watches
+/// The idle delay is `menuAutoDismissNanoseconds`, `menuAutoDismissSettingsNanoseconds` while Settings is the
+/// selected section, or `menuAutoDismissProgramDetailsNanoseconds` while program details are displayed.  User activity is reported by `MenuActivityHook`, which watches
 /// for input app-wide, so no per-screen code is needed.
 ///
 /// Auto-dismiss is suspended (the countdown is re-armed instead) while:
@@ -64,10 +64,18 @@ final class MenuInactivityMonitor {
     private var lastActivity: ContinuousClock.Instant = .now
     private var timerTask: Task<Void, Never>?
 
-    /// Read on every pass of the countdown, so switching to or from Settings takes effect without restarting it.
+    /// Read on every pass of the countdown, so showing program details, or switching to or from Settings, takes effect
+    /// without restarting it.
     private var delay: Duration {
         let appState: AppStateProvider = InjectedValues[\.sharedAppState]
-        let nanoseconds = appState.selectedTab == .settings ? menuAutoDismissSettingsNanoseconds : menuAutoDismissNanoseconds
+        let nanoseconds: UInt64
+        if appState.showProgramDetailCarousel != nil {
+            nanoseconds = menuAutoDismissProgramDetailsNanoseconds
+        } else if appState.selectedTab == .settings {
+            nanoseconds = menuAutoDismissSettingsNanoseconds
+        } else {
+            nanoseconds = menuAutoDismissNanoseconds
+        }
         return .nanoseconds(Int64(nanoseconds))
     }
 
