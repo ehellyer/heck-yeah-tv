@@ -31,6 +31,9 @@ xcuserdata/
 ## Folder to keep my dirty laundry in.
 git_ignore/
 
+## Generated secrets (written by a build script, never committed)
+HeckYeahTV/Source/Common/Utilities/GuideSecrets.swift
+
 # CocoaPods
 #
 # We recommend against adding the Pods directory to your .gitignore. However

@@ -12,12 +12,19 @@ import Foundation
 ///
 /// - The guide never looks further back than its time ruler's left edge (`guideStart`).  Programs that ended before
 ///   it are deleted, so a request starts no earlier than that.
+/// - A program must run more than `leadingEdgeTolerance` past `guideStart` to be returned.  Guide sources don't always
+///   land on the minute (e.g. a movie from 12:00:01 to 2:30:01), and a seconds-long tail at the ruler's left edge
+///   would otherwise be laid out with its full frame, left of the ruler.
 /// - Guide data reaches at most `maxDaysAhead` days ahead, so a request ends no later than that.
 /// - A request that starts beyond that limit asks for nothing (`clip` returns `nil`).
 enum ProgramRequestWindow {
     
     /// How far ahead program data reaches.
     static let maxDaysAhead = 7
+    
+    /// How far past the ruler's left edge (`guideStart`) a program must run to be shown.  Covers source times that are
+    /// off by seconds, without hiding real overlaps.
+    static let leadingEdgeTolerance: TimeInterval = 60
     
     /// The start of the half hour containing `date` (e.g. 6:42 PM → 6:30 PM).
     static func startOfHalfHour(containing date: Date, calendar: Calendar = .current) -> Date {
@@ -40,10 +47,13 @@ enum ProgramRequestWindow {
         return calendar.date(byAdding: .day, value: maxDaysAhead, to: now) ?? now.addingTimeInterval(Double(maxDaysAhead) * 86_400)
     }
     
-    /// Clips `range` to `guideStart` … now + `maxDaysAhead` days.
+    /// Clips `range` to `guideStart` + `leadingEdgeTolerance` … now + `maxDaysAhead` days.
+    ///
+    /// Programs are matched by overlap (they end after the start and start before the end), so moving the start past
+    /// `guideStart` by the tolerance drops only programs that end within it.  Programs running on past it are kept.
     /// - Returns: The clipped range, or `nil` when nothing is left (the range is in the past or too far ahead).
     static func clip(_ range: DateInterval, now: Date = .now, calendar: Calendar = .current) -> DateInterval? {
-        let start = max(range.start, guideStart(now: now, calendar: calendar))
+        let start = max(range.start, guideStart(now: now, calendar: calendar).addingTimeInterval(leadingEdgeTolerance))
         let end = min(range.end, latestEnd(now: now, calendar: calendar))
         guard start < end else { return nil }
         return DateInterval(start: start, end: end)

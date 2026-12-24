@@ -316,6 +316,11 @@ struct InternetTVSettingsContent: View {
     @State private var countryCount = 0
     @State private var categoryCount = 0
 
+#if DEBUG
+    @State private var isRefreshingEPG = false
+    @State private var epgStatus: String?
+#endif
+
     /// There's only ever one Internet TV source.
     private var provider: ChannelProvider? {
         channelProviders.first(where: { $0.providerType == .iptv })
@@ -354,6 +359,24 @@ struct InternetTVSettingsContent: View {
                         Text("Refreshing the channel catalog. This can take up to a minute.")
                     }
                 }
+
+#if DEBUG
+                // Temporary test hook for the IPTV EPG service.  Not the final design.  Debug builds only.
+                Section {
+                    Button {
+                        refreshProgramGuide(providerId: provider.id)
+                    } label: {
+                        SettingsRowLabel("Refresh Program Guide", systemImage: "list.bullet.rectangle", isBusy: isRefreshingEPG) {
+                            Text(epgStatus ?? "Internet TV channels in the guide's bundle, next 24 hours")
+                        }
+                    }
+                    .disabled(isRefreshingEPG)
+                } header: {
+                    Text("Program Guide (Testing)")
+                } footer: {
+                    Text("Debug builds only. Fetches programs from the guide service for the Internet TV channels in the bundle the guide is showing.")
+                }
+#endif
 
                 Section("Details") {
                     LabeledContent("Channels", value: channelCount.formatted())
@@ -407,6 +430,49 @@ struct InternetTVSettingsContent: View {
             }
         }
     }
+
+#if DEBUG
+    // MARK: - Program Guide (Testing)
+
+    /// Fetches programs from the guide service for the Internet TV channels in the guide's bundle, from the guide's left edge to 24 hours later.
+    private func refreshProgramGuide(providerId: ChannelProviderId) {
+        guard not(isRefreshingEPG) else { return }
+
+        let guideIds = bundleGuideIds(providerId: providerId)
+        guard not(guideIds.isEmpty) else {
+            epgStatus = "No Internet TV channels with guide ids in the guide's bundle."
+            return
+        }
+
+        isRefreshingEPG = true
+        epgStatus = "Fetching programs for \(guideIds.count) channels…"
+        let from = ProgramRequestWindow.guideStart()
+        let to = from.addingTimeInterval(24 * 3600)
+
+        Task {
+            let summary = await IPTVEPGController().importPrograms(guideIds: guideIds, from: from, to: to)
+            let results = [summary.successes[.iptvEPGPrograms], summary.failures[.iptvEPGPrograms]].compactMap { $0 }
+            epgStatus = results.isEmpty ? "Nothing imported." : results.joined(separator: "\n")
+            logDebug("IPTV EPG test refresh: \(epgStatus ?? "")")
+            isRefreshingEPG = false
+        }
+    }
+
+    /// Guide ids of the Internet TV channels visible in the guide's bundle.
+    private func bundleGuideIds(providerId: ChannelProviderId) -> [String] {
+        let channelIds = swiftDataController.channelBundleMap.channelIds
+        var descriptor = FetchDescriptor<Channel>(predicate: #Predicate { channel in
+            channel.providerId == providerId && channelIds.contains(channel.id)
+        })
+        descriptor.propertiesToFetch = [\.guideId]
+        do {
+            return try swiftDataController.viewContext.fetch(descriptor).compactMap(\.guideId)
+        } catch {
+            logError("Unable to fetch guide ids for the guide's bundle.  Error: \(error)")
+            return []
+        }
+    }
+#endif
 }
 
 // MARK: - Tuners

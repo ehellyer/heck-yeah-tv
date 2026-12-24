@@ -325,14 +325,26 @@ final class GuideGridLayout: UICollectionViewLayout {
 
     /// `frame` cut to start at the channel column's edge, when it runs under the column and enough of it shows.
     /// A block hidden (or nearly) under the column keeps its frame (see the Dev Note).
+    ///
+    /// Nothing is laid out left of the timeline's origin.  There's no time to scroll back to, so a block that started
+    /// earlier begins at the origin, cut off, and focus can't land on a block left of the ruler.
     private func clippedAtColumn(_ frame: CGRect, bounds: CGRect) -> (frame: CGRect, isClipped: Bool) {
+        var frame = frame
+        var startsBeforeOrigin = false
+        let originMinX = timelineMinX + metrics.blockInset
+        if frame.minX < originMinX {
+            frame.size.width = max(frame.maxX - originMinX, 1)
+            frame.origin.x = originMinX
+            startsBeforeOrigin = true
+        }
+        
         let columnEdge = max(bounds.minX, 0) + timelineMinX
         let visibleMinX = columnEdge + metrics.blockInset
         guard frame.minX < visibleMinX else {
-            return (frame, false)
+            return (frame, startsBeforeOrigin)
         }
         guard frame.maxX - visibleMinX >= metrics.cornerRadius * 2 else {
-            return (frame, false)
+            return (frame, startsBeforeOrigin)
         }
         var clipped = frame
         clipped.origin.x = visibleMinX

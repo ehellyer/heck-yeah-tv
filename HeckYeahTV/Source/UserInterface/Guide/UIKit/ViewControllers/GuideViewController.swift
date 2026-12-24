@@ -682,6 +682,9 @@ class GuideViewController: UIViewController {
     /// True from a reload that removed the focused row until didUpdateFocus moves focus off its old cell.
     private var isFocusedRowRemoved = false
 
+    /// An Up/Down move's block in a row that was off screen.  Focused once the scroll that brings the row in ends.
+    private var pendingVerticalFocus: FocusTarget?
+
     /// The focused grid item, if focus is on a cell.
     private var focusedIndexPath: IndexPath? {
         guard let focusedView = UIFocusSystem.focusSystem(for: view)?.focusedItem as? UIView,
@@ -759,6 +762,49 @@ class GuideViewController: UIViewController {
             // Request focus update on the view controller which triggers call to preferredFocusEnvironments
             self.updateFocusIfNeeded()
             self.setNeedsFocusUpdate()
+        }
+    }
+
+    /// Moves focus to `target` right away.  Unlike requestFocus(_:), there's no delayed second try: during navigation
+    /// the user may have moved on by then, and it would pull focus back.
+    private func moveFocus(to target: FocusTarget) {
+        focusTarget = target
+        setNeedsFocusUpdate()
+        updateFocusIfNeeded()
+    }
+
+    // Dev Note: - Up and Down from a program block
+    // The focus engine picks the block in the next row that lines up best with the whole focused block.  A wide block
+    // ("No guide information", a long movie) reaches far past the screen's right edge, so it often picked a block
+    // near that far end.  Instead, Up/Down goes to the block airing at the time where the focused block's visible part
+    // begins: from a wide or cut-off block that's the leftmost visible block, from a narrow block it's the block under
+    // its start.  collectionView(_:shouldUpdateFocusIn:) cancels the engine's choice when it differs and moves focus
+    // there.  A row that's off screen is scrolled in first.  Moves to or from the channel column keep the default.
+
+    /// The block Up/Down from the block at `from` should land on in `row`.  `nil` while the row's programs load.
+    private func verticalFocusIndexPath(from: IndexPath, toRow row: Int) -> IndexPath? {
+        guard let timeline = layout.timeline,
+              let frame = collectionView.layoutAttributesForItem(at: from)?.frame,
+              channelIds.indices.contains(row),
+              let programs = programStore.programs(for: channelIds[row]) else { return nil }
+        guard not(programs.isEmpty) else {
+            return IndexPath(item: 1, section: row)   // "No guide information"
+        }
+        // Where the focused block's visible part begins: its start, or the channel column's edge if it runs under it.
+        let visibleMinX = max(collectionView.contentOffset.x, 0) + layout.timelineMinX + metrics.blockInset
+        let anchor = timeline.date(forX: max(frame.minX, visibleMinX) - layout.timelineMinX)
+        // The block airing then (programs are sorted and don't overlap), else the next one, else the row's last.
+        let index = programs.firstIndex(where: { $0.endTime > anchor }) ?? programs.count - 1
+        return IndexPath(item: index + 1, section: row)
+    }
+
+    /// After the scroll that brought an Up/Down move's row on screen: focuses the block it chose.
+    private func focusAfterVerticalScroll() {
+        guard let target = pendingVerticalFocus else { return }
+        pendingVerticalFocus = nil
+        collectionView.layoutIfNeeded()
+        if view(for: target) != nil {
+            moveFocus(to: target)
         }
     }
 
@@ -1016,6 +1062,32 @@ extension GuideViewController: UICollectionViewDelegate {
         return true
     }
 
+    /// Up/Down between program blocks goes to the block where the focused block's visible part begins, not the one
+    /// the engine picked (see the "Up and Down from a program block" Dev Note).
+    func collectionView(_ collectionView: UICollectionView, shouldUpdateFocusIn context: UICollectionViewFocusUpdateContext) -> Bool {
+        guard context.focusHeading == .up || context.focusHeading == .down,
+              let from = context.previouslyFocusedIndexPath, from.item > 0,
+              let proposed = context.nextFocusedIndexPath, proposed.item > 0, proposed.section != from.section,
+              let preferred = verticalFocusIndexPath(from: from, toRow: proposed.section),
+              preferred != proposed,
+              let target = focusTarget(for: preferred) else { return true }
+
+        if collectionView.cellForItem(at: preferred) != nil {
+            // Not during this focus update: start a new one once it's done.
+            DispatchQueue.main.async { [weak self] in
+                self?.moveFocus(to: target)
+            }
+            return false
+        }
+
+        // The row is off screen: scroll it in, then focus (scrollViewDidEndScrollingAnimation).
+        let offset = focusScrollTarget(for: preferred, from: collectionView.contentOffset)
+        guard offset != collectionView.contentOffset else { return true }
+        pendingVerticalFocus = target
+        collectionView.setContentOffset(offset, animated: true)
+        return false
+    }
+
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         collectionView.deselectItem(at: indexPath, animated: false)
         switch gridItem(at: indexPath) {
@@ -1166,8 +1238,9 @@ extension GuideViewController: UICollectionViewDelegate {
         targetContentOffset.pointee = focusScrollTarget(for: indexPath, from: scrollView.contentOffset)
     }
 
-    /// Jump to Now's scroll has landed; see if focus needs to follow.
+    /// Jump to Now's scroll, or an Up/Down move's scroll to an off-screen row, has landed; see if focus needs to follow.
     func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
         focusAfterJumpToNow()
+        focusAfterVerticalScroll()
     }
 }

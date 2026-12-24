@@ -436,6 +436,35 @@ class BaseSwiftDataController: SwiftDataProvider {
         }
     }
     
+    @discardableResult
+    func importEPGPrograms(_ programs: [EPGProgram]) throws -> Int {
+        guard not(programs.isEmpty) else { return 0 }
+        
+        // Which channels carry these guide ids?  (Usually one each, but a guide id can be shared.)
+        let guideIds = Array(Set(programs.map(\.guideId)))
+        var channelDescriptor = FetchDescriptor<Channel>(predicate: #Predicate { channel in
+            channel.guideId.flatMap { guideIds.contains($0) } ?? false
+        })
+        channelDescriptor.propertiesToFetch = [\.id, \.guideId]
+        let channelIdsByGuideId: [String: [ChannelId]] = try viewContext.fetch(channelDescriptor)
+            .reduce(into: [:]) { result, channel in
+                guard let guideId = channel.guideId else { return }
+                result[guideId, default: []].append(channel.id)
+            }
+        
+        // Insert.  ChannelProgram.id is #Unique, so a program already in the store is updated in place.
+        var importCount = 0
+        for program in programs {
+            for channelId in channelIdsByGuideId[program.guideId] ?? [] {
+                viewContext.insert(program.channelProgram(channelId: channelId))
+                importCount += 1
+            }
+        }
+        
+        try viewContext.saveChangesIfNeeded()
+        return importCount
+    }
+    
     func addRecentlyViewedChannel(channel: Channel) {
         let recentlyViewed = RecentlyViewedChannel(channel: channel, viewedAt: Date())
         viewContext.insert(recentlyViewed)

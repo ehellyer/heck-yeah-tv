@@ -191,6 +191,17 @@ protocol ChannelManageable {
     ///   edge (`ProgramRequestWindow.guideStart(now:)`), so programs still shown at the leading edge are kept.
     func deletePastChannelPrograms(endingBefore cutoff: Date)
     
+    /// Saves a batch of guide service programs as `ChannelProgram`s (insert or update, keyed on `ChannelProgram.id`).
+    ///
+    /// Programs are matched to channels by `guideId` (`Channel.guideId`) and stored under `Channel.id`, which is what the guide
+    /// looks up.  A guide id that matches several channels gets one row per channel.  Programs with no matching channel are skipped.
+    ///
+    /// - Parameter programs: One batch from `IPTVEPGController`.
+    /// - Returns: The number of `ChannelProgram` rows inserted or updated.
+    /// - Throws: If the channel lookup or the save fails.
+    @discardableResult
+    func importEPGPrograms(_ programs: [EPGProgram]) throws -> Int
+    
     /// Adds a channel to the recently viewed list with the current timestamp.
     ///
     /// Leaves a timestamped breadcrumb in your viewing history, then trims the history to 5000 entries.

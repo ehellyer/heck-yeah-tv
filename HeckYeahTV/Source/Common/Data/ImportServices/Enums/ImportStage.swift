@@ -27,6 +27,7 @@ enum ImportStage {
     case iptvStreams
     case iptvSubdivisions
     case iptvTimezones
+    case iptvEPGPrograms
     
     var description: String {
         switch self {
@@ -47,6 +48,7 @@ enum ImportStage {
             case .iptvLanguages: return "Languages"
             case .iptvTimezones: return "Timezones"
             case .iptvSubdivisions: return "Subdivisions"
+            case .iptvEPGPrograms: return "IPTV Program Guide"
         }
     }
 }
