@@ -396,6 +396,25 @@ class BaseSwiftDataController: SwiftDataProvider {
         }
     }
     
+    @discardableResult
+    func removeChannel(channelId: ChannelId?, channelBundleId: ChannelBundleId) -> Bool {
+        guard let channelId, let bundleEntry = bundleEntry(for: channelId, channelBundleId: channelBundleId) else { return false }
+        // Read before the delete, while the entry still has its channel and bundle.
+        let channelName = bundleEntry.channel?.title ?? ""
+        let bundleName = bundleEntry.channelBundle.name
+        do {
+            viewContext.delete(bundleEntry)
+            try viewContext.saveChangesIfNeeded()
+            invalidateChannelBundleMap()
+            analytics.log(.channelRemovedFromBundle(channelId: channelId, channelName: channelName, bundleName: bundleName))
+            return true
+        } catch {
+            logError("Unable to remove channelId: \(channelId) from channelBundleId: \(channelBundleId). Error: \(error)")
+            viewContext.rollback()
+            return false
+        }
+    }
+    
     /// Rebuilds the ChannelBundleMap which drives the guide UI lazy loading.
     func invalidateChannelBundleMap() {
         scheduleChannelBundleMapRebuild()

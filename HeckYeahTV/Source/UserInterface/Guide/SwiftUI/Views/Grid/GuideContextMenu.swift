@@ -28,6 +28,12 @@ struct GuideContextMenu: View {
             model.toggleFavorite(channel?.id)
         }
         
+        if model.canRemoveFromBundle(channel) {
+            button(.removeFromBundle(bundleName: model.selectedBundleName)) {
+                model.requestRemoveFromBundle(channel)
+            }
+        }
+        
         if let program {
             button(.programDetails) {
                 model.showDetails(program)
@@ -42,7 +48,7 @@ struct GuideContextMenu: View {
     }
     
     private func button(_ item: GuideMenuItem, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+        Button(role: item.isDestructive ? .destructive : nil, action: action) {
             Label(item.title, systemImage: item.systemImage)
         }
     }

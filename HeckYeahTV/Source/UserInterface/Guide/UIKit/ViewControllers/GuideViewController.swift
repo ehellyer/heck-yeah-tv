@@ -441,7 +441,9 @@ class GuideViewController: UIViewController {
                     guard let self, not(Task.isCancelled) else { return }
                     noteIfFocusedRowIsRemoved()
                     reloadRows()
-                    scrollToSelectedChannel()
+                    if not(focusAfterBundleRemoval()) {
+                        scrollToSelectedChannel()
+                    }
                     updateShowNoChannels()
                     updateShowNoFavoriteChannels()
                     logDebug("Reload guide - row count \(channelIds.count)")
@@ -819,6 +821,92 @@ class GuideViewController: UIViewController {
         }
     }
 
+    //MARK: - Private API - Remove from Bundle
+
+    // Dev Note: - Remove from Bundle
+    // The Hold Select menu's Remove from Bundle asks first, with an alert shown once the menu has closed (the action
+    // can run before or after that, so both paths go through presentRemovalPromptIfNeeded()).  Cancel restores focus
+    // to the pressed item, like closing the menu.  Remove moves focus to the next row's channel cell (the row above,
+    // if it was the last row) while the removed row is still there, then removes the channel.  When the debounced
+    // reload drops the row, didChange(.channels) scrolls that channel into view and focuses its new cell, instead of
+    // scrolling to the playing channel.
+
+    /// What the Remove from Bundle confirmation is about.
+    private struct RemovalPrompt {
+        let channelId: ChannelId
+        let channelTitle: String?
+        let bundleName: String?
+    }
+
+    /// True from building a Hold Select menu until it has closed.
+    private var isContextMenuOpen = false
+
+    /// Remove from Bundle was picked; shown once the menu has closed.
+    private var pendingRemovalPrompt: RemovalPrompt?
+
+    /// After a confirmed removal: the channel removed, and the channel that gets focus once its row is gone.
+    private var pendingRemovalFocus: (removed: ChannelId, next: ChannelId)?
+
+    private func requestRemovalPrompt(_ prompt: RemovalPrompt) {
+        pendingRemovalPrompt = prompt
+        if not(isContextMenuOpen) {
+            presentRemovalPromptIfNeeded()
+        }
+    }
+
+    private func presentRemovalPromptIfNeeded() {
+        guard let prompt = pendingRemovalPrompt else { return }
+        pendingRemovalPrompt = nil
+        let alert = UIAlertController(title: GuideMenuItem.removeConfirmationTitle(channelTitle: prompt.channelTitle, bundleName: prompt.bundleName),
+                                      message: GuideMenuItem.removeConfirmationMessage,
+                                      preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: GuideMenuItem.removeConfirmationButton, style: .destructive) { [weak self] _ in
+            self?.confirmRemoval(of: prompt.channelId)
+        })
+        let cancel = UIAlertAction(title: "Cancel", style: .cancel) { [weak self] _ in
+            self?.restoreFocus()
+        }
+        alert.addAction(cancel)
+        // Focus starts on Cancel, so a stray click doesn't remove the channel.
+        alert.preferredAction = cancel
+        present(alert, animated: true)
+    }
+
+    /// Focus goes to the neighboring channel now (its row is still there), then the channel is removed.
+    private func confirmRemoval(of channelId: ChannelId) {
+        let next = neighborChannelId(of: channelId)
+        if let next {
+            focusTarget = .channel(next)
+        }
+        restoreFocus()
+        guard model.removeFromBundle(channelId) else { return }
+        if let next {
+            pendingRemovalFocus = (removed: channelId, next: next)
+        }
+    }
+
+    /// The channel in the row below `channelId`'s, or above it for the last row.  `nil` when it's the only row.
+    private func neighborChannelId(of channelId: ChannelId) -> ChannelId? {
+        guard let row = rowByChannelId[channelId] else { return nil }
+        if channelIds.indices.contains(row + 1) {
+            return channelIds[row + 1]
+        }
+        return channelIds.indices.contains(row - 1) ? channelIds[row - 1] : nil
+    }
+
+    /// After the reload that dropped a removed channel's row: brings the neighboring channel into view and focuses it.
+    /// - Returns: `true` when it handled focus (so the reload doesn't scroll to the playing channel).
+    private func focusAfterBundleRemoval() -> Bool {
+        guard let pending = pendingRemovalFocus, rowByChannelId[pending.removed] == nil else { return false }
+        pendingRemovalFocus = nil
+        guard let row = rowByChannelId[pending.next] else { return false }
+        let offset = focusScrollTarget(for: IndexPath(item: 0, section: row), from: collectionView.contentOffset)
+        collectionView.setContentOffset(offset, animated: false)
+        collectionView.layoutIfNeeded()
+        requestFocus(.channel(pending.next))
+        return true
+    }
+
     /// The grid cell containing `view` (or `view` itself).
     private func gridCell(containing view: UIView) -> UICollectionViewCell? {
         var current: UIView? = view
@@ -1126,17 +1214,27 @@ extension GuideViewController: UICollectionViewDelegate {
         }
         let channel = swiftDataController.channel(for: channelId)
         let isFavorite = model.isFavorite(channelId)
+        let canRemove = model.canRemoveFromBundle(channel)
+        let channelTitle = channel?.title
+        let bundleName = model.selectedBundleName
         // Focus comes back to the pressed item when the menu closes (cancelled or after an action), instead of
         // didUpdateFocus treating it as focus entering the guide and sending it to the selected channel.
         if let target = focusTarget(for: indexPath) {
             focusTarget = target
         }
+        isContextMenuOpen = true
+        pendingRemovalPrompt = nil
 
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
             var actions: [UIMenuElement] = [
-                Self.action(.watch(channelTitle: channel?.title)) { self?.watch(channelId) },
+                Self.action(.watch(channelTitle: channelTitle)) { self?.watch(channelId) },
                 Self.action(.favorite(isFavorite: isFavorite)) { self?.model.toggleFavorite(channelId) },
             ]
+            if canRemove {
+                actions.append(Self.action(.removeFromBundle(bundleName: bundleName)) {
+                    self?.requestRemovalPrompt(RemovalPrompt(channelId: channelId, channelTitle: channelTitle, bundleName: bundleName))
+                })
+            }
             if let program {
                 actions.append(Self.action(.programDetails) {
                     guard let self else { return }
@@ -1163,11 +1261,21 @@ extension GuideViewController: UICollectionViewDelegate {
         activeContextMenuPreview?.view.isHidden = true
         activeContextMenuPreview = nil
         guard let animator else {
-            restoreFocus()
+            contextMenuDidClose()
             return
         }
         animator.addCompletion { [weak self] in
-            self?.restoreFocus()
+            self?.contextMenuDidClose()
+        }
+    }
+
+    /// The menu is gone: show the Remove from Bundle confirmation if that was picked, else restore focus.
+    private func contextMenuDidClose() {
+        isContextMenuOpen = false
+        if pendingRemovalPrompt != nil {
+            presentRemovalPromptIfNeeded()
+        } else {
+            restoreFocus()
         }
     }
 

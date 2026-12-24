@@ -93,6 +93,18 @@ struct GuideView: View {
         }
         .background(GuideColors.surface.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
+        // The menu's Remove from Bundle asks first.
+        .alert(GuideMenuItem.removeConfirmationTitle(channelTitle: model.pendingRemoval?.channelTitle,
+                                                     bundleName: model.selectedBundleName),
+               isPresented: isRemovalPending,
+               presenting: model.pendingRemoval) { request in
+            Button(GuideMenuItem.removeConfirmationButton, role: .destructive) {
+                model.removeFromBundle(request.channelId)
+            }
+            Button("Cancel", role: .cancel) { }
+        } message: { _ in
+            Text(GuideMenuItem.removeConfirmationMessage)
+        }
         .task {
             swiftDataController.deletePastChannelPrograms(endingBefore: guideStart)
             await model.loadLatestProgramEnd()
@@ -110,6 +122,17 @@ struct GuideView: View {
         }
         // On the whole Guide, so it's logged even when the Guide is empty (NoChannelsFavorites also logs "guide_empty").
         .trackScreen(screenName)
+    }
+    
+    /// Shows the Remove from Bundle confirmation while the model has a request; dismissing it clears the request.
+    private var isRemovalPending: Binding<Bool> {
+        Binding {
+            model.pendingRemoval != nil
+        } set: { isPresented in
+            if not(isPresented) {
+                model.pendingRemoval = nil
+            }
+        }
     }
     
     /// Tells the model how wide the grid is, so it can work out the scale and how much timeline to show.

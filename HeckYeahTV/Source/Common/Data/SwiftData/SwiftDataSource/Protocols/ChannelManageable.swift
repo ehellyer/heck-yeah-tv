@@ -134,6 +134,13 @@ protocol ChannelManageable {
     /// Toggles favorite status. Love it or hate it, there's a button for that.
     func toggleIsFavorite(channelId: ChannelId?, channelBundleId: ChannelBundleId)
     
+    /// Removes one channel from a bundle right away (the guide's Remove from Bundle), and logs
+    /// `channelRemovedFromBundle`.  Deletes its bundle entry, favorite included.  Recents and playback aren't touched.
+    ///
+    /// - Returns: `true` when the channel was in the bundle and is now gone.
+    @discardableResult
+    func removeChannel(channelId: ChannelId?, channelBundleId: ChannelBundleId) -> Bool
+    
     /// Schedules a debounced rebuild of `channelBundleMap`. A rapid burst of calls produces one rebuild, not a stampede.
     func invalidateChannelBundleMap()
     

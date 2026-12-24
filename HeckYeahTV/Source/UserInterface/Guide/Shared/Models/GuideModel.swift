@@ -117,6 +117,42 @@ final class GuideModel {
         favoritesRevision += 1
     }
     
+    /// The selected bundle's name, for the Remove from Bundle item and its confirmation.
+    var selectedBundleName: String? {
+        return swiftDataController.channelBundle(for: appState.selectedChannelBundleId)?.name
+    }
+    
+    /// Remove from Bundle is offered for Internet TV channels only.  Tuner lineups are synced whole into the bundle,
+    /// and stay managed by the tuner's link in Settings.
+    func canRemoveFromBundle(_ channel: Channel?) -> Bool {
+        return channel?.isIPTV ?? false
+    }
+    
+    /// A channel waiting on the Remove from Bundle confirmation.
+    struct RemovalRequest: Equatable {
+        let channelId: ChannelId
+        let channelTitle: String
+    }
+    
+    /// Set by the iOS / macOS menu's Remove from Bundle; GuideView shows the confirmation while it's set.  (tvOS asks
+    /// with its own alert, see GuideViewController.)
+    var pendingRemoval: RemovalRequest?
+    
+    /// Asks for confirmation before `removeFromBundle(_:)` (iOS / macOS).
+    func requestRemoveFromBundle(_ channel: Channel?) {
+        guard let channel, canRemoveFromBundle(channel) else { return }
+        pendingRemoval = RemovalRequest(channelId: channel.id, channelTitle: channel.title)
+    }
+    
+    /// Takes the channel out of the selected bundle (the user already confirmed).  Its row leaves the guide when the
+    /// bundle map rebuilds.  A playing channel keeps playing, and stays in Recents.
+    ///
+    /// - Returns: `true` when the channel was removed.
+    @discardableResult
+    func removeFromBundle(_ channelId: ChannelId?) -> Bool {
+        return swiftDataController.removeChannel(channelId: channelId, channelBundleId: appState.selectedChannelBundleId)
+    }
+    
     /// Starts the hero on what's on now on the playing channel, unless a block has already been tapped.
     func selectPlayingChannel() async {
         guard heroSelection == nil, let channelId = swiftDataController.selectedChannel?.id else { return }
