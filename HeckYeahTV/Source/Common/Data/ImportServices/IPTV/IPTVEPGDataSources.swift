@@ -45,7 +45,7 @@ enum IPTVEPGDataSources {
     static func makeHosts() throws -> HostRepository {
         var hosts = HostRepository(environments: [development, production])
         var guideService = HostGroup(id: hostGroupId, environments: hosts.environments)
-        let localHost = Hellfire.Host(protocol: .http, host: "127.0.0.1", hostPort: 8080, hostPath: "v1")
+        let localHost = Hellfire.Host(protocol: .http, host: "192.168.78.210", hostPort: 8080, hostPath: "v1")
         try guideService.add(localHost, for: development)
         try guideService.add(localHost, for: production)
         try hosts.add(hostGroup: guideService)
