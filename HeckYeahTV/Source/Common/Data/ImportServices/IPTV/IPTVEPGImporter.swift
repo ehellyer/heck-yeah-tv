@@ -27,6 +27,9 @@ actor IPTVEPGImporter {
     /// How far past the guide's time ruler start to request programs.
     static let fetchSpan: TimeInterval = 48 * 3600
     
+    /// How long a successful fetch counts as fresh.  After this, the next launch or return to the foreground fetches everything again.
+    static let refreshInterval: TimeInterval = 3 * 3600
+    
     //MARK: - Private API
     
     /// Guide ids (`Channel.guideId`) of every IPTV channel in the store.  Several streams can share a guide id, and
@@ -79,15 +82,63 @@ actor IPTVEPGImporter {
     
     //MARK: - Internal API
     
+    /// True when no fetch has succeeded within the last `refreshInterval` (or ever).
+    static func needsRefresh(now: Date = .now) async -> Bool {
+        let lastFetch = await MainActor.run { InjectedValues[\.sharedAppState].dateLastIPTVProgramFetch }
+        guard let lastFetch else { return true }
+        return now.timeIntervalSince(lastFetch) >= refreshInterval
+    }
+    
     /// Fetches and stores programs for every IPTV channel, from the guide's time ruler start to `fetchSpan` later.
-    /// - Returns: How it went, under `ImportStage.iptvEPGPrograms`.
+    ///
+    /// Only one load runs at a time, app wide (`AppStateProvider.isReloadingEPG`).  Progress and the result are published
+    /// to `AppStateProvider.epgLoadStatus`.
+    /// - Returns: How it went, under `ImportStage.iptvEPGPrograms`.  Empty if a load is already running.
     func load() async -> FetchSummary {
+        
+        // Guard against concurrent execution (aka race condition), by using a check and set MainActor pattern.
+        let isAlreadyLoading = await MainActor.run {
+            var appState: AppStateProvider = InjectedValues[\.sharedAppState]
+            guard not(appState.isReloadingEPG) else { return true }
+            appState.isReloadingEPG = true
+            appState.epgLoadStatus = "Checking the guide service…"
+            return false
+        }
+        
+        guard not(isAlreadyLoading) else {
+            logWarning("IPTV EPG import already in progress, skipping concurrent execution")
+            return FetchSummary()
+        }
+        
         let from = ProgramRequestWindow.guideStart()
         let to = from.addingTimeInterval(Self.fetchSpan)
         let guideIds = iptvGuideIds()
         
-        return await IPTVEPGController().importPrograms(guideIds: guideIds, from: from, to: to) { programs in
+        let summary = await IPTVEPGController().importPrograms(guideIds: guideIds, from: from, to: to) { programs in
             try await self.save(programs)
+        } progress: { finished, total in
+            await Self.publish(status: "Fetching programs… \(finished.formatted()) of \(total.formatted()) batches")
+        }
+        
+        let results = [summary.successes[.iptvEPGPrograms], summary.failures[.iptvEPGPrograms]].compactMap { $0 }
+        let finalStatus = results.isEmpty ? "No programs found." : results.joined(separator: "\n")
+        logDebug("IPTV EPG load: \(finalStatus)")
+        
+        // The job is all or nothing: it only counts as a success when every batch succeeded.  (The controller reports a failure otherwise.)
+        let didSucceed = summary.failures[.iptvEPGPrograms] == nil && summary.successes[.iptvEPGPrograms] != nil
+        await Self.publish(status: finalStatus, isFinished: true, didSucceed: didSucceed)
+        return summary
+    }
+    
+    /// Updates the shared load status.  When the load is finished, clears `isReloadingEPG`, and records the fetch date if it succeeded.
+    @MainActor private static func publish(status: String, isFinished: Bool = false, didSucceed: Bool = false) {
+        var appState: AppStateProvider = InjectedValues[\.sharedAppState]
+        appState.epgLoadStatus = status
+        if isFinished {
+            if didSucceed {
+                appState.dateLastIPTVProgramFetch = Date()
+            }
+            appState.isReloadingEPG = false
         }
     }
 }

@@ -97,6 +97,18 @@ final class SharedAppState: AppStateProvider {
         }
     }
     
+    var dateLastIPTVProgramFetch: Date? {
+        get {
+            access(keyPath: \.dateLastIPTVProgramFetch)
+            return UserDefaults.dateLastIPTVProgramFetch
+        }
+        set {
+            withMutation(keyPath: \.dateLastIPTVProgramFetch) {
+                UserDefaults.dateLastIPTVProgramFetch = newValue
+            }
+        }
+    }
+    
     var availableSubtitleTracks: [TrackItem] = []
     var selectedSubtitleTrackIndex: Int = -1
     var availableAudioTracks: [TrackItem] = []
@@ -117,6 +129,8 @@ final class SharedAppState: AppStateProvider {
     var preMutedVolume: Int32? = nil
     var isReloadingIPTV: Bool = false
     var isReloadingHomeRun: Bool = false
+    var isReloadingEPG: Bool = false
+    var epgLoadStatus: String? = nil
     var newTunerPromptProviderIds: [ChannelProviderId] = []
     
     var isFirstLaunch: Bool {

@@ -102,6 +102,12 @@ protocol AppStateProvider {
     /// Set this after each successful fetch—your future self (and the API's rate limiter) will thank you.
     var dateLastIPTVChannelFetch: Date? { get set }
     
+    /// When the last successful IPTV program guide (EPG) fetch finished.  `nil` if there hasn't been one.
+    ///
+    /// Set by IPTVEPGImporter only when the whole job succeeds (every batch).  The app fetches again at launch or on return to the
+    /// foreground once this is older than `IPTVEPGImporter.refreshInterval`.
+    var dateLastIPTVProgramFetch: Date? { get set }
+    
     /// The list of subtitle tracks available in the currently playing stream.
     ///
     /// This is populated dynamically when a stream starts playing and represents the available
@@ -156,6 +162,17 @@ protocol AppStateProvider {
     /// When `true`, the app is probing the network for tuner devices and fetching their channel lineups.
     /// This state is managed by HomeRunImporter and observed by UI to show loading indicators.
     var isReloadingHomeRun: Bool { get set }
+    
+    /// Whether IPTV program guide (EPG) data is being fetched from the guide service.
+    ///
+    /// When `true`, a load is running and another one won't start.
+    /// This state is managed by IPTVEPGImporter and observed by UI to show loading indicators.
+    var isReloadingEPG: Bool { get set }
+    
+    /// What the current or last IPTV program guide load is doing, e.g. "Fetched 3 of 50 batches…".  `nil` until a load runs this session.  (Not persisted)
+    ///
+    /// This state is managed by IPTVEPGImporter and shown in Settings.
+    var epgLoadStatus: String? { get set }
     
     /// New tuners waiting in line for the one-time "Add its channels to your bundles?" prompt.  (Not persisted)
     ///

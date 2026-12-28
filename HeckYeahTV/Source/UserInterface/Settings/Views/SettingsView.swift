@@ -316,9 +316,6 @@ struct InternetTVSettingsContent: View {
     @State private var countryCount = 0
     @State private var categoryCount = 0
 
-    @State private var isRefreshingEPG = false
-    @State private var epgStatus: String?
-
     /// There's only ever one Internet TV source.
     private var provider: ChannelProvider? {
         channelProviders.first(where: { $0.providerType == .iptv })
@@ -360,11 +357,11 @@ struct InternetTVSettingsContent: View {
 
                 Section {
                     Button(action: refreshProgramGuide) {
-                        SettingsRowLabel("Refresh Program Guide", systemImage: "list.bullet.rectangle", isBusy: isRefreshingEPG) {
-                            Text(epgStatus ?? "All Internet TV channels, next 48 hours")
+                        SettingsRowLabel("Refresh Program Guide", systemImage: "list.bullet.rectangle", isBusy: appState.isReloadingEPG) {
+                            Text(appState.epgLoadStatus ?? "All Internet TV channels, next 48 hours")
                         }
                     }
-                    .disabled(isRefreshingEPG)
+                    .disabled(appState.isReloadingEPG)
                 } header: {
                     Text("Program Guide")
                 } footer: {
@@ -427,20 +424,14 @@ struct InternetTVSettingsContent: View {
     // MARK: - Program Guide
 
     /// Fetches programs from the guide service for every Internet TV channel, from the guide's time ruler start to 48 hours later.
+    /// Progress and the result show up through `appState.isReloadingEPG` and `appState.epgLoadStatus`, so they survive leaving Settings.
     private func refreshProgramGuide() {
-        guard not(isRefreshingEPG) else { return }
-
-        isRefreshingEPG = true
-        epgStatus = "Fetching programs…"
+        guard not(appState.isReloadingEPG) else { return }
         let container = swiftDataController.container
 
-        Task {
+        Task.detached(name: "HeckYeahTV.IPTVEPGImporter") {
             // The importer saves on its own background context, off the main actor.
-            let summary = await IPTVEPGImporter(modelContainer: container).load()
-            let results = [summary.successes[.iptvEPGPrograms], summary.failures[.iptvEPGPrograms]].compactMap { $0 }
-            epgStatus = results.isEmpty ? "Nothing imported." : results.joined(separator: "\n")
-            logDebug("IPTV EPG refresh: \(epgStatus ?? "")")
-            isRefreshingEPG = false
+            _ = await IPTVEPGImporter(modelContainer: container).load()
         }
     }
 }

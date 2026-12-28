@@ -114,9 +114,13 @@ struct Heck_Yeah_TVApp: App {
                 if phase != .active {
                     bootTask?.cancel()
                 } else if isBootComplete {
-                    // Back in the foreground.  Apps get resumed for days (looking at you, tvOS), so top up the tuner guide if it's running low.
+                    // Back in the foreground.  Apps get resumed for days (looking at you, tvOS), so top up the tuner guide if it's running low,
+                    // and the IPTV guide if it's gone stale.
                     Task {
                         await refreshHomeRunGuideIfNeeded()
+                    }
+                    Task.detached(name: "HYTV-iptv-epg-refresh") {
+                        await refreshIPTVGuideIfNeeded()
                     }
                 }
             }
@@ -155,6 +159,7 @@ struct Heck_Yeah_TVApp: App {
             appState.scanForTuners = nil
             appState.dateLastHomeRunChannelProgramFetch = nil
             appState.dateLastIPTVChannelFetch = nil
+            appState.dateLastIPTVProgramFetch = nil
             UserDefaults.lastLANAuthorizationStatus = .notDetermined
             """
 
@@ -163,6 +168,7 @@ struct Heck_Yeah_TVApp: App {
             appState.scanForTuners = nil
             appState.dateLastHomeRunChannelProgramFetch = nil
             appState.dateLastIPTVChannelFetch = nil
+            appState.dateLastIPTVProgramFetch = nil
             UserDefaults.lastLANAuthorizationStatus = .notDetermined
             
             logDebug(multilineMessage)
@@ -246,6 +252,11 @@ struct Heck_Yeah_TVApp: App {
                 // Update state variable that boot up processes are completed.
                 isBootComplete = true
             }
+            
+            // The channels are in, so fetch the IPTV guide if it's stale.  Doesn't hold up the UI.
+            Task.detached(name: "HYTV-iptv-epg-refresh") {
+                await refreshIPTVGuideIfNeeded()
+            }
         }
     }
     
@@ -286,6 +297,15 @@ struct Heck_Yeah_TVApp: App {
         guard await homeRunImporter.needsGuideRefresh() else { return }
         logDebug("Tuner guide is running low after returning to the foreground.  Refreshing.")
         await importHDHomeRun()
+    }
+
+    /// Fetches the IPTV program guide when no fetch has succeeded within `IPTVEPGImporter.refreshInterval`.  Called after boot and
+    /// when the app returns to the foreground.  If a load is already running, the importer skips this one.
+    private func refreshIPTVGuideIfNeeded() async {
+        guard await IPTVEPGImporter.needsRefresh() else { return }
+        logDebug("IPTV guide is stale.  Refreshing.")
+        let container = InjectedValues[\.swiftDataController].container
+        _ = await IPTVEPGImporter(modelContainer: container).load()
     }
 
     private func runPreImportBootTasks() async {
