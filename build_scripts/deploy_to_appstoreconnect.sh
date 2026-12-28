@@ -515,7 +515,8 @@ check_auth() {
         2>&1)" || rc=$?
     if [[ ${rc} -ne 0 ]]; then
         bad "Could not reach api.appstoreconnect.apple.com (curl exit ${rc}: ${http_code}). Check the network."
-    elif [[ "${http_code}" == "200" ]] && grep -q "\"bundleId\":\"${BUNDLE_ID}\"" "${response_file}"; then
+    # The API pretty-prints its JSON ("bundleId" : "…"), so allow any whitespace around the colon.
+    elif [[ "${http_code}" == "200" ]] && grep -qE "\"bundleId\"[[:space:]]*:[[:space:]]*\"${BUNDLE_ID//./\\.}\"" "${response_file}"; then
         pass "API key accepted by App Store Connect and can see ${BUNDLE_ID}"
     elif [[ "${http_code}" == "200" ]]; then
         bad "API key works but can't see ${BUNDLE_ID}. Is the key from team ${TEAM_ID}, with access to this app?"
