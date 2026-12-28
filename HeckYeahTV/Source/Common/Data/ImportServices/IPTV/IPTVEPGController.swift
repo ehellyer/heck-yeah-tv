@@ -9,10 +9,11 @@
 import Foundation
 import Hellfire
 
-/// Fetches IPTV program guide (EPG) data from the Heck Yeah TV guide service and hands it to the `SwiftDataController` to store.
+/// Fetches IPTV program guide (EPG) data from the Heck Yeah TV guide service and hands each batch to the caller to store.
+/// (See `IPTVEPGImporter`, which saves off the main actor.)
 ///
 /// Guide ids are sent in batches of `batchSize` per request, with up to `maxConcurrentRequests` requests in flight.
-/// Each batch is saved as soon as it arrives, so the guide fills in while later batches are still loading.
+/// Each batch is handed off as soon as it arrives, so the guide fills in while later batches are still loading.
 /// One failed batch doesn't stop the others; failures are counted in the returned `FetchSummary` under `.iptvEPGPrograms`.
 ///
 /// Service: `POST {host}/v1/programs/query` (see `IPTVEPGDataSources`).
@@ -57,15 +58,15 @@ actor IPTVEPGController {
         return try await session.decode(request, as: [EPGProgram].self).value
     }
     
-    /// Fetches one batch and saves it through the injected `SwiftDataController`.  Returns the number of rows stored.
-    private func importBatch(url: URL, guideIds: [String], from: Date, to: Date) async throws -> Int {
+    /// Fetches one batch and hands it to `save`.  Returns the number of rows stored.
+    private func importBatch(url: URL,
+                             guideIds: [String],
+                             from: Date,
+                             to: Date,
+                             save: @Sendable ([EPGProgram]) async throws -> Int) async throws -> Int {
         let programs = try await fetchPrograms(url: url, guideIds: guideIds, from: from, to: to)
         guard not(programs.isEmpty) else { return 0 }
-        
-        // The SwiftDataController owns the store and lives on the main actor.
-        return try await MainActor.run {
-            try InjectedValues[\.swiftDataController].importEPGPrograms(programs)
-        }
+        return try await save(programs)
     }
     
     //MARK: - Internal API
@@ -76,8 +77,12 @@ actor IPTVEPGController {
     ///   - guideIds: Channel guide ids (`Channel.guideId`), e.g. "TopGear.uk".  Duplicates and empty ids are dropped.
     ///   - from: Start of the time window.
     ///   - to: End of the time window.
+    ///   - save: Stores one batch of programs and returns the number of rows stored.  Called once per non-empty batch, possibly concurrently.
     /// - Returns: How it went, under `ImportStage.iptvEPGPrograms`.
-    func importPrograms(guideIds: [String], from: Date, to: Date) async -> FetchSummary {
+    func importPrograms(guideIds: [String],
+                        from: Date,
+                        to: Date,
+                        save: @escaping @Sendable ([EPGProgram]) async throws -> Int) async -> FetchSummary {
         var summary = FetchSummary()
         summary.startedAt = Date()
         defer { logDebug("IPTV EPG import completed. 🏁") }
@@ -119,7 +124,7 @@ actor IPTVEPGController {
                 nextBatchIndex += 1
                 group.addTask {
                     do {
-                        return .success(try await self.importBatch(url: url, guideIds: batch, from: from, to: to))
+                        return .success(try await self.importBatch(url: url, guideIds: batch, from: from, to: to, save: save))
                     } catch {
                         return .failure(error)
                     }
