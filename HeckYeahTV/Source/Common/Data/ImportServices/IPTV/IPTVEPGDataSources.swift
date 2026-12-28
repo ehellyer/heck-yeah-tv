@@ -12,10 +12,10 @@ import Hellfire
 /// Where the Heck Yeah TV guide service lives, per environment, and the endpoints we call on it.
 ///
 /// Hosts are resolved through Hellfire's `HostRepository`, so moving to a new server is a one-line change in `makeHosts()`.
-/// Debug builds use `development`, Release builds use `production`.
+/// There is only a `development` environment for now, used by both Debug and Release builds.
 enum IPTVEPGDataSources {
 
-    /// Define all the environment that can be selected in hidden settings.
+    /// Defines all the environments that can be selected in hidden settings.
     static let development = Hellfire.Environment(id: "dev", description: "Development")
     
     /// The environment for this build.
@@ -34,7 +34,7 @@ enum IPTVEPGDataSources {
     
     /// Every environment's host for the guide service.
     ///
-    /// Dev note: Production points at the dev server until a production server exists.
+    /// Dev note: add a production environment here once a production server exists.
     static func makeHosts() throws -> HostRepository {
         var hosts = try HostRepository(environments: [development])
         var guideService = try HostGroup(id: HostGroupId.guideService, environments: hosts.environments)
