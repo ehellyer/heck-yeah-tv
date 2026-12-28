@@ -127,6 +127,7 @@ struct AppKeys {
         static let selectedChannelBundleIdKey = "SharedAppState.selectedChannelBundleIdKey"
         static let dateLastHomeRunChannelProgramFetchKey = "SharedAppState.dateLastHomeRunChannelProgramFetchKey"
         static let dateLastIPTVChannelFetchKey = "SharedAppState.dateLastIPTVChannelFetchKey"
+        static let dateLastIPTVProgramFetchKey = "SharedAppState.dateLastIPTVProgramFetchKey"
         static let lanAuthorizationStatusKey = "SharedAppState.lanAuthorizationStatusKey"
         static let playerVolumeKey = "SharedAppState.playerVolumeKey"
         static let isFirstLaunchKey = "SharedAppState.isFirstLaunchKey"

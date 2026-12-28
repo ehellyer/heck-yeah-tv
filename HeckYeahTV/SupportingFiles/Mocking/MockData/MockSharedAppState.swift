@@ -21,6 +21,7 @@ final class MockSharedAppState: AppStateProvider {
         self.selectedChannelBundleId = "mock#1.guide"
         self.dateLastHomeRunChannelProgramFetch = nil
         self.dateLastIPTVChannelFetch = nil
+        self.dateLastIPTVProgramFetch = nil
         self.availableSubtitleTracks = []
         self.selectedSubtitleTrackIndex = -1
         self.availableAudioTracks = []
@@ -29,6 +30,8 @@ final class MockSharedAppState: AppStateProvider {
         self.preMutedVolume = nil
         self.isReloadingIPTV = false
         self.isReloadingHomeRun = false
+        self.isReloadingEPG = false
+        self.epgLoadStatus = nil
         self.newTunerPromptProviderIds = []
     }
 
@@ -41,6 +44,7 @@ final class MockSharedAppState: AppStateProvider {
     var selectedChannelBundleId: ChannelBundleId
     var dateLastHomeRunChannelProgramFetch: Date?
     var dateLastIPTVChannelFetch: Date?
+    var dateLastIPTVProgramFetch: Date?
     var availableSubtitleTracks: [TrackItem]
     var selectedSubtitleTrackIndex: Int
     var availableAudioTracks: [TrackItem]
@@ -49,6 +53,8 @@ final class MockSharedAppState: AppStateProvider {
     var preMutedVolume: Int32?
     var isReloadingIPTV: Bool
     var isReloadingHomeRun: Bool
+    var isReloadingEPG: Bool
+    var epgLoadStatus: String?
     var newTunerPromptProviderIds: [ChannelProviderId]
     var isFirstLaunch: Bool { return true }
 }

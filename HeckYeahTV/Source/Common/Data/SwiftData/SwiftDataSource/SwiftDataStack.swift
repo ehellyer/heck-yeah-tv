@@ -205,6 +205,7 @@ extension SwiftDataStack {
         // SwiftData we need to react to.
         UserDefaults.dateLastIPTVChannelFetch = nil
         UserDefaults.dateLastHomeRunChannelProgramFetch = nil
+        UserDefaults.dateLastIPTVProgramFetch = nil
     }
     
     private static func walPath(at url: URL) -> URL {

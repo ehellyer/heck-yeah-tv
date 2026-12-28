@@ -316,11 +316,6 @@ struct InternetTVSettingsContent: View {
     @State private var countryCount = 0
     @State private var categoryCount = 0
 
-#if DEBUG
-    @State private var isRefreshingEPG = false
-    @State private var epgStatus: String?
-#endif
-
     /// There's only ever one Internet TV source.
     private var provider: ChannelProvider? {
         channelProviders.first(where: { $0.providerType == .iptv })
@@ -360,23 +355,18 @@ struct InternetTVSettingsContent: View {
                     }
                 }
 
-#if DEBUG
-                // Temporary test hook for the IPTV EPG service.  Not the final design.  Debug builds only.
                 Section {
-                    Button {
-                        refreshProgramGuide(providerId: provider.id)
-                    } label: {
-                        SettingsRowLabel("Refresh Program Guide", systemImage: "list.bullet.rectangle", isBusy: isRefreshingEPG) {
-                            Text(epgStatus ?? "Internet TV channels in the guide's bundle, next 24 hours")
+                    Button(action: refreshProgramGuide) {
+                        SettingsRowLabel("Refresh Program Guide", systemImage: "list.bullet.rectangle", isBusy: appState.isReloadingEPG) {
+                            Text(appState.epgLoadStatus ?? "All Internet TV channels, next 48 hours")
                         }
                     }
-                    .disabled(isRefreshingEPG)
+                    .disabled(appState.isReloadingEPG)
                 } header: {
-                    Text("Program Guide (Testing)")
+                    Text("Program Guide")
                 } footer: {
-                    Text("Debug builds only. Fetches programs from the guide service for the Internet TV channels in the bundle the guide is showing.")
+                    Text("Fetches programs from the guide service for every Internet TV channel.")
                 }
-#endif
 
                 Section("Details") {
                     LabeledContent("Channels", value: channelCount.formatted())
@@ -431,48 +421,19 @@ struct InternetTVSettingsContent: View {
         }
     }
 
-#if DEBUG
-    // MARK: - Program Guide (Testing)
+    // MARK: - Program Guide
 
-    /// Fetches programs from the guide service for the Internet TV channels in the guide's bundle, from the guide's left edge to 24 hours later.
-    private func refreshProgramGuide(providerId: ChannelProviderId) {
-        guard not(isRefreshingEPG) else { return }
+    /// Fetches programs from the guide service for every Internet TV channel, from the guide's time ruler start to 48 hours later.
+    /// Progress and the result show up through `appState.isReloadingEPG` and `appState.epgLoadStatus`, so they survive leaving Settings.
+    private func refreshProgramGuide() {
+        guard not(appState.isReloadingEPG) else { return }
+        let container = swiftDataController.container
 
-        let guideIds = bundleGuideIds(providerId: providerId)
-        guard not(guideIds.isEmpty) else {
-            epgStatus = "No Internet TV channels with guide ids in the guide's bundle."
-            return
-        }
-
-        isRefreshingEPG = true
-        epgStatus = "Fetching programs for \(guideIds.count) channels…"
-        let from = ProgramRequestWindow.guideStart()
-        let to = from.addingTimeInterval(24 * 3600)
-
-        Task {
-            let summary = await IPTVEPGController().importPrograms(guideIds: guideIds, from: from, to: to)
-            let results = [summary.successes[.iptvEPGPrograms], summary.failures[.iptvEPGPrograms]].compactMap { $0 }
-            epgStatus = results.isEmpty ? "Nothing imported." : results.joined(separator: "\n")
-            logDebug("IPTV EPG test refresh: \(epgStatus ?? "")")
-            isRefreshingEPG = false
+        Task.detached(name: "HeckYeahTV.IPTVEPGImporter") {
+            // The importer saves on its own background context, off the main actor.
+            _ = await IPTVEPGImporter(modelContainer: container).load()
         }
     }
-
-    /// Guide ids of the Internet TV channels visible in the guide's bundle.
-    private func bundleGuideIds(providerId: ChannelProviderId) -> [String] {
-        let channelIds = swiftDataController.channelBundleMap.channelIds
-        var descriptor = FetchDescriptor<Channel>(predicate: #Predicate { channel in
-            channel.providerId == providerId && channelIds.contains(channel.id)
-        })
-        descriptor.propertiesToFetch = [\.guideId]
-        do {
-            return try swiftDataController.viewContext.fetch(descriptor).compactMap(\.guideId)
-        } catch {
-            logError("Unable to fetch guide ids for the guide's bundle.  Error: \(error)")
-            return []
-        }
-    }
-#endif
 }
 
 // MARK: - Tuners

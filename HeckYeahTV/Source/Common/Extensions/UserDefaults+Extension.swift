@@ -137,6 +137,16 @@ extension UserDefaults {
         }
     }
     
+    /// The time the last successful fetch of IPTV program guide (EPG) data finished.
+    static var dateLastIPTVProgramFetch: Date? {
+        get {
+            standard.object(forKey: AppKeys.SharedAppState.dateLastIPTVProgramFetchKey) as? Date
+        }
+        set {
+            standard.set(newValue, forKey: AppKeys.SharedAppState.dateLastIPTVProgramFetchKey)
+        }
+    }
+    
     /// Returns the last retrieved LAN authorization status.
     static var lastLANAuthorizationStatus: LocalNetworkAuthorizationStatus {
         get {
