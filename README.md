@@ -126,7 +126,7 @@ Project status: Under active development. Core features implemented, additional 
 - Behavior settings (channel selection, watchdog timing)
 - Mini guide overlay
 - Enhanced diagnostics and logging
-- Channel/Program Category filtering on full guide
+- ~~Channel/Program Category filtering on full guide~~ ✅
 - ~~Default IPTV channel bundle for fresh installs~~ ✅
 
 ---
@@ -365,6 +365,7 @@ HeckYeahTV/
 - Add All / Remove in Choose Channels, with an In Bundle view for removing channels directly
 - Recents redesign: a Liquid Glass card grid in the guide's style, with the current program and Remove from Recents
 - All colors in the asset catalog, with Increase Contrast variants
+- Guide category filter: channels or programs in the chosen category that are on now, from the app menu on every platform
 
 ### Planned 📋
 - Show selected bundle name on guide
