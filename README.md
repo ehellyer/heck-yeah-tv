@@ -83,7 +83,7 @@ Project status: Under active development. Core features implemented, additional 
 **Data & Persistence**
 - SwiftData for local persistence
 - Channel catalog with program guide integration
-- Program guide data from HDHomeRun tuners (every channel gets a guide once the planned EPG service is live)
+- Program guide data from HDHomeRun tuners
 - Channels join their provider by `Channel.providerId` (a plain key, not a relationship), so 10,000-channel imports stay quick
 - Channels and programs carry categories from one fixed, localizable list (`ProgramCategory`, 25 cases). iptv-org channel categories and HDHomeRun program filters are mapped in the app, and the guide service sends IPTV program categories already mapped
 - `ChannelProgramRepository` serves the guide `ProgramSlot` snapshots from a background context; the main thread just paints
@@ -121,9 +121,9 @@ Project status: Under active development. Core features implemented, additional 
 - ~~Mini player mode~~ ✅
 - Network change detection
 - Bundle copying
-- A service-fed EPG for every channel, not just tuners
+- ~~A service-fed EPG for every channel, not just tuners~~ ✅
 - DVR functionality with AI commercial removal
-- Behavior settings (channel selection, watchdog timing)
+- ~~Behavior settings (channel selection, watchdog timing)~~ ✅
 - Mini guide overlay
 - Enhanced diagnostics and logging
 - ~~Channel/Program Category filtering on full guide~~ ✅
@@ -159,7 +159,8 @@ Present main UI
 **Import Pipeline**
 - Fetches and imports IPTV channels from iptv-org sources
 - Discovers HDHomeRun devices and imports their channel lineups
-- Imports HDHomeRun guide data (the planned EPG service will take over)
+- Imports HDHomeRun guide data from the HDHomeRun cloud API
+- Imports IPTV guide data from the Heck Yeah TV guide service, in concurrent batches
 - Concurrent import with progress tracking
 - Incremental updates to avoid full catalog reloads
 
@@ -222,7 +223,7 @@ Note: libVLC provides excellent compatibility with diverse HLS/TS streams common
   - tvOS 26+
   - macOS 26+
 - **Dependencies** (all via Swift Package Manager):
-  - [Hellfire](https://github.com/ehellyer/Hellfire) 5.x — networking (`NetworkRequest`) and `JSONSerializable` coding
+  - [Hellfire](https://github.com/ehellyer/Hellfire) 6.x — networking (`NetworkRequest`, `HostRepository` hosts per environment) and `JSONSerializable` coding
   - [SwiftVLC](https://github.com/harflabs/SwiftVLC) 1.x — libVLC 4 playback engine
   - [Firebase iOS SDK](https://github.com/firebase/firebase-ios-sdk) 12.x — Analytics and Crashlytics
 
@@ -272,7 +273,10 @@ Firebase is required at launch:
 
 **EPG Data**
 - JSON guide from the HDHomeRun cloud API, for tuner channels (topped up when less than 6 hours remain)
-- IPTV channels have no guide yet; the planned EPG service (its own backend project) will feed the guide for every channel
+- IPTV guide from the Heck Yeah TV guide service (its own backend project), matched to channels by guide id
+  - Loads automatically after a health check, covers the next 48 hours, and refreshes every 3 hours
+  - A load only counts as done if every batch succeeds; if the service goes away mid-load, the rest is cancelled
+  - The service currently runs on a local development server only, so IPTV guide data isn't available to external testers or users until it has a public host
 - Program information with title, synopsis, times, episode, original air date and categories
 - Automatic cleanup of past programs
 
@@ -366,17 +370,19 @@ HeckYeahTV/
 - Recents redesign: a Liquid Glass card grid in the guide's style, with the current program and Remove from Recents
 - All colors in the asset catalog, with Increase Contrast variants
 - Guide category filter: channels or programs in the chosen category that are on now, from the app menu on every platform
+- Service-fed EPG for every channel, not just tuners
+- Behavior settings
 
 ### Planned 📋
 - Show selected bundle name on guide
 - AirPlay integration
-- Mini player mode
+- ~~Mini player mode (Picture in Picture)~~ ✅
 - Link to Settings for LAN discovery permissions
 - Network change detection and cache invalidation
 - Bundle copy functionality
 - ~~Default channel bundle for new installs~~ ✅
 - DVR with AI commercial removal
-- Behavior settings (dismissal, watchdog timing, player config)
+- ~~Behavior settings (dismissal, watchdog timing, player config)~~ ✅
 - Mini guide overlay with swipe/arrow navigation
 - Enhanced settings with diagnostics and logging
 - ~~Default IPTV channel set for fresh installs~~ ✅
