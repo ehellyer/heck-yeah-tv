@@ -8,22 +8,26 @@
 
 import SwiftUI
 
-/// The app menu's section picker (plus the Favorites Only toggle on the Guide).  Used in MenuPickerView's toolbar,
-/// and in the guide's hero band in iPhone landscape, where the navigation bar is hidden to save height.
+/// The app menu's section picker, plus the guide filters on the Guide: the Favorites Only toggle and the Category
+/// submenu (mutually exclusive, see `ChannelFilterable`).  Used in MenuPickerView's toolbar, and in the guide's hero
+/// band in iPhone landscape, where the navigation bar is hidden to save height.
 ///
 /// `AppSectionMenu()` shows the toolbar's "Menu" label; pass a label to draw it differently (the hero's round button).
+/// The label is told whether a guide filter applies, and draws itself in the accent color then.
 struct AppSectionMenu<MenuLabel: View>: View {
-    
-    private let label: MenuLabel
-    
+
+    private let label: (_ isGuideFiltered: Bool) -> MenuLabel
+
     @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
     @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
-    
-    init(@ViewBuilder label: () -> MenuLabel) {
-        self.label = label()
+
+    init(@ViewBuilder label: @escaping (_ isGuideFiltered: Bool) -> MenuLabel) {
+        self.label = label
     }
-    
+
     var body: some View {
+        let isGuideFiltered = swiftDataController.isGuideFiltered
+
         Menu {
             Picker("", selection: $appState.selectedTab) {
                 ForEach(AppSection.allCases) { tabSection in
@@ -32,8 +36,8 @@ struct AppSectionMenu<MenuLabel: View>: View {
             }
             .pickerStyle(.inline)
             .labelsHidden()
-            
-            // Add Show Favorites for Guide selection.
+
+            // The guide filters, for the Guide only.
             if appState.selectedTab == .guide {
                 Toggle(isOn:
                         Binding(
@@ -46,23 +50,39 @@ struct AppSectionMenu<MenuLabel: View>: View {
                         .tint(Color.favoriteStar)
                         .labelStyle(.titleAndIcon)
                 }
+
+                // A submenu.  iOS shows the current choice under its title.
+                Picker(selection: Binding(
+                    get: { swiftDataController.guideCategory },
+                    set: { swiftDataController.guideCategory = $0 })
+                ) {
+                    Text("All Categories").tag(ProgramCategory?.none)
+                    ForEach(ProgramCategory.sortedByName) { category in
+                        Text(category.localizedName).tag(ProgramCategory?.some(category))
+                    }
+                } label: {
+                    Label("Category", systemImage: "line.3.horizontal.decrease")
+                }
+                .pickerStyle(.menu)
             }
         } label: {
-            label
+            label(isGuideFiltered)
                 // Toolbars show a Label icon-only by default; the toolbar's "Menu" label shows both.
                 .labelStyle(.titleAndIcon)
         }
         .buttonStyle(.automatic)
-        .tint(.lightContent)
+        // macOS draws the toolbar's "Menu" label in the tint.
+        .tint(isGuideFiltered ? GuideColors.accent : Color.lightContent)
         .accessibilityLabel("Menu")
+        .accessibilityValue(isGuideFiltered ? "Guide filter on" : "")
     }
 }
 
 extension AppSectionMenu where MenuLabel == Label<Text, Image> {
-    
-    /// The toolbar's "Menu" label (title and icon; see `.labelStyle` in `body`).
+
+    /// The toolbar's "Menu" label (title and icon; see `.labelStyle` in `body`).  The menu's tint colors it.
     init() {
-        self.init {
+        self.init { _ in
             Label("Menu", systemImage: "slider.horizontal.3")
         }
     }

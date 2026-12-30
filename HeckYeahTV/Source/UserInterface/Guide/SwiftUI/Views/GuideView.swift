@@ -61,18 +61,24 @@ struct GuideView: View {
     var body: some View {
         let metrics = metrics
         
+        let hasChannels = swiftDataController.channelBundleMap.mapCount > 0
+        
         VStack(spacing: 0) {
-            GuideHeroView(metrics: metrics, model: model)
+            // Nothing in the guide, nothing to show in the hero.  (In iPhone landscape MenuPickerView brings the
+            // navigation bar back, so the menu and close buttons stay reachable.)
+            if hasChannels {
+                GuideHeroView(metrics: metrics, model: model)
+            }
             
             Group {
-                if swiftDataController.channelBundleMap.mapCount > 0 {
+                if hasChannels {
                     GuideGridView(metrics: metrics, model: model)
+                } else if let category = swiftDataController.guideCategory {
+                    NoChannelsForCategory(category: category)
+                } else if swiftDataController.showFavoritesOnly {
+                    NoChannelsFavorites()
                 } else {
-                    if swiftDataController.showFavoritesOnly {
-                        NoChannelsFavorites()
-                    } else {
-                        NoChannelsInChannelBundle()
-                    }
+                    NoChannelsInChannelBundle()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

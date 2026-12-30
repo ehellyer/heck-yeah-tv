@@ -76,7 +76,7 @@ final class ChannelPickerModel {
     /// Loads the country and category lists, then the channels.
     func load() {
         countries = swiftDataController.countries()
-        categories = ProgramCategory.allCases.sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
+        categories = ProgramCategory.sortedByName
         // The device's country isn't listed when it has no channels, so start on the US instead.
         if not(countries.contains(where: { $0.code == filter.selectedCountry })) {
             filter.selectedCountry = "US"

@@ -42,10 +42,12 @@ struct GuideHeroView: View {
             // iPhone landscape hides the navigation bar, so the band carries its controls in the same places: the
             // section menu on the leading edge (top left, as on every other screen), close on the trailing edge.
             if metrics.layout == .compactLandscape {
-                AppSectionMenu {
+                AppSectionMenu { isGuideFiltered in
                     // Top-left in its tap area, so the circle's left edge lines up with the channel column's and its
                     // top with the artwork's.
-                    GuideCircleIcon(systemName: "slider.horizontal.3", alignment: .topLeading)
+                    GuideCircleIcon(systemName: "slider.horizontal.3",
+                                    color: isGuideFiltered ? GuideColors.accent : GuideColors.text,
+                                    alignment: .topLeading)
                 }
             }
             details(channel: channel, program: program)

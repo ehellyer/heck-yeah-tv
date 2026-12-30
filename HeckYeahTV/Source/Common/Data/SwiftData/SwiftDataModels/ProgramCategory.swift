@@ -81,6 +81,11 @@ extension SchemaV1 {
         var displayName: String {
             String(localized: localizedName)
         }
+
+        /// Every category, A–Z by `displayName` in the user's language.  The order every category list uses.
+        static var sortedByName: [ProgramCategory] {
+            allCases.sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
+        }
         
         /// `categories` without repeats, in their original order (the first one wins).  Category lists are always stored this way.
         static func unique(_ categories: [ProgramCategory]) -> [ProgramCategory] {

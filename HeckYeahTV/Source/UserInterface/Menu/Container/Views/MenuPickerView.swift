@@ -15,6 +15,7 @@ struct MenuPickerView: View {
     @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
 #if os(iOS)
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
 #endif
 
     var body: some View {
@@ -52,8 +53,9 @@ struct MenuPickerView: View {
 #if os(iOS)
                 // iPhone and iPad: the round icon buttons the guide's hero uses, without the toolbar's own glass behind them.
                 ToolbarItem(placement: .cancellationAction) {
-                    AppSectionMenu {
-                        GuideCircleIcon(systemName: "slider.horizontal.3")
+                    AppSectionMenu { isGuideFiltered in
+                        GuideCircleIcon(systemName: "slider.horizontal.3",
+                                        color: isGuideFiltered ? GuideColors.accent : GuideColors.text)
                     }
                 }
                 .sharedBackgroundVisibility(.hidden)
@@ -89,8 +91,10 @@ struct MenuPickerView: View {
     }
     
 #if os(iOS)
+    /// The guide's hero carries the menu and close buttons in iPhone landscape, but an empty guide has no hero, so the
+    /// navigation bar stays then.
     private var hidesNavigationBar: Bool {
-        return isGuide && verticalSizeClass == .compact
+        return isGuide && verticalSizeClass == .compact && swiftDataController.channelBundleMap.mapCount > 0
     }
 #endif
 }

@@ -37,6 +37,7 @@ Project status: Under active development. Core features implemented, additional 
 - Category-based filtering in Choose Channels (news, sports, movies, etc.), using the app's fixed `ProgramCategory` list
 - Search term filtering for channel names
 - Favorites Only toggle (in the app menu)
+- Guide category filter (in the app menu): only channels with something in that category on now. Not saved between launches, and it turns Favorites Only off (the two are mutually exclusive). Switching bundles turns both filters off
 - Recents: the last 10 channels, most recent first, for quick switching between channels far apart in the guide
 - Channel bundle switching with active bundle indicator
 

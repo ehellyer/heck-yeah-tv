@@ -52,7 +52,10 @@ enum AnalyticsEvent: Sendable {
     
     /// Choose Channels was narrowed to a category.  Sports?  News?  Twelve cooking channels?  No judgment.
     case categoryFilterApplied(categoryId: String, categoryName: String)
-    
+
+    /// The guide was narrowed to what's on now in one category, or back to all ("all").  Logged by the `guideCategory` setter.
+    case guideCategoryFilterApplied(categoryId: String)
+
     // MARK: - Navigation Events
     
     /// Somebody looked at a screen.  Usually sent by `.trackScreen(_:)`; the name comes from `ScreenName`.
@@ -142,6 +145,7 @@ enum AnalyticsEvent: Sendable {
             case .favoritesFilterToggled: return "favorites_filter_toggled"
             case .countryFilterApplied: return "country_filter_applied"
             case .categoryFilterApplied: return "category_filter_applied"
+            case .guideCategoryFilterApplied: return "guide_category_filter_applied"
                 
             // Navigation Events
             case .screenViewed: return "screen_viewed"
@@ -241,7 +245,10 @@ enum AnalyticsEvent: Sendable {
                     "category_id": id,
                     "category_name": name
                 ]
-                
+
+            case .guideCategoryFilterApplied(let id):
+                return ["category_id": id]
+
             // Navigation Events
             case .screenViewed(let screenName):
                 return ["screen_name": screenName]
@@ -339,6 +346,8 @@ enum ScreenName: String, Sendable {
     case guide = "guide"
     /// The "You have no favorite channels" screen: Favorites Only is on and nothing's been starred.  Awkward.
     case guideEmpty = "guide_empty"
+    /// "Nothing in News is on right now": a guide category filter matched no channels.
+    case guideCategoryEmpty = "guide_category_empty"
     /// Recently Viewed, where channels you flipped past come to be remembered.
     case recents = "recents"
     /// The Player section (`PlayerOverlay`), on every platform.  Tracks, captions, and on iOS / macOS play, pause and volume.

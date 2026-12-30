@@ -22,6 +22,7 @@ import UIKit
 /// - Select on a sidebar item switches to that section, hides the sidebar, and focuses the content.  Now Playing closes the menu.
 /// - Right in the sidebar hides it and returns focus to the content, without switching sections.
 /// - Back in the sidebar exits to the Home Screen.  There's deliberately no exit handler on the sidebar, so tvOS does its default.
+///   The one exception is the Guide's category page inside the sidebar, where Back returns to the menu page.
 struct MenuTabView: View {
 
     @State private var appState: AppStateProvider = InjectedValues[\.sharedAppState]
@@ -250,16 +251,27 @@ private enum SidebarItem: Hashable, Identifiable {
     }
 }
 
-/// What can have focus in the sidebar: a menu item, or one of the contextual options below the divider.
+/// What can have focus in the sidebar: a menu item, one of the contextual options below the divider, or a choice on
+/// the category page (`nil` is All Categories).
 private enum SidebarFocus: Hashable {
     case item(SidebarItem)
     case favoritesOnly
+    case category
+    case categoryChoice(ProgramCategory?)
+}
+
+/// The sidebar's pages: the menu, or the Guide's category list.
+private enum SidebarPage {
+    case main
+    case category
 }
 
 /// The sidebar that floats over the menu content.
 ///
 /// Two parts, split by a glass bar: the menu items on top, and below it contextual options for the *selected*
 /// section (not the focused one).  Contextual options act in place; they don't close the sidebar or the menu.
+/// The exception is Category, which opens the category page.  Picking a category there applies it and returns to
+/// the guide; Back returns to the menu page.
 private struct MenuSidebar: View {
 
     @FocusState.Binding var focusedItem: SidebarFocus?
@@ -271,6 +283,9 @@ private struct MenuSidebar: View {
 
     @State private var swiftDataController: BaseSwiftDataController = InjectedValues[\.swiftDataController]
 
+    /// Always starts on the menu page: the sidebar is removed when it closes.
+    @State private var page: SidebarPage = .main
+
     /// Now Playing first, then the sections.
     private let items: [SidebarItem] = [.nowPlaying,
                                         .section(.playerControls),
@@ -279,28 +294,13 @@ private struct MenuSidebar: View {
                                         .section(.settings)]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Heck Yeah TV")
-                .font(.title3)
-                .bold()
-                .foregroundStyle(.lightContent)
-                .padding(.horizontal, 24)
-                .padding(.bottom, 24)
-
-            ForEach(items) { item in
-                Button {
-                    onSelect(item)
-                } label: {
-                    Label(item.title, systemImage: item.systemImage)
-                }
-                .buttonStyle(SidebarItemButtonStyle(isFocused: focusedItem == .item(item),
-                                                    isSelected: item == .section(selectedSection)))
-                .focused($focusedItem, equals: .item(item))
+        Group {
+            switch page {
+                case .main:
+                    mainPage
+                case .category:
+                    categoryPage
             }
-
-            contextualOptions
-
-            Spacer()
         }
         .padding(30)
         .frame(width: 520) // Wide enough for "★ Favorites Only   Off" on one line.
@@ -322,6 +322,92 @@ private struct MenuSidebar: View {
         }
     }
 
+    // MARK: Pages
+
+    /// The title, the menu items, and the selected section's options.
+    private var mainPage: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SidebarTitle(title: "Heck Yeah TV")
+
+            ForEach(items) { item in
+                Button {
+                    onSelect(item)
+                } label: {
+                    Label(item.title, systemImage: item.systemImage)
+                }
+                .buttonStyle(SidebarItemButtonStyle(isFocused: focusedItem == .item(item),
+                                                    isSelected: item == .section(selectedSection)))
+                .focused($focusedItem, equals: .item(item))
+            }
+
+            contextualOptions
+
+            Spacer()
+        }
+    }
+
+    /// "‹ Category", then All Categories and the categories A–Z.  The current one is highlighted and checked.
+    /// Back returns to the menu page (the main page has no Back handler, so Back there still exits to the Home Screen).
+    private var categoryPage: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SidebarTitle(title: "Category", showsBackChevron: true)
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    categoryChoice(nil)
+                    ForEach(ProgramCategory.sortedByName) { category in
+                        categoryChoice(category)
+                    }
+                }
+                // Room inside the scroll view's clip for the focused row's scale effect.
+                .padding(12)
+            }
+            // The scroll view clips its rows (so they don't show past the sidebar while scrolling).  It reaches into
+            // the sidebar's padding by the room added above, so the rows stay as wide as on the menu page.
+            .padding(.horizontal, -12)
+        }
+        .onExitCommand(perform: showMainPage)
+    }
+
+    /// One row on the category page.  Picking it applies it and returns to the guide.  Picking the current category
+    /// again clears the filter (All Categories).
+    private func categoryChoice(_ category: ProgramCategory?) -> some View {
+        let isCurrent = swiftDataController.guideCategory == category
+        let isFocused = focusedItem == .categoryChoice(category)
+        return Button {
+            swiftDataController.guideCategory = isCurrent ? nil : category
+            onDismiss()
+        } label: {
+            HStack {
+                Text(category?.localizedName ?? "All Categories")
+                    .lineLimit(1)
+                Spacer(minLength: 12)
+                if isCurrent {
+                    Image(systemName: "checkmark")
+                }
+            }
+        }
+        .buttonStyle(SidebarItemButtonStyle(isFocused: isFocused, isSelected: isCurrent))
+        .focused($focusedItem, equals: .categoryChoice(category))
+        .accessibilityAddTraits(isCurrent ? .isSelected : [])
+    }
+
+    /// Opens the category page with focus on the current category.  Waits a runloop so its rows exist first.
+    private func showCategoryPage() {
+        page = .category
+        DispatchQueue.main.async {
+            focusedItem = .categoryChoice(swiftDataController.guideCategory)
+        }
+    }
+
+    /// Back on the category page: the menu page, with focus back on Category.
+    private func showMainPage() {
+        page = .main
+        DispatchQueue.main.async {
+            focusedItem = .category
+        }
+    }
+
     /// The divider and options for the selected section.  Sections without options show neither.
     @ViewBuilder
     private var contextualOptions: some View {
@@ -339,9 +425,64 @@ private struct MenuSidebar: View {
                 .buttonStyle(SidebarItemButtonStyle(isFocused: focusedItem == .favoritesOnly, isSelected: false))
                 .focused($focusedItem, equals: .favoritesOnly)
 
+                Button(action: showCategoryPage) {
+                    CategoryLabel(category: swiftDataController.guideCategory)
+                }
+                .buttonStyle(SidebarItemButtonStyle(isFocused: focusedItem == .category, isSelected: false))
+                .focused($focusedItem, equals: .category)
+
             case .playerControls, .recents, .settings:
                 EmptyView()
         }
+    }
+}
+
+/// The sidebar's heading: the app name on the menu page, "‹ Category" on the category page.  Not focusable.
+private struct SidebarTitle: View {
+
+    let title: String
+    var showsBackChevron = false
+
+    var body: some View {
+        HStack(spacing: 14) {
+            if showsBackChevron {
+                Image(systemName: "chevron.left")
+                    .font(.callout.weight(.bold))
+            }
+            Text(title)
+                .bold()
+        }
+        .font(.title3)
+        .foregroundStyle(.lightContent)
+        .padding(.horizontal, 24)
+        .padding(.bottom, 24)
+    }
+}
+
+/// "⧩ Category" with the current choice and a chevron on the trailing edge.
+private struct CategoryLabel: View {
+
+    /// `nil` is All Categories.
+    let category: ProgramCategory?
+
+    var body: some View {
+        HStack {
+            Label {
+                Text("Category")
+                    .lineLimit(1)
+            } icon: {
+                Image(systemName: "line.3.horizontal.decrease")
+            }
+            Spacer(minLength: 12)
+            // "All" fits beside the title; the full name is on the category page.
+            Text(category?.localizedName ?? "All")
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Image(systemName: "chevron.right")
+                .font(.callout.weight(.bold))
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(Text(category?.localizedName ?? "All Categories"))
     }
 }
 

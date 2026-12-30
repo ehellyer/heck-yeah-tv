@@ -94,7 +94,7 @@ struct CategoryPickerView: View {
 
     InjectedValues[\.analytics] = MockAnalyticsService()
     
-    let categories = ProgramCategory.allCases.sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
+    let categories = ProgramCategory.sortedByName
     
     return TVPreviewView() {
         NavigationStack {
