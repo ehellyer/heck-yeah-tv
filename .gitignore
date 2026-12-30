@@ -34,6 +34,23 @@ git_ignore/
 ## Generated secrets (written by a build script, never committed)
 HeckYeahTV/Source/Common/Utilities/GuideSecrets.swift
 
+## Signing and deploy credentials (kept outside the repo; this is a safety net)
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+*.provisionprofile
+*.env
+.env*
+ExportOptions.plist
+*.xcarchive
+
+## macOS Finder metadata
+.DS_Store
+
+## Claude Code local settings
+.claude/settings.local.json
+
 # CocoaPods
 #
 # We recommend against adding the Pods directory to your .gitignore. However
