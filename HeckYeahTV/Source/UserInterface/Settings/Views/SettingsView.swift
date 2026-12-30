@@ -314,7 +314,6 @@ struct InternetTVSettingsContent: View {
 
     @State private var channelCount = 0
     @State private var countryCount = 0
-    @State private var categoryCount = 0
 
     /// There's only ever one Internet TV source.
     private var provider: ChannelProvider? {
@@ -371,7 +370,6 @@ struct InternetTVSettingsContent: View {
                 Section("Details") {
                     LabeledContent("Channels", value: channelCount.formatted())
                     LabeledContent("Countries", value: countryCount.formatted())
-                    LabeledContent("Categories", value: categoryCount.formatted())
                     LabeledContent("Data Source", value: "iptv-org")
                 }
             } else {
@@ -392,7 +390,6 @@ struct InternetTVSettingsContent: View {
     private func loadCounts() {
         channelCount = swiftDataController.totalIPChannelCatalogCount()
         countryCount = swiftDataController.countries().count
-        categoryCount = swiftDataController.programCategories().count
     }
 
     private func refreshCatalog() {

@@ -77,7 +77,6 @@ ChannelBundle    ||--o{  BundleEntry            One bundle has zero or many entr
 Channel          |o--o{  BundleEntry            One channel has zero or many entries. Each entry points to zero or one channel
                                                 (zero when the channel was removed from the catalog).
 Channel          ||--o{  RecentlyViewedChannel  One channel has zero or many recently viewed records. Each record points to exactly one channel.
-Channel          }o--o{  ProgramCategory        A channel has zero or many categories. A category has zero or many channels.
 ChannelProvider  ||..o{  Channel                One provider supplies zero or many channels (matched by Channel.providerId).
                                                 Each channel comes from exactly one provider. No @Relationship, see Structural Notes.
 ChannelProvider  ||--o|  HomeRunDevice          A tuner provider has one HomeRunDevice detail. Each detail belongs to exactly one provider.
@@ -94,7 +93,6 @@ erDiagram
     ChannelBundle ||--o{ BundleEntry : "bundleEntries (cascade)"
     Channel |o--o{ BundleEntry : "bundleEntries (nullify)"
     Channel ||--o{ RecentlyViewedChannel : "recentlyViewedEntries (cascade)"
-    Channel }o--o{ ProgramCategory : "categories / channels (nullify)"
     ChannelProvider ||--o| HomeRunDevice : "homeRunDevice (cascade)"
     ChannelProvider ||--o| IPTVSource : "iptvSource (cascade)"
     ChannelProvider ||--o{ ChannelBundleProvider : "bundleAssociations (cascade)"
@@ -111,6 +109,7 @@ erDiagram
         String title
         String number "optional"
         CountryCodeId country "optional"
+        ProgramCategory_array categories "enum, unique values"
         LanguageCodeId_array languages
         URL url
         URL logoURL "optional"
@@ -170,12 +169,7 @@ erDiagram
         Date originalAirDate "optional"
         URL programImageURL "optional"
         Int recordingRule "optional"
-        String_array filter
-    }
-    ProgramCategory {
-        CategoryId categoryId PK "unique"
-        String name
-        String categoryDescription
+        ProgramCategory_array categories "enum, unique values"
     }
     Country {
         CountryCodeId code PK "unique"
@@ -203,8 +197,6 @@ erDiagram
 | BundleEntry | `channel` | Channel | many → 0..1 | nullify | — |
 | Channel | `recentlyViewedEntries` | RecentlyViewedChannel | 1 → many | cascade | `RecentlyViewedChannel.channel` |
 | RecentlyViewedChannel | `channel` | Channel | many → 1 (required) | noAction | — |
-| Channel | `categories` | ProgramCategory | many ↔ many | nullify | `ProgramCategory.channels` |
-| ProgramCategory | `channels` | Channel | many ↔ many | nullify | `Channel.categories` |
 | ChannelProvider | `homeRunDevice` | HomeRunDevice | 1 → 0..1 | cascade | `HomeRunDevice.provider` |
 | HomeRunDevice | `provider` | ChannelProvider | 1 → 0..1 (always set by the app) | nullify (default) | `ChannelProvider.homeRunDevice` |
 | ChannelProvider | `iptvSource` | IPTVSource | 1 → 0..1 | cascade | `IPTVSource.provider` |
@@ -236,7 +228,6 @@ erDiagram
 | Country | `code` | `[code]` |
 | HomeRunDevice | `deviceId` | `[deviceId]` |
 | IPTVSource | `sourceKey` | `[sourceKey]` |
-| ProgramCategory | `categoryId` | `[categoryId]` |
 | RecentlyViewedChannel | `channelId` | `[viewedAt]` |
 | SchemaVersion | `id` | `[id]` |
 
@@ -261,7 +252,14 @@ erDiagram
 
 `IPTVSourceFormat` (enum, stored on `IPTVSource.format`): `iptvOrgAPI` (the iptv-org JSON API), `m3u` (an M3U playlist).
 
-Identifier type aliases (`SchemaCurrent.swift`): `BundleEntryId`, `ChannelBundleId`, `ChannelBundleProviderId`, `ChannelId`, `ChannelProgramId`, `CountryCodeId`, `CategoryId`, `LanguageCodeId`, `IPTVSourceKey` are all `String`. `ChannelProviderId` is `Int`.
+`ProgramCategory` (String enum, stored as an array on `Channel.categories` and `ChannelProgram.categories`): the app's fixed list of 25 categories. `animation`, `arts`, `auto`, `business`, `comedy`, `cooking`, `documentary`, `drama`, `education`, `family`, `legislative` (Government), `kids`, `lifestyle`, `movies`, `music`, `news`, `outdoor`, `reality`, `religious`, `science` (Science & Tech), `shop` (Shopping), `sports`, `talk`, `travel`, `weather`. Names shown to the user come from `localizedName`.
+
+- Raw values are shared with the guide service, which maps IPTV programs onto them. Never rename one; only add new ones.
+- `ProgramCategoryMapper` maps the rest: iptv-org channel categories (IPTV channels) and HDHomeRun program `Filter` values. HDHomeRun channels have none.
+- Arrays never repeat a value (`ProgramCategory.unique`, applied in both models' initializers), and an empty array means no category. A channel's categories mean it only shows that kind of content.
+- `#Predicate` can't search these arrays, so category filters run in memory after the fetch.
+
+Identifier type aliases (`SchemaCurrent.swift`): `BundleEntryId`, `ChannelBundleId`, `ChannelBundleProviderId`, `ChannelId`, `ChannelProgramId`, `CountryCodeId`, `LanguageCodeId`, `IPTVSourceKey` are all `String`. `ChannelProviderId` is `Int`.
 
 ## Structural Notes
 

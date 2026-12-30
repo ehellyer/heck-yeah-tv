@@ -6,18 +6,7 @@
         "number": null,
         "country": "US",
         "providerId" : 1,
-        "categories": [
-            {
-                "categoryId": "general",
-                "name": "General",
-                "categoryDescription": "Provides a variety of different programming"
-            },
-            {
-                "categoryId": "news",
-                "name": "News",
-                "categoryDescription": "News and current events"
-            }
-        ],
+        "categories": ["news"],
         "languages": ["eng"],
         "url": "http://192.168.1.100:5004/auto/v2.1",
         "logoURL": "https://i.imgur.com/h09sbN0.png",
@@ -1121,13 +1110,7 @@
         "number": "Channel 7.1",
         "providerId": 1,
         "country": "US",
-        "categories": [
-            {
-                "categoryId": "relax",
-                "name": "Relax",
-                "categoryDescription": "Programming is calm sounding and beautiful views"
-            }
-        ],
+        "categories": [],
         "languages": ["eng"],
         "url": "http://192.168.1.100:5004/auto/v7.1",
         "logoURL": "https://i.imgur.com/5di4Nis.png",

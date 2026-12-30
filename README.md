@@ -34,9 +34,10 @@ Project status: Under active development. Core features implemented, additional 
 
 **Filtering & Organization**
 - Country-based filtering with flag icons
-- Category-based filtering (news, sports, entertainment, etc.)
+- Category-based filtering in Choose Channels (news, sports, movies, etc.), using the app's fixed `ProgramCategory` list
 - Search term filtering for channel names
 - Favorites Only toggle (in the app menu)
+- Guide category filter (in the app menu): only channels with something in that category on now. Not saved between launches, and it turns Favorites Only off (the two are mutually exclusive). Switching bundles turns both filters off
 - Recents: the last 10 channels, most recent first, for quick switching between channels far apart in the guide
 - Channel bundle switching with active bundle indicator
 
@@ -84,6 +85,7 @@ Project status: Under active development. Core features implemented, additional 
 - Channel catalog with program guide integration
 - Program guide data from HDHomeRun tuners (every channel gets a guide once the planned EPG service is live)
 - Channels join their provider by `Channel.providerId` (a plain key, not a relationship), so 10,000-channel imports stay quick
+- Channels and programs carry categories from one fixed, localizable list (`ProgramCategory`, 25 cases). iptv-org channel categories and HDHomeRun program filters are mapped in the app, and the guide service sends IPTV program categories already mapped
 - `ChannelProgramRepository` serves the guide `ProgramSlot` snapshots from a background context; the main thread just paints
 - Recently viewed channel history (5000 entry limit)
 - Selected channel persistence across launches

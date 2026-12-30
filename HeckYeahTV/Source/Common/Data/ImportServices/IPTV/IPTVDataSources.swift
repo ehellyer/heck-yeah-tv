@@ -17,7 +17,6 @@ struct IPTVDataSources {
     /// One JSON file in the iptv-org API.  `url` builds the full address.
     enum Endpoint: String, Hashable {
         case blocklists
-        case categories
         case channels
         case countries
         case feeds
@@ -41,7 +40,6 @@ extension IPTVDataSources.Endpoint {
         
         switch self {
             case .blocklists: resource = "blocklist.json"
-            case .categories: resource = "categories.json"
             case .channels: resource = "channels.json"
             case .countries: resource = "countries.json"
             case .feeds: resource = "feeds.json"
@@ -60,7 +58,6 @@ extension IPTVDataSources.Endpoint {
     var importStage: ImportStage {
         switch self {
             case .blocklists: return ImportStage.iptvBlocklists
-            case .categories: return ImportStage.iptvCategories
             case .channels: return ImportStage.iptvChannels
             case .countries: return ImportStage.iptvCountries
             case .feeds: return ImportStage.iptvFeeds

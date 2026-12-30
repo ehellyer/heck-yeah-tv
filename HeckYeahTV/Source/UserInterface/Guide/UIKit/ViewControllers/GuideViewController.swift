@@ -70,8 +70,7 @@ class GuideViewController: UIViewController {
         for tracked in Tracked.allCases {
             track(tracked)
         }
-        updateShowNoChannels()
-        updateShowNoFavoriteChannels()
+        updateEmptyState()
         startTasks()
     }
 
@@ -339,22 +338,38 @@ class GuideViewController: UIViewController {
         return _hostingVC
     }()
 
-    private var showFavoritesOnly: Bool { swiftDataController.showFavoritesOnly }
+    /// The category is set on the view each time it's shown.
+    private lazy var noCategoryChannelsHostingController: UIHostingController<NoChannelsForCategory> = {
+        let _hostingVC = UIHostingController(rootView: NoChannelsForCategory(category: .news))
+        _hostingVC.view.translatesAutoresizingMaskIntoConstraints = false
+        return _hostingVC
+    }()
+
     private var hasChannels: Bool { not(channelIds.isEmpty) }
 
-    private func updateShowNoChannels() {
-        if not(showFavoritesOnly) && not(hasChannels) {
-            show(noChannelsHostingController)
-        } else {
-            hide(noChannelsHostingController)
-        }
-    }
+    /// Shows the one empty state that fits, over the whole guide (an empty guide has nothing for the hero), or none.
+    /// The guide filters are mutually exclusive, so at most one applies.
+    private func updateEmptyState() {
+        let category = swiftDataController.guideCategory
+        let showFavoritesOnly = swiftDataController.showFavoritesOnly
 
-    private func updateShowNoFavoriteChannels() {
-        if showFavoritesOnly && not(hasChannels) {
+        if not(hasChannels), let category {
+            noCategoryChannelsHostingController.rootView = NoChannelsForCategory(category: category)
+            show(noCategoryChannelsHostingController)
+        } else {
+            hide(noCategoryChannelsHostingController)
+        }
+
+        if not(hasChannels) && category == nil && showFavoritesOnly {
             show(noFavoriteChannelsHostingController)
         } else {
             hide(noFavoriteChannelsHostingController)
+        }
+
+        if not(hasChannels) && category == nil && not(showFavoritesOnly) {
+            show(noChannelsHostingController)
+        } else {
+            hide(noChannelsHostingController)
         }
     }
 
@@ -383,7 +398,8 @@ class GuideViewController: UIViewController {
 
     /// What the guide watches for changes.
     private enum Tracked: CaseIterable {
-        /// The bundle's channels (a bundle edit, Favorites only, a favorite removed with Favorites only on).
+        /// The bundle's channels (a bundle edit, Favorites only, a favorite removed with Favorites only on, a category
+        /// picked, or programs changing while a category is set).
         case channels
         /// The timeline's scale or range.
         case timeline
@@ -415,6 +431,8 @@ class GuideViewController: UIViewController {
         switch tracked {
             case .channels:
                 _ = swiftDataController.channelBundleMap.map
+                // Also the category, so the empty state names the new one even when the (empty) map doesn't change.
+                _ = swiftDataController.guideCategory
             case .timeline:
                 _ = model.timeline
             case .now:
@@ -444,8 +462,7 @@ class GuideViewController: UIViewController {
                     if not(focusAfterBundleRemoval()) {
                         scrollToSelectedChannel()
                     }
-                    updateShowNoChannels()
-                    updateShowNoFavoriteChannels()
+                    updateEmptyState()
                     logDebug("Reload guide - row count \(channelIds.count)")
                 }
             case .timeline:

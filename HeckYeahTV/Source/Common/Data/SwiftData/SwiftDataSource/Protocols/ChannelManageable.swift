@@ -63,19 +63,16 @@ protocol ChannelManageable {
     /// Returns the countries that have at least one Internet TV channel, sorted by name. For when you want to pretend you're watching TV in Iceland.
     func countries() -> [Country]
     
-    /// Fetches all program categories. Sports, news, reality TV, and that weird subcategory for cooking shows about desserts.
-    func programCategories() -> [ProgramCategory]
-    
     /// Returns the channels that match the filter. The survivors.
     ///
     /// - Parameters:
     ///   - searchTerm: Case-insensitive title search.  `nil` or empty for any title.
     ///   - countryCode: Required, to keep the result to one country's worth of channels.
-    ///   - categoryId: Only channels in this category.  `nil` for every category.
+    ///   - category: Only channels in this category.  `nil` for every category.
     ///   - providerIds: Only channels from these providers.  `nil` for channels from every provider.
     func channels(searchTerm: String?,
                   countryCode: CountryCodeId,
-                  categoryId: CategoryId?,
+                  category: ProgramCategory?,
                   providerIds: [ChannelProviderId]?) -> [Channel]
     
     /// Returns the channels already in a bundle, from the given providers, in guide order.

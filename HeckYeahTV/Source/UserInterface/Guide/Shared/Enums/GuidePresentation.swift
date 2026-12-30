@@ -156,8 +156,8 @@ enum GuidePresentation {
         if not(Calendar.current.isDateInToday(program.startTime)) {
             times = "\(program.startTime.formatted(.dateTime.weekday(.abbreviated))) \(times)"
         }
-        if let genre = program.genre, not(genre.isEmpty) {
-            return "\(times) · \(genre)"
+        if let category = program.categories.first {
+            return "\(times) · \(category.displayName)"
         }
         return times
     }

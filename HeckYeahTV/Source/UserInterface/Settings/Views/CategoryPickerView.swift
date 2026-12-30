@@ -10,7 +10,7 @@ import SwiftUI
 
 /// Choose Channels' category filter: "All Categories" first, then the list.  Picking one logs it and closes.
 struct CategoryPickerView: View {
-    @Binding var selectedCategory: CategoryId?
+    @Binding var selectedCategory: ProgramCategory?
     let categories: [ProgramCategory]
     
     @Environment(\.dismiss) private var dismiss
@@ -41,16 +41,16 @@ struct CategoryPickerView: View {
                     .id("all_categories")
                     .focused($focusedCategory, equals: "all_categories")
                     
-                    ForEach(categories, id: \.categoryId) { category in
+                    ForEach(categories) { category in
                         Button {
-                            selectedCategory = category.categoryId
-                            analytics.log(.categoryFilterApplied(categoryId: category.categoryId, categoryName: category.name))
+                            selectedCategory = category
+                            analytics.log(.categoryFilterApplied(categoryId: category.rawValue, categoryName: category.displayName))
                             dismiss()
                         } label: {
                             HStack {
-                                Text(category.name)
+                                Text(category.localizedName)
                                 Spacer()
-                                if selectedCategory == category.categoryId {
+                                if selectedCategory == category {
                                     Image(systemName: "checkmark")
                                         .foregroundStyle(GuideColors.accent)
                                 }
@@ -59,8 +59,8 @@ struct CategoryPickerView: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .id(category.categoryId)
-                        .focused($focusedCategory, equals: category.categoryId)
+                        .id(category.rawValue)
+                        .focused($focusedCategory, equals: category.rawValue)
                     }
                 } header: {
                     Text("Select Category")
@@ -73,7 +73,7 @@ struct CategoryPickerView: View {
             .settingsScreenBackground()
             .onAppear {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                    let targetId = selectedCategory ?? "all_categories"
+                    let targetId = selectedCategory?.rawValue ?? "all_categories"
                     proxy.scrollTo(targetId, anchor: .center)
 #if os(tvOS)
                     focusedCategory = targetId
@@ -93,10 +93,8 @@ struct CategoryPickerView: View {
 #Preview {
 
     InjectedValues[\.analytics] = MockAnalyticsService()
-    InjectedValues[\.swiftDataController] = MockSwiftDataController()
     
-    let swiftDataController = InjectedValues[\.swiftDataController]
-    let categories = swiftDataController.programCategories()
+    let categories = ProgramCategory.sortedByName
     
     return TVPreviewView() {
         NavigationStack {

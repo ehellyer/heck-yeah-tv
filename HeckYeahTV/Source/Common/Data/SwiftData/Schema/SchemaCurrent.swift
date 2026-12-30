@@ -57,9 +57,6 @@ typealias ChannelProgramId = String
 /// Type used as the unique identifier of a country
 typealias CountryCodeId = String
 
-/// Type used as the unique identifier of a TV stream category
-typealias CategoryId = String
-
 /// Type used as the unique identifier of a language.
 typealias LanguageCodeId = String
 

@@ -72,9 +72,9 @@ struct ChannelPickerScreen: View {
                         }
                     }
                     Picker("Category", selection: $filter.selectedCategory) {
-                        Text("All Categories").tag(CategoryId?.none)
-                        ForEach(model.categories, id: \.categoryId) { category in
-                            Text(category.name).tag(CategoryId?.some(category.categoryId))
+                        Text("All Categories").tag(ProgramCategory?.none)
+                        ForEach(model.categories) { category in
+                            Text(category.localizedName).tag(ProgramCategory?.some(category))
                         }
                     }
                 }

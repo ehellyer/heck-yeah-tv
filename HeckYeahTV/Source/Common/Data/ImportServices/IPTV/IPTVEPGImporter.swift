@@ -37,6 +37,7 @@ actor IPTVEPGImporter {
     private func iptvGuideIds() -> [String] {
         do {
             let providerIds = try ChannelProvider.providerIds(of: .iptv, in: modelContext)
+            guard not(providerIds.isEmpty) else { return [] }
             var descriptor = ChannelPredicate(providerIds: providerIds).fetchDescriptor()
             descriptor.propertiesToFetch = [\.guideId]
             return try modelContext.fetch(descriptor).compactMap(\.guideId)

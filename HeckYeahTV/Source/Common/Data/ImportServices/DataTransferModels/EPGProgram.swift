@@ -51,8 +51,9 @@ struct EPGProgram: JSONSerializable, Equatable, Sendable {
     /// Recording rule, if the source provides one.
     let recordingRule: Int?
     
-    /// Categories, e.g. ["Movies", "Drama"].
-    let filter: [String]
+    /// Program categories as `ProgramCategory` raw values, e.g. ["movies", "drama"].  The service maps them; zero, one or many.
+    /// Optional so a response without it (an older service) still decodes.
+    let categories: [String]?
     
     /// Service hash of everything except the time slot.  Changes when the program's details change.
     let contentHash: String?

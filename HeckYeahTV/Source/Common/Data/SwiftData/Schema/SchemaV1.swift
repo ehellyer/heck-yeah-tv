@@ -26,7 +26,6 @@ enum SchemaV1: VersionedSchema {
             Country.self,
             HomeRunDevice.self,
             IPTVSource.self,
-            ProgramCategory.self,
             RecentlyViewedChannel.self,
             SchemaVersion.self
         ]

@@ -87,6 +87,7 @@ class BaseSwiftDataController: SwiftDataProvider {
     var hasIPTVChannelsInStore: Bool {
         do {
             let iptvProviderIds = try ChannelProvider.providerIds(of: .iptv, in: viewContext)
+            guard not(iptvProviderIds.isEmpty) else { return false }
             let fetchDescriptor = ChannelPredicate(fetchLimit: 1, providerIds: iptvProviderIds).fetchDescriptor()
             let count: Int = try viewContext.fetchCount(fetchDescriptor)
             return count > 0
@@ -99,6 +100,7 @@ class BaseSwiftDataController: SwiftDataProvider {
     func totalIPChannelCatalogCount() -> Int {
         do {
             let iptvProviderIds = try ChannelProvider.providerIds(of: .iptv, in: viewContext)
+            guard not(iptvProviderIds.isEmpty) else { return 0 }
             let fetchDescriptor = ChannelPredicate(providerIds: iptvProviderIds).fetchDescriptor()
             let count: Int = try viewContext.fetchCount(fetchDescriptor)
             return count
@@ -178,6 +180,7 @@ class BaseSwiftDataController: SwiftDataProvider {
         do {
             // Only countries with at least one Internet TV channel.  The iptv-org list has every country, many with no channels.
             let iptvProviderIds = try ChannelProvider.providerIds(of: .iptv, in: viewContext)
+            guard not(iptvProviderIds.isEmpty) else { return [] }
             var channelDescriptor = ChannelPredicate(providerIds: iptvProviderIds).fetchDescriptor()
             channelDescriptor.propertiesToFetch = [\.country]
             let codes: Set<CountryCodeId> = Set(try viewContext.fetch(channelDescriptor).compactMap(\.country))
@@ -189,18 +192,6 @@ class BaseSwiftDataController: SwiftDataProvider {
             return models
         } catch {
             logError("Unable to fetch countries. Error: \(error)")
-            return []
-        }
-    }
-    
-    func programCategories() -> [ProgramCategory] {
-        do {
-            let sort = [SortDescriptor<ProgramCategory>(\.name, order: .forward)]
-            let fetchDescriptor = FetchDescriptor<ProgramCategory>(sortBy: sort)
-            let models = try viewContext.fetch(fetchDescriptor)
-            return models
-        } catch {
-            logError("Unable to fetch program categories. Error: \(error)")
             return []
         }
     }
@@ -220,16 +211,18 @@ class BaseSwiftDataController: SwiftDataProvider {
     
     func channels(searchTerm: String?,
                   countryCode: CountryCodeId,
-                  categoryId: CategoryId?,
+                  category: ProgramCategory?,
                   providerIds: [ChannelProviderId]?) -> [Channel] {
         do {
             let fetchDescriptor = ChannelPredicate(searchTerm: searchTerm,
                                                    countryCode: countryCode,
-                                                   categoryId: categoryId,
                                                    providerIds: providerIds).fetchDescriptorDefaultSort()
-            return try viewContext.fetch(fetchDescriptor)
+            let channels = try viewContext.fetch(fetchDescriptor)
+            // `#Predicate` can't search the categories array, so the category filter runs here.  (One country's channels, so it's a short list.)
+            guard let category else { return channels }
+            return channels.filter { $0.categories.contains(category) }
         } catch {
-            logError("Unable to fetch channels. searchTerm: \"\(searchTerm ?? "nil")\" countryCode: \"\(countryCode)\" categoryId: \"\(categoryId ?? "nil")\". Error: \(error)")
+            logError("Unable to fetch channels. searchTerm: \"\(searchTerm ?? "nil")\" countryCode: \"\(countryCode)\" category: \"\(category?.rawValue ?? "nil")\". Error: \(error)")
             return []
         }
     }
@@ -433,7 +426,7 @@ class BaseSwiftDataController: SwiftDataProvider {
     
     func channelPrograms(for channelId: ChannelId) -> [ChannelProgram] {
         do {
-            let fetchDescriptor = ChannelProgramPredicate(channelId: channelId).fetchDescriptorDefaultSort()
+            let fetchDescriptor = ChannelProgramPredicate(channelIds: [channelId]).fetchDescriptorDefaultSort()
             let _programs = try viewContext.fetch(fetchDescriptor)
             return _programs
         } catch {
@@ -534,6 +527,23 @@ class BaseSwiftDataController: SwiftDataProvider {
             withMutation(keyPath: \.showFavoritesOnly) {
                 UserDefaults.showFavoritesOnly = newValue
             }
+            // The guide filters are mutually exclusive.
+            if newValue {
+                guideCategory = nil
+            }
+        }
+    }
+
+    /// Only channels with something in this category on now.  Kept in memory only, so each launch starts with every category.
+    var guideCategory: ProgramCategory? = nil {
+        didSet {
+            guard guideCategory != oldValue else { return }
+            // The guide filters are mutually exclusive.
+            if guideCategory != nil {
+                showFavoritesOnly = false
+            }
+            scheduleChannelBundleMapRebuild()
+            analytics.log(.guideCategoryFilterApplied(categoryId: guideCategory?.rawValue ?? "all"))
         }
     }
     
@@ -608,6 +618,10 @@ class BaseSwiftDataController: SwiftDataProvider {
     
     @ObservationIgnored
     private var didSaveObserverTask: Task<Void, Never>?
+
+    /// While a guide category is set, rebuilds the map when the next program ends, so rows come and go as programs change.
+    @ObservationIgnored
+    private var categoryRefreshTask: Task<Void, Never>?
     
     @ObservationIgnored
     private var selectedBundleObserverTask: Task<Void, Never>?
@@ -687,7 +701,8 @@ class BaseSwiftDataController: SwiftDataProvider {
         return false
     }
     
-    /// Rebuilds the channel map whenever the active channel bundle selection changes.
+    /// Rebuilds the channel map whenever the active channel bundle selection changes.  A new bundle starts unfiltered:
+    /// Favorites Only off and every category.
     private func observeSelectedChannelBundle() {
         selectedBundleObserverTask = Task { @MainActor in
             let appState: AppStateProvider = InjectedValues[\.sharedAppState]
@@ -704,6 +719,8 @@ class BaseSwiftDataController: SwiftDataProvider {
                 let newBundleId = appState.selectedChannelBundleId
                 if newBundleId != lastBundleId {
                     lastBundleId = newBundleId
+                    self.showFavoritesOnly = false
+                    self.guideCategory = nil
                     try? self.updateChannelBundleWithIncludedChannels()
                     self.scheduleChannelBundleMapRebuild()
                 }
@@ -825,8 +842,13 @@ class BaseSwiftDataController: SwiftDataProvider {
         let bundleEntries: [BundleEntry] = (try context.fetch(channelsDescriptor))
         
         // BundleEntries whose provider is visible for this bundle.
-        let onlineBundleEntries: [BundleEntry] = bundleEntries.filter({ visibleProviderIds.contains($0.channel!.providerId) })
-        
+        var onlineBundleEntries: [BundleEntry] = bundleEntries.filter({ visibleProviderIds.contains($0.channel!.providerId) })
+
+        categoryRefreshTask?.cancel()
+        if let guideCategory {
+            onlineBundleEntries = try entries(onlineBundleEntries, matching: guideCategory, in: context)
+        }
+
         let channelIds = onlineBundleEntries.compactMap { $0.channel?.id }
         let map: ChannelMap =  onlineBundleEntries.reduce(into: [:]) { result, bundleEntry in
             // Create a mapping index mapping `Channel` identifier to the `BundleEntry` identifier.
@@ -839,5 +861,51 @@ class BaseSwiftDataController: SwiftDataProvider {
                                 channelIds: channelIds)
         
         logDebug("Channel map built.  Total Channels: \(channelBundleMap.mapCount) 🏁")
+    }
+
+    /// The entries whose channel has `category` on now: in the channel's own categories (a channel's categories mean it
+    /// only shows that kind of content), or else in the categories of the program it's airing.
+    ///
+    /// Also schedules the next rebuild for when the first of those programs ends, or the next half hour, whichever is
+    /// sooner (a channel with no program now might start one then).
+    private func entries(_ bundleEntries: [BundleEntry], matching category: ProgramCategory, in context: ModelContext) throws -> [BundleEntry] {
+        // `#Predicate` can't search the categories arrays, so the matching happens here.
+        let byProgramIds = bundleEntries.compactMap(\.channel).filter { not($0.categories.contains(category)) }.map(\.id)
+
+        let now = Date()
+        var programEnds: [Date] = []
+        var programMatchIds: Set<ChannelId> = []
+        if not(byProgramIds.isEmpty) {
+            // A one-second range starting now, so a program that starts exactly now counts as on now.
+            let instant = DateInterval(start: now, duration: 1)
+            let programs = try context.fetch(ChannelProgramPredicate(channelIds: byProgramIds, overlapping: instant).fetchDescriptor())
+            programEnds = programs.map(\.endTime)
+            programMatchIds = Set(programs.filter { $0.categories.contains(category) }.map(\.channelId))
+        }
+
+        scheduleCategoryRefresh(at: ([Self.nextHalfHour(after: now)] + programEnds).min() ?? Self.nextHalfHour(after: now))
+
+        return bundleEntries.filter { entry in
+            guard let channel = entry.channel else { return false }
+            return channel.categories.contains(category) || programMatchIds.contains(channel.id)
+        }
+    }
+
+    /// Rebuilds the map at `date` (plus a second, so the program that starts then is on now).
+    private func scheduleCategoryRefresh(at date: Date) {
+        categoryRefreshTask = Task { @MainActor [weak self] in
+            let delay = max(date.timeIntervalSinceNow, 0) + 1
+            try? await Task.sleep(for: .seconds(delay))
+            guard let self, not(Task.isCancelled) else { return }
+            self.scheduleChannelBundleMapRebuild()
+        }
+    }
+
+    /// The next :00 or :30 after `date`, when most programs change.
+    private static func nextHalfHour(after date: Date) -> Date {
+        let calendar = Calendar.current
+        let minute = calendar.component(.minute, from: date)
+        let startOfHour = calendar.dateInterval(of: .hour, for: date)?.start ?? date
+        return startOfHour.addingTimeInterval(minute < 30 ? 30 * 60 : 60 * 60)
     }
 }

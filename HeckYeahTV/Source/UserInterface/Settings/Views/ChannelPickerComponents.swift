@@ -157,9 +157,8 @@ private struct ChannelFilterAnalytics: ViewModifier {
                     analytics.log(.countryFilterApplied(countryCode: country.code, countryName: country.name))
                 }
             }
-            .onChange(of: model.filter.selectedCategory) { _, categoryId in
-                let name = model.categories.first(where: { $0.categoryId == categoryId })?.name ?? "All Categories"
-                analytics.log(.categoryFilterApplied(categoryId: categoryId ?? "all", categoryName: name))
+            .onChange(of: model.filter.selectedCategory) { _, category in
+                analytics.log(.categoryFilterApplied(categoryId: category?.rawValue ?? "all", categoryName: category?.displayName ?? "All Categories"))
             }
     }
 }
@@ -249,9 +248,9 @@ struct BundleChannelsInlineSection: View {
             .disabled(model.scope == .inBundle)
 
             Picker("Category", selection: $filter.selectedCategory) {
-                Text("All Categories").tag(CategoryId?.none)
-                ForEach(model.categories, id: \.categoryId) { category in
-                    Text(category.name).tag(CategoryId?.some(category.categoryId))
+                Text("All Categories").tag(ProgramCategory?.none)
+                ForEach(model.categories) { category in
+                    Text(category.localizedName).tag(ProgramCategory?.some(category))
                 }
             }
             .labelsHidden()
@@ -305,7 +304,7 @@ struct BundleChannelsInlineSection: View {
             }
 
             TableColumn("Category") { channel in
-                Text(channel.categories.map(\.name).joined(separator: ", "))
+                Text(channel.categories.map(\.displayName).joined(separator: ", "))
                     .foregroundStyle(.secondary)
             }
 

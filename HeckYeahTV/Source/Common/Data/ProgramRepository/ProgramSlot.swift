@@ -24,8 +24,8 @@ struct ProgramSlot: Identifiable, Hashable, Sendable {
     let episodeTitle: String?
     let synopsis: String?
     
-    /// The first category from the program's `filter` list (e.g. "News", "Movies"), if any.
-    let genre: String?
+    /// The program's categories, most important first (e.g. `[.movies, .comedy]`).  Empty when unknown.
+    let categories: [ProgramCategory]
     
     /// The program's artwork, if the guide data has any.
     let imageURL: URL?
@@ -38,7 +38,7 @@ struct ProgramSlot: Identifiable, Hashable, Sendable {
          episodeNumber: String? = nil,
          episodeTitle: String? = nil,
          synopsis: String? = nil,
-         genre: String? = nil,
+         categories: [ProgramCategory] = [],
          imageURL: URL? = nil) {
         self.id = id
         self.channelId = channelId
@@ -48,7 +48,7 @@ struct ProgramSlot: Identifiable, Hashable, Sendable {
         self.episodeNumber = episodeNumber
         self.episodeTitle = episodeTitle
         self.synopsis = synopsis
-        self.genre = genre
+        self.categories = categories
         self.imageURL = imageURL
     }
     
@@ -62,7 +62,7 @@ struct ProgramSlot: Identifiable, Hashable, Sendable {
                   episodeNumber: program.episodeNumber,
                   episodeTitle: program.episodeTitle,
                   synopsis: program.synopsis,
-                  genre: program.filter.first,
+                  categories: program.categories,
                   imageURL: program.programImageURL)
     }
     

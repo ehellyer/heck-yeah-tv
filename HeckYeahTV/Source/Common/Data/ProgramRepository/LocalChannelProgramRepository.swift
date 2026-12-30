@@ -71,7 +71,7 @@ actor LocalChannelProgramRepository: ChannelProgramRepository {
     
     private func fetchPrograms(channelId: ChannelId, in window: DateInterval) -> [ProgramSlot] {
         do {
-            let descriptor = ChannelProgramPredicate(channelId: channelId, overlapping: window).fetchDescriptorDefaultSort()
+            let descriptor = ChannelProgramPredicate(channelIds: [channelId], overlapping: window).fetchDescriptorDefaultSort()
             return try modelContext.fetch(descriptor).map(ProgramSlot.init(program:))
         } catch {
             logError("Failed to fetch programs for channelId: \(channelId).  Error: \(error)")

@@ -29,6 +29,6 @@ extension EPGProgram {
                        originalAirDate: originalAirDate,
                        programImageURL: programImageURL.flatMap { URL(string: $0) },
                        recordingRule: recordingRule,
-                       filter: filter)
+                       categories: ProgramCategoryMapper.fromGuideService(categories))
     }
 }

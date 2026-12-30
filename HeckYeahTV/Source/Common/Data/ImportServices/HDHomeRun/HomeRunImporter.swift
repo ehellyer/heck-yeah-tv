@@ -48,6 +48,7 @@ actor HomeRunImporter {
         let providerIds = providers.values.map(\.id)
         
         let existingChannels: [Channel] = {
+            guard not(providerIds.isEmpty) else { return [] }
             do {
                 var descriptor = ChannelPredicate(providerIds: providerIds).fetchDescriptorDefaultSort()
                 descriptor.propertiesToFetch = [\.id, \.logoURL]
@@ -233,10 +234,14 @@ actor HomeRunImporter {
         
         logDebug("HomeRun Channel guide import process starting... 🇺🇸")
         
+        // `Filter` values with no `ProgramCategory`, logged once at the end so the mapping can grow.
+        var unmappedFilterValues: Set<String> = []
+        
         // insert
         for guide in channelGuides {
             if let channelId = guideToChannelMap[guide.guideNumber] {
                 for program in guide.programs {
+                    unmappedFilterValues.formUnion(ProgramCategoryMapper.unmappedHDHomeRun(program.filter))
                     let id: ChannelProgramId = String.stableHashHex(channelId, program.startTime.ISO8601Format())
                     modelContext.insert(
                         ChannelProgram(id: id,
@@ -251,7 +256,7 @@ actor HomeRunImporter {
                                        originalAirDate: program.originalAirdate,
                                        programImageURL: program.imageURL,
                                        recordingRule: program.recordingRule,
-                                       filter: program.filter ?? [])
+                                       categories: ProgramCategoryMapper.fromHDHomeRun(program.filter))
                     )
                     
                     batchCount += 1
@@ -267,6 +272,10 @@ actor HomeRunImporter {
         if modelContext.hasChanges {
             try modelContext.save()
             await Task.yield()
+        }
+        
+        if not(unmappedFilterValues.isEmpty) {
+            logDebug("HDHomeRun Filter values with no program category: \(unmappedFilterValues.sorted())")
         }
         
         logDebug("HomeRun Channel guide import process completed. Total guides imported for \(channelGuides.count) channels. 🏁")
