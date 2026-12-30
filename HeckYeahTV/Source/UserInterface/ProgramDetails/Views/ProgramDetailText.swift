@@ -55,10 +55,10 @@ struct ProgramDetailText: View {
                     .layoutPriority(2)
             }
             
-            if !channelProgram.filter.isEmpty {
+            if !channelProgram.categories.isEmpty {
                 HStack(spacing: 15) {
-                    ForEach(channelProgram.filter, id: \.self) { filter in
-                        Text(filter.trim())
+                    ForEach(channelProgram.categories) { category in
+                        Text(category.localizedName)
                             .font(AppStyle.Fonts.gridRowFont)
                             .foregroundStyle(.lightContent)
                     }

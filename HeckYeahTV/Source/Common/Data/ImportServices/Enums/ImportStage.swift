@@ -16,7 +16,6 @@ enum ImportStage {
     case homeRunGuides
     
     case iptvBlocklists
-    case iptvCategories
     case iptvChannels
     case iptvCountries
     case iptvFeeds
@@ -39,7 +38,6 @@ enum ImportStage {
             case .iptvGuides: return "IPTV Guide"
             case .iptvChannels: return "IPTV Lineup"
             case .iptvBlocklists: return "Blocklists"
-            case .iptvCategories: return "Categories"
             case .iptvCountries: return "Countries"
             case .iptvRegions: return "Regions"
             case .iptvFeeds: return "Feeds"

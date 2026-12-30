@@ -36,7 +36,7 @@ extension SchemaV1 {
             self.title = title
             self.number = number
             self.country = country
-            self.categories = categories
+            self.categories = ProgramCategory.unique(categories)
             self.languages = languages
             self.url = url
             self.logoURL = logoURL
@@ -56,8 +56,7 @@ extension SchemaV1 {
         var number: String?
         var country: CountryCodeId?
         
-        // Many-to-many relationship with categories
-        @Relationship(deleteRule: .nullify)
+        /// What the channel shows, e.g. `[.news]`.  A channel's categories mean it only shows that kind of content.  Empty when unknown (always for HDHomeRun channels).  Never repeats.
         var categories: [ProgramCategory] = []
         
         var languages: [LanguageCodeId] = []
@@ -126,7 +125,7 @@ extension SchemaV1 {
             self.title = try container.decode(String.self, forKey: .title)
             self.number = try container.decodeIfPresent(String.self, forKey: .number)
             self.country = try container.decodeIfPresent(CountryCodeId.self, forKey: .country)
-            self.categories = try container.decodeIfPresent([ProgramCategory].self, forKey: .categories) ?? []
+            self.categories = ProgramCategory.unique(try container.decodeIfPresent([ProgramCategory].self, forKey: .categories) ?? [])
             self.languages = try container.decode([LanguageCodeId].self, forKey: .languages)
             self.url = try container.decode(URL.self, forKey: .url)
             self.logoURL = try container.decodeIfPresent(URL.self, forKey: .logoURL)

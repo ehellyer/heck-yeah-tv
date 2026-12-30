@@ -32,7 +32,7 @@ final class ChannelBundleFilterViewModel {
     var selectedCountry: CountryCodeId
     
     /// `nil` for every category.
-    var selectedCategory: CategoryId?
+    var selectedCategory: ProgramCategory?
     
     // MARK: - Lifecycle
     

@@ -1,75 +1,91 @@
 //
-//  IPCategory.swift
+//  ProgramCategory.swift
 //  HeckYeahTV
 //
-//  Created by Ed Hellyer on 12/1/25.
-//  Copyright © 2025 Hellyer Multimedia. All rights reserved.
+//  Created by Ed Hellyer on 12/29/26.
+//  Copyright © 2026 Hellyer Multimedia. All rights reserved.
 //
 
-import SwiftData
+import Foundation
 import Hellfire
 
 extension SchemaV1 {
     
-    /// An iptv-org channel category (News, Sports, Cooking...).  Powers the category filter in Choose Channels.
-    @Model final class ProgramCategory: JSONSerializable {
-        #Unique<ProgramCategory>([\.categoryId])
-        #Index<ProgramCategory>([\.categoryId])
+    /// The app's fixed list of program categories (News, Sports, Movies...).  Stored on `Channel.categories` and `ChannelProgram.categories`.
+    ///
+    /// Everything coming in is mapped onto this list (see `ProgramCategoryMapper`), so the guide filters on a short,
+    /// stable list instead of free text in whatever language the source used.
+    ///
+    /// Raw values are a contract with the guide service, which maps IPTV programs onto them.  Never rename one, only add new ones.
+    enum ProgramCategory: String, JSONSerializable, CaseIterable, Identifiable, Sendable {
+        case animation
+        case arts
+        case auto
+        case business
+        case comedy
+        case cooking
+        case documentary
+        case drama
+        case education
+        case family
+        case legislative
+        case kids
+        case lifestyle
+        case movies
+        case music
+        case news
+        case outdoor
+        case reality
+        case religious
+        case science
+        case shop
+        case sports
+        case talk
+        case travel
+        case weather
         
-        init(categoryId: String,
-             name: String,
-             categoryDescription: String) {
-            
-            self.categoryId = categoryId
-            self.name = name
-            self.categoryDescription = categoryDescription
-        }
+        var id: String { rawValue }
         
-        /// Unique identifier of a program category.
-        var categoryId: CategoryId
-        
-        /// Name of the category
-        var name: String
-        
-        /// Short description of the category
-        var categoryDescription: String
-        
-        /// Channels that belong to this category (many-to-many relationship)
-        @Relationship(deleteRule: .nullify, inverse: \Channel.categories)
-        var channels: [Channel]? = []
-        
-        
-        // MARK: - JSONSerializable Implementation (added for mock data)
-        //
-        // JSONSerializable implementation not automatically synthesized due to a conflict with SwiftData @Model automatic synthesis of certain behaviors.
-        //
-        // JSONSerializable has been added to support mock data used in previews.  Where we create an in-memory SwiftData context and load mock data from
-        // a JSON file into the context.
-        
-        enum CodingKeys: String, CodingKey {
-            case categoryId
-            case name
-            case categoryDescription
-            // Note: 'channels' relationship is not included in JSON serialization
-        }
-        
-        func encode(to encoder: Encoder) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encode(categoryId, forKey: .categoryId)
-            try container.encode(name, forKey: .name)
-            try container.encode(categoryDescription, forKey: .categoryDescription)
-        }
-        
-        init(from decoder: Decoder) throws {
-            do {
-                let container = try decoder.container(keyedBy: CodingKeys.self)
-                self.categoryId = try container.decode(CategoryId.self, forKey: .categoryId)
-                self.name = try container.decode(String.self, forKey: .name)
-                self.categoryDescription = try container.decode(String.self, forKey: .categoryDescription)
-            } catch {
-                logError("Unable to decode ProgramCategory from JSON data error: \(error)")
-                throw error
+        /// The name shown to the user, in the user's language.
+        var localizedName: LocalizedStringResource {
+            switch self {
+                case .animation: LocalizedStringResource("Animation", comment: "Program category: animated programs.")
+                case .arts: LocalizedStringResource("Arts & Culture", comment: "Program category: art, theater and culture.")
+                case .auto: LocalizedStringResource("Auto", comment: "Program category: cars, motorcycles and motor sports shows.")
+                case .business: LocalizedStringResource("Business", comment: "Program category: business, finance and markets.")
+                case .comedy: LocalizedStringResource("Comedy", comment: "Program category: comedy and sitcoms.")
+                case .cooking: LocalizedStringResource("Cooking", comment: "Program category: cooking and food.")
+                case .documentary: LocalizedStringResource("Documentary", comment: "Program category: real people and real events.")
+                case .drama: LocalizedStringResource("Drama", comment: "Program category: scripted drama.")
+                case .education: LocalizedStringResource("Education", comment: "Program category: educational programs.")
+                case .family: LocalizedStringResource("Family", comment: "Program category: suitable for the whole family.")
+                case .legislative: LocalizedStringResource("Government", comment: "Program category: government and legislative proceedings.")
+                case .kids: LocalizedStringResource("Kids", comment: "Program category: programs for children.")
+                case .lifestyle: LocalizedStringResource("Lifestyle", comment: "Program category: health, fitness, fashion, home and garden.")
+                case .movies: LocalizedStringResource("Movies", comment: "Program category: feature films.")
+                case .music: LocalizedStringResource("Music", comment: "Program category: music and music videos.")
+                case .news: LocalizedStringResource("News", comment: "Program category: news and current affairs.")
+                case .outdoor: LocalizedStringResource("Outdoor", comment: "Program category: fishing, hunting and outdoor activities.")
+                case .reality: LocalizedStringResource("Reality", comment: "Program category: reality and competition shows.")
+                case .religious: LocalizedStringResource("Religious", comment: "Program category: religious programs.")
+                case .science: LocalizedStringResource("Science & Tech", comment: "Program category: science and technology.")
+                case .shop: LocalizedStringResource("Shopping", comment: "Program category: home shopping.")
+                case .sports: LocalizedStringResource("Sports", comment: "Program category: live sports and sports talk.")
+                case .talk: LocalizedStringResource("Talk", comment: "Program category: talk shows.")
+                case .travel: LocalizedStringResource("Travel", comment: "Program category: travel programs.")
+                case .weather: LocalizedStringResource("Weather", comment: "Program category: weather.")
             }
+        }
+        
+        /// `localizedName` as a `String`, for sorting and joining.
+        var displayName: String {
+            String(localized: localizedName)
+        }
+        
+        /// `categories` without repeats, in their original order (the first one wins).  Category lists are always stored this way.
+        static func unique(_ categories: [ProgramCategory]) -> [ProgramCategory] {
+            var seen: Set<ProgramCategory> = []
+            return categories.filter { seen.insert($0).inserted }
         }
     }
 }

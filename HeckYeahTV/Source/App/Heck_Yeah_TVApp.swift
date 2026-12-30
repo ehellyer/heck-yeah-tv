@@ -64,7 +64,9 @@ let menuAutoDismissSettingsNanoseconds: UInt64 = 60_000_000_000 //60 seconds
 let menuAutoDismissProgramDetailsNanoseconds: UInt64 = 120_000_000_000 //2 minutes
 
 /// A GUID that is used as the PK to look up the schema version of the SwiftData schema.
-let swiftDataSchemaVersionPK = UUID(uuidString: "7780fba9-3e48-484a-a1b3-079d062b9829")!
+///
+/// Dev note: changed 12/29/26 when `ProgramCategory` became an enum, so stores from before that are deleted and rebuilt.
+let swiftDataSchemaVersionPK = UUID(uuidString: "3d1f6b2e-8c47-4a9e-b5d0-6e2a91c47f38")!
 
 /// Where it all begins: one window (macOS) or window group (iOS, tvOS), the boot sequence (first import, tuner scan
 /// prompt, default channels), and the new tuner prompt.  Always dark mode; the video needs it.

@@ -68,8 +68,7 @@ final class ChannelPickerModel {
     }
 
     var selectedCategoryName: String {
-        guard let categoryId = filter.selectedCategory else { return "All" }
-        return categories.first(where: { $0.categoryId == categoryId })?.name ?? categoryId
+        filter.selectedCategory?.displayName ?? "All"
     }
 
     // MARK: - Loading
@@ -77,7 +76,7 @@ final class ChannelPickerModel {
     /// Loads the country and category lists, then the channels.
     func load() {
         countries = swiftDataController.countries()
-        categories = swiftDataController.programCategories()
+        categories = ProgramCategory.allCases.sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
         // The device's country isn't listed when it has no channels, so start on the US instead.
         if not(countries.contains(where: { $0.code == filter.selectedCountry })) {
             filter.selectedCountry = "US"
@@ -92,9 +91,14 @@ final class ChannelPickerModel {
 
         switch scope {
             case .all:
+                let internetProviderIds = self.internetProviderIds
+                guard not(internetProviderIds.isEmpty) else {
+                    channels = []
+                    return
+                }
                 channels = swiftDataController.channels(searchTerm: filter.trimmedSearchTerm,
                                                         countryCode: filter.selectedCountry,
-                                                        categoryId: filter.selectedCategory,
+                                                        category: filter.selectedCategory,
                                                         providerIds: internetProviderIds)
             case .inBundle:
                 channels = swiftDataController.bundleChannels(bundleId: bundle.id,
@@ -129,14 +133,14 @@ final class ChannelPickerModel {
     /// Adds every listed channel that isn't in the bundle yet.
     func addAll() {
         let added = swiftDataController.addChannels(channels.filter { not(isInBundle($0)) }, to: bundle)
-        analytics.log(.channelsBulkAdded(count: added, countryCode: filter.selectedCountry, categoryId: filter.selectedCategory))
+        analytics.log(.channelsBulkAdded(count: added, countryCode: filter.selectedCountry, categoryId: filter.selectedCategory?.rawValue))
         reload()
     }
 
     /// Removes every listed channel that's in the bundle.  The screen asks first.
     func removeAll() {
         let removed = swiftDataController.removeChannels(channels.filter { isInBundle($0) }, from: bundle)
-        analytics.log(.channelsBulkRemoved(count: removed, countryCode: filter.selectedCountry, categoryId: filter.selectedCategory))
+        analytics.log(.channelsBulkRemoved(count: removed, countryCode: filter.selectedCountry, categoryId: filter.selectedCategory?.rawValue))
         reload()
     }
 

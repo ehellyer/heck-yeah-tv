@@ -16,12 +16,11 @@ struct ChannelProgramPredicate {
 
     /// Sets up optional filter criteria.
     /// - Parameters:
-    ///   - channelId: Only programs for this channel. Leave `nil` to get the whole TV guide.
-    ///   - channelIds: Only programs for any of these channels.  Leave `nil` for every channel.
+    ///   - channelIds: Only programs for any of these channels.  Leave `nil` for every channel.  An empty array
+    ///     means the same as `nil`: no channel filter.
     ///   - overlapping: Only programs that are on the air at some point in this range (they end after it starts and
     ///     start before it ends).  Leave `nil` for all times.
-    init(channelId: ChannelId? = nil, channelIds: [ChannelId]? = nil, overlapping: DateInterval? = nil) {
-        self.channelId = channelId
+    init(channelIds: [ChannelId]? = nil, overlapping: DateInterval? = nil) {
         self.channelIds = channelIds
         self.overlapping = overlapping
     }
@@ -53,12 +52,14 @@ struct ChannelProgramPredicate {
 
         var conditions: [Predicate<ChannelProgram>] = []
 
-        if let channelId {
-            conditions.append( #Predicate<ChannelProgram> { $0.channelId == channelId })
-        }
-
-        if let channelIds {
-            conditions.append( #Predicate<ChannelProgram> { channelIds.contains($0.channelId) })
+        if let channelIds, not(channelIds.isEmpty) {
+            if channelIds.count == 1, let channelId = channelIds.first  {
+                conditions.append( #Predicate<ChannelProgram> { $0.channelId == channelId })
+            } else {
+                conditions.append( #Predicate<ChannelProgram> { channelProgram in
+                    channelIds.contains(channelProgram.channelId)
+                })
+            }
         }
 
         if let overlapping {
@@ -80,7 +81,6 @@ struct ChannelProgramPredicate {
 
     //MARK: - Private API
 
-    private var channelId: ChannelId?
     private var channelIds: [ChannelId]?
     private var overlapping: DateInterval?
 }

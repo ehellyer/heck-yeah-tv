@@ -20,19 +20,18 @@ struct ChannelPredicate {
     ///   - channelId: Find one specific channel by ID.
     ///   - searchTerm: Case-insensitive title search — typos not forgiven, though.
     ///   - countryCode: Filter by country code, for the geographically decisive.
-    ///   - categoryId: Stick to channels in a specific category.
-    ///   - providerIds: Only channels from these providers make the cut.
+    ///   - providerIds: Only channels from these providers make the cut.  An empty array matches nothing by design.
+    ///
+    /// Dev note: no category filter here.  `Channel.categories` is an array of enums, which `#Predicate` can't search, so filter by category after the fetch.
     init(fetchLimit: Int? = nil,
          channelId: ChannelId? = nil,
          searchTerm: String? = nil,
          countryCode: CountryCodeId? = nil,
-         categoryId: CategoryId? = nil,
          providerIds: [ChannelProviderId]? = nil) {
         self.fetchLimit = fetchLimit
         self.channelId = channelId
         self.searchTerm = searchTerm
         self.countryCode = countryCode
-        self.categoryId = categoryId
         self.providerIds = providerIds
     }
 
@@ -77,13 +76,7 @@ struct ChannelPredicate {
             conditions.append( #Predicate<Channel> { $0.country == countryCode })
         }
 
-        if let categoryId {
-            conditions.append( #Predicate<Channel> { channel in
-                channel.categories.contains(where: { $0.categoryId == categoryId })
-            })
-        }
-
-        // Dev note: An empty (non-nil) array matches nothing.  No providers, no channels.
+        // Dev note: By design, an empty (non-nil) array matches nothing.  No providers, no channels.
         if let providerIds {
             if providerIds.count == 1, let providerId = providerIds.first {
                 conditions.append(#Predicate<Channel> { $0.providerId == providerId })
@@ -113,7 +106,6 @@ struct ChannelPredicate {
     private var channelId: ChannelId?
     private var searchTerm: String?
     private var countryCode: CountryCodeId?
-    private var categoryId: CategoryId?
     private var providerIds: [ChannelProviderId]?
 
 }

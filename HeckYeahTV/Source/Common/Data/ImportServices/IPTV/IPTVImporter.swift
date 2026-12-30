@@ -9,7 +9,7 @@
 import SwiftUI
 import SwiftData
 
-/// Imports the iptv-org catalog (countries, categories, channels) into SwiftData, off the main actor.
+/// Imports the iptv-org catalog (countries, channels) into SwiftData, off the main actor.  Channel categories are mapped onto `ProgramCategory`.
 /// All IPTV channels belong to the one iptv-org `ChannelProvider`.
 @ModelActor
 actor IPTVImporter {
@@ -71,19 +71,11 @@ actor IPTVImporter {
         }
         
         //Build import indexes
-        let existingCategories: [ProgramCategory] = {
-            do {
-                return try modelContext.fetch(FetchDescriptor<ProgramCategory>())
-            } catch {
-                logError("Unable to fetch existing program categories.  Error: \(error)")
-                return []
-            }
-        }()
         let feeds: [ChannelId: (StreamQuality, [LanguageCodeId])] = ipFeeds.reduce(into: [:]) { result, feed in
             result[feed.channelId] = (StreamQuality.convertToStreamQuality(feed.format), feed.languages)
         }
-        let ipChannels: [ChannelId: (CountryCodeId, [ProgramCategory]?)] = ipChannels.reduce(into: [:]) { result, channel in
-            result[channel.channelId] = (channel.country, existingCategories.filter( { channel.categories?.contains($0.categoryId) == true }))
+        let ipChannels: [ChannelId: (CountryCodeId, [ProgramCategory])] = ipChannels.reduce(into: [:]) { result, channel in
+            result[channel.channelId] = (channel.country, ProgramCategoryMapper.fromIPTVOrg(channel.categories))
         }
         
         // insert
@@ -157,33 +149,6 @@ actor IPTVImporter {
         logDebug("Country import process completed. Total imported: \(countries.count) 🏁")
     }
     
-    private func importCategories(_ categories: [IPCategory]) async throws {
-        guard !categories.isEmpty else {
-            logWarning("No categories to import, exiting process without changes to local store.")
-            return
-        }
-        
-        // No smut category.
-        let categories = categories.filter({ $0.categoryId != "xxx" })
-        
-        logDebug("Category import process starting... 🇺🇸")
-        
-        // insert or update
-        for src in categories {
-            modelContext.insert(
-                ProgramCategory(categoryId: src.categoryId,
-                             name: src.name,
-                             categoryDescription: src.description)
-            )
-        }
-        
-        if modelContext.hasChanges {
-            try modelContext.save()
-        }
-        
-        logDebug("Categories import process completed. Total imported: \(categories.count) 🏁")
-    }
-    
     /// Fetches everything from iptv-org and imports it.  Returns early with an empty summary if a load is already running.
     func load() async throws -> FetchSummary {
         
@@ -221,19 +186,8 @@ actor IPTVImporter {
             logError("\(summary.failures.count) failure(s) in IPTVImporter data fetch: \(summary.failures)")
         }
         
-        // These two can be inserted concurrently.  Categories must complete prior to the channels import.
-        try await withThrowingTaskGroup(of: Void.self) { group in
-            group.addTask {
-                let countries = await iptvController.countries
-                try await self.importCountries(countries)
-            }
-            group.addTask {
-                let categories = await iptvController.categories
-                try await self.importCategories(categories)
-            }
-            
-            try await group.waitForAll()
-        }
+        let countries = await iptvController.countries
+        try await self.importCountries(countries)
         
         let feeds = await iptvController.feeds
         let channels = await iptvController.channels

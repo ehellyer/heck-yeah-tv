@@ -87,6 +87,7 @@ class BaseSwiftDataController: SwiftDataProvider {
     var hasIPTVChannelsInStore: Bool {
         do {
             let iptvProviderIds = try ChannelProvider.providerIds(of: .iptv, in: viewContext)
+            guard not(iptvProviderIds.isEmpty) else { return false }
             let fetchDescriptor = ChannelPredicate(fetchLimit: 1, providerIds: iptvProviderIds).fetchDescriptor()
             let count: Int = try viewContext.fetchCount(fetchDescriptor)
             return count > 0
@@ -99,6 +100,7 @@ class BaseSwiftDataController: SwiftDataProvider {
     func totalIPChannelCatalogCount() -> Int {
         do {
             let iptvProviderIds = try ChannelProvider.providerIds(of: .iptv, in: viewContext)
+            guard not(iptvProviderIds.isEmpty) else { return 0 }
             let fetchDescriptor = ChannelPredicate(providerIds: iptvProviderIds).fetchDescriptor()
             let count: Int = try viewContext.fetchCount(fetchDescriptor)
             return count
@@ -178,6 +180,7 @@ class BaseSwiftDataController: SwiftDataProvider {
         do {
             // Only countries with at least one Internet TV channel.  The iptv-org list has every country, many with no channels.
             let iptvProviderIds = try ChannelProvider.providerIds(of: .iptv, in: viewContext)
+            guard not(iptvProviderIds.isEmpty) else { return [] }
             var channelDescriptor = ChannelPredicate(providerIds: iptvProviderIds).fetchDescriptor()
             channelDescriptor.propertiesToFetch = [\.country]
             let codes: Set<CountryCodeId> = Set(try viewContext.fetch(channelDescriptor).compactMap(\.country))
@@ -189,18 +192,6 @@ class BaseSwiftDataController: SwiftDataProvider {
             return models
         } catch {
             logError("Unable to fetch countries. Error: \(error)")
-            return []
-        }
-    }
-    
-    func programCategories() -> [ProgramCategory] {
-        do {
-            let sort = [SortDescriptor<ProgramCategory>(\.name, order: .forward)]
-            let fetchDescriptor = FetchDescriptor<ProgramCategory>(sortBy: sort)
-            let models = try viewContext.fetch(fetchDescriptor)
-            return models
-        } catch {
-            logError("Unable to fetch program categories. Error: \(error)")
             return []
         }
     }
@@ -220,16 +211,18 @@ class BaseSwiftDataController: SwiftDataProvider {
     
     func channels(searchTerm: String?,
                   countryCode: CountryCodeId,
-                  categoryId: CategoryId?,
+                  category: ProgramCategory?,
                   providerIds: [ChannelProviderId]?) -> [Channel] {
         do {
             let fetchDescriptor = ChannelPredicate(searchTerm: searchTerm,
                                                    countryCode: countryCode,
-                                                   categoryId: categoryId,
                                                    providerIds: providerIds).fetchDescriptorDefaultSort()
-            return try viewContext.fetch(fetchDescriptor)
+            let channels = try viewContext.fetch(fetchDescriptor)
+            // `#Predicate` can't search the categories array, so the category filter runs here.  (One country's channels, so it's a short list.)
+            guard let category else { return channels }
+            return channels.filter { $0.categories.contains(category) }
         } catch {
-            logError("Unable to fetch channels. searchTerm: \"\(searchTerm ?? "nil")\" countryCode: \"\(countryCode)\" categoryId: \"\(categoryId ?? "nil")\". Error: \(error)")
+            logError("Unable to fetch channels. searchTerm: \"\(searchTerm ?? "nil")\" countryCode: \"\(countryCode)\" category: \"\(category?.rawValue ?? "nil")\". Error: \(error)")
             return []
         }
     }
@@ -433,7 +426,7 @@ class BaseSwiftDataController: SwiftDataProvider {
     
     func channelPrograms(for channelId: ChannelId) -> [ChannelProgram] {
         do {
-            let fetchDescriptor = ChannelProgramPredicate(channelId: channelId).fetchDescriptorDefaultSort()
+            let fetchDescriptor = ChannelProgramPredicate(channelIds: [channelId]).fetchDescriptorDefaultSort()
             let _programs = try viewContext.fetch(fetchDescriptor)
             return _programs
         } catch {

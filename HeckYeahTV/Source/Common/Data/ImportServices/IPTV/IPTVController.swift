@@ -65,7 +65,6 @@ actor IPTVController {
     
     ///MARK: - Internal API - Fetch IPTV Sources
     
-    private(set) var categories: [IPCategory] = []
     private(set) var channels: [IPChannel] = []
     private(set) var countries: [IPCountry] = []
     private(set) var feeds: [IPFeed] = []
@@ -99,7 +98,6 @@ actor IPTVController {
             },
             LoadSpec(.channels) { controller, items in controller.channels = items },
             LoadSpec(.countries) { controller, items in controller.countries = items },
-            LoadSpec(.categories) { controller, items in controller.categories = items },
             LoadSpec(.feeds) { controller, items in controller.feeds = items },
             LoadSpec<IPLogo>(.logos) { controller, items in
                 let _indexedLogos: [ChannelId: URL] = items.reduce(into: [:]) { result, logo in

@@ -33,7 +33,7 @@ extension SchemaV1 {
              originalAirDate: Date?,
              programImageURL: URL?,
              recordingRule: Int?,
-             filter: [String]
+             categories: [ProgramCategory]
         ) {
             self.id = id
             self.channelId = channelId
@@ -47,7 +47,7 @@ extension SchemaV1 {
             self.originalAirDate = originalAirDate
             self.programImageURL = programImageURL
             self.recordingRule = recordingRule
-            self.filter = filter       
+            self.categories = ProgramCategory.unique(categories)
         }
         
         // Stable hash on channelId and startTime.  This is done in the HomeRunImporter where the init is first called.  It is the only place where all the mapping can be done on dependent fetches.
@@ -63,7 +63,9 @@ extension SchemaV1 {
         var originalAirDate: Date?
         var programImageURL: URL?
         var recordingRule: Int?
-        var filter: [String]
+        
+        /// What the program is, e.g. `[.movies, .comedy]`, most important first.  Empty when the source didn't say.  Never repeats.
+        var categories: [ProgramCategory] = []
         
         // MARK: - JSONSerializable Implementation (added for mock data)
         //
@@ -85,7 +87,7 @@ extension SchemaV1 {
             case originalAirDate
             case programImageURL
             case recordingRule
-            case filter
+            case categories
         }
         
         func encode(to encoder: Encoder) throws {
@@ -102,7 +104,7 @@ extension SchemaV1 {
             try container.encodeIfPresent(originalAirDate, forKey: .originalAirDate)
             try container.encodeIfPresent(programImageURL, forKey: .programImageURL)
             try container.encodeIfPresent(recordingRule, forKey: .recordingRule)
-            try container.encode(filter, forKey: .filter)
+            try container.encode(categories, forKey: .categories)
         }
         
         init(from decoder: Decoder) throws {
@@ -119,7 +121,7 @@ extension SchemaV1 {
             self.originalAirDate = try container.decodeIfPresent(Date.self, forKey: .originalAirDate)
             self.programImageURL = try container.decodeIfPresent(URL.self, forKey: .programImageURL)
             self.recordingRule = try container.decodeIfPresent(Int.self, forKey: .recordingRule)
-            self.filter = try container.decode([String].self, forKey: .filter)
+            self.categories = ProgramCategory.unique(try container.decodeIfPresent([ProgramCategory].self, forKey: .categories) ?? [])
         }
     }
 }

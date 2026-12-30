@@ -21,7 +21,7 @@ struct BundleEntryPredicate {
     ///   - channelId: Match entries tied to a specific channel.
     ///   - channelBundleId: Match entries belonging to a specific bundle.
     ///   - providerIds: Match entries whose channel belongs to one of these providers.
-    ///   - hasChannel: `true` = has a channel, `false` = channel ghosted (removed from catalog), `nil` = don't care.
+    ///   - hasChannel: When `true` the BundleEntry must point to a channel in the Channel catalog, when `false` the channel ghosted the BundleEntry (removed from catalog), `nil` = don't care.  Channels are removed and added from the catalog, but the BundleEntry remains behind so that a user's favorite attribute is not lost.
     ///   - showFavoritesOnly: When `true`, only the channels you actually like make the cut.
     init(fetchLimit: Int? = nil,
          bundleEntryIds: [BundleEntryId]? = nil,

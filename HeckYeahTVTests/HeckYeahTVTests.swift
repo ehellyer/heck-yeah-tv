@@ -273,7 +273,7 @@ struct ChannelProgramIsNewCodingTests {
                        originalAirDate: nil,
                        programImageURL: nil,
                        recordingRule: nil,
-                       filter: [])
+                       categories: [])
     }
 
     @Test("isNew round trips through JSON, including nil", arguments: [true as Bool?, false, nil])
@@ -305,5 +305,94 @@ struct ChannelProgramIsNewCodingTests {
         let programs = try [ChannelProgram].initialize(jsonData: Data(contentsOf: url))
         try #require(programs.isEmpty == false)
         #expect(programs.contains { $0.isNew == true })
+    }
+}
+
+@Suite("ProgramCategory mapping")
+struct ProgramCategoryMapperTests {
+
+    @Test("iptv-org ids map to the fixed list; renamed ids follow, unmapped ids drop out")
+    func iptvOrg() {
+        #expect(ProgramCategoryMapper.fromIPTVOrg(["news", "sports"]) == [.news, .sports])
+        #expect(ProgramCategoryMapper.fromIPTVOrg(["culture", "classic"]) == [.arts, .movies])
+        #expect(ProgramCategoryMapper.fromIPTVOrg(["general", "entertainment", "public", "interactive", "series", "relax", "xxx"]) == [])
+        #expect(ProgramCategoryMapper.fromIPTVOrg(["movies", "classic"]) == [.movies])
+        #expect(ProgramCategoryMapper.fromIPTVOrg(nil) == [])
+    }
+
+    @Test("Every HDHomeRun Filter value seen so far maps, ignoring case", arguments: [
+        ("Comedy", ProgramCategory.comedy),
+        ("Drama", .drama),
+        ("Kids", .kids),
+        ("Movies", .movies),
+        ("News", .news),
+        ("Sports", .sports),
+        ("SPORTS", .sports),
+    ])
+    func hdHomeRunValue(value: String, expected: ProgramCategory) {
+        #expect(ProgramCategoryMapper.fromHDHomeRun([value]) == [expected])
+    }
+
+    @Test("HDHomeRun repeats are dropped, order kept, unknown values reported")
+    func hdHomeRunRepeatsAndUnknowns() {
+        #expect(ProgramCategoryMapper.fromHDHomeRun(["Movies", "Drama", "Drama"]) == [.movies, .drama])
+        #expect(ProgramCategoryMapper.fromHDHomeRun(["Entertainment"]) == [])
+        #expect(ProgramCategoryMapper.unmappedHDHomeRun(["News", "Entertainment"]) == ["Entertainment"])
+        #expect(ProgramCategoryMapper.fromHDHomeRun(nil) == [])
+    }
+
+    @Test("Guide service raw values this app doesn't know are dropped")
+    func guideService() {
+        #expect(ProgramCategoryMapper.fromGuideService(["movies", "comedy", "movies"]) == [.movies, .comedy])
+        #expect(ProgramCategoryMapper.fromGuideService(["sci-fi", "news"]) == [.news])
+        #expect(ProgramCategoryMapper.fromGuideService(nil) == [])
+    }
+}
+
+@Suite("Category lists never repeat")
+@MainActor
+struct ProgramCategoryUniquenessTests {
+
+    @Test("ChannelProgram keeps each category once, in order")
+    func channelProgram() {
+        let program = ChannelProgram(id: "program-id",
+                                     channelId: "channel-id",
+                                     startTime: Date(timeIntervalSince1970: 1767798000),
+                                     endTime: Date(timeIntervalSince1970: 1767799800),
+                                     isNew: nil,
+                                     title: "Test Program",
+                                     episodeNumber: nil,
+                                     episodeTitle: nil,
+                                     synopsis: nil,
+                                     originalAirDate: nil,
+                                     programImageURL: nil,
+                                     recordingRule: nil,
+                                     categories: [.movies, .drama, .movies])
+        #expect(program.categories == [.movies, .drama])
+    }
+
+    @Test("Channel keeps each category once, in order")
+    func channel() throws {
+        let channel = Channel(id: "channel-id",
+                              guideId: nil,
+                              sortHint: "0001",
+                              title: "Test Channel",
+                              number: nil,
+                              country: "US",
+                              categories: [.news, .weather, .news],
+                              languages: [],
+                              url: try #require(URL(string: "http://example.com/stream")),
+                              logoURL: nil,
+                              quality: .fhd,
+                              hasDRM: false,
+                              providerId: 1)
+        #expect(channel.categories == [.news, .weather])
+    }
+
+    @Test("Decoding drops repeats too")
+    func decoding() throws {
+        let json = #"[{"id":"p","channelId":"c","startTime":"2026-01-07T10:00:00-0500","endTime":"2026-01-07T10:30:00-0500","title":"T","categories":["news","news","sports"]}]"#
+        let programs = try [ChannelProgram].initialize(jsonData: Data(json.utf8))
+        #expect(programs.first?.categories == [.news, .sports])
     }
 }

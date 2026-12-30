@@ -117,14 +117,6 @@ final class MockSwiftDataStack: SwiftDataStackProvider {
             mockTuners.forEach(viewContext.insert)
             logDebug("\(mockTuners.count) tuners loaded")
 
-            //Dev Note: Channel & ProgramCategory M:M relationships are setup in the MockChannels.json file.
-            let mockCategories: [ProgramCategory] = try loadMockDataFromFile(
-                fileName: "MockCategories",
-                ext: "json"
-            )
-            mockCategories.forEach(viewContext.insert)
-            logDebug("\(mockCategories.count) categories loaded")
-
             let mockChannelBundles: [ChannelBundle] = try loadMockDataFromFile(
                 fileName: "MockChannelBundles",
                 ext: "json"
