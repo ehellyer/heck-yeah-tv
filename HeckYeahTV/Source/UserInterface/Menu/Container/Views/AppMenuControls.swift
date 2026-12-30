@@ -46,24 +46,28 @@ struct AppSectionMenu<MenuLabel: View>: View {
                                 swiftDataController.showFavoritesOnly = $0
                             })
                 ) {
-                    Label("Favorites Only", systemImage: "star.fill")
+                    // Filled when on, hollow when off, as in the tvOS sidebar.
+                    Label("Favorites Only", systemImage: swiftDataController.showFavoritesOnly ? "star.fill" : "star")
                         .tint(Color.favoriteStar)
                         .labelStyle(.titleAndIcon)
                 }
 
-                // A submenu.  iOS shows the current choice under its title.
-                Picker(selection: Binding(
-                    get: { swiftDataController.guideCategory },
-                    set: { swiftDataController.guideCategory = $0 })
-                ) {
-                    Text("All Categories").tag(ProgramCategory?.none)
+                // A submenu of buttons rather than a Picker: a Picker doesn't report picking the current choice
+                // again, which clears the filter here, as on tvOS.
+                Menu {
+                    categoryChoice(nil)
                     ForEach(ProgramCategory.sortedByName) { category in
-                        Text(category.localizedName).tag(ProgramCategory?.some(category))
+                        categoryChoice(category)
                     }
                 } label: {
-                    Label("Category", systemImage: "line.3.horizontal.decrease")
+                    // The second Text is the current choice, shown under the title.
+                    Label {
+                        Text("Category")
+                        Text(swiftDataController.guideCategory?.localizedName ?? "All Categories")
+                    } icon: {
+                        Image(systemName: "line.3.horizontal.decrease")
+                    }
                 }
-                .pickerStyle(.menu)
             }
         } label: {
             label(isGuideFiltered)
@@ -75,6 +79,22 @@ struct AppSectionMenu<MenuLabel: View>: View {
         .tint(isGuideFiltered ? GuideColors.accent : Color.lightContent)
         .accessibilityLabel("Menu")
         .accessibilityValue(isGuideFiltered ? "Guide filter on" : "")
+    }
+
+    /// One category in the submenu, with a checkmark on the current one.  Picking the current category again clears
+    /// the filter (All Categories), as on tvOS.
+    private func categoryChoice(_ category: ProgramCategory?) -> some View {
+        let isCurrent = swiftDataController.guideCategory == category
+        return Button {
+            swiftDataController.guideCategory = isCurrent ? nil : category
+        } label: {
+            if isCurrent {
+                Label(category?.localizedName ?? "All Categories", systemImage: "checkmark")
+            } else {
+                Text(category?.localizedName ?? "All Categories")
+            }
+        }
+        .accessibilityAddTraits(isCurrent ? .isSelected : [])
     }
 }
 
